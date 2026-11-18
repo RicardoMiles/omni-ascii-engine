@@ -2,8 +2,10 @@
 
 所有项初始未完成。Kiro Crew 开始后更新勾选、具体检查与证据，不能只把此表当作已经实现的声明。
 
-- [ ] 读取所有 steering/spec；确认项目 cwd、工具链、Git/GitHub 身份；初始化本地 Git 与私有远端，提交准备文档。
-- [ ] 写 design.md 和必要 ADR；明确世界表示、坐标、相机 basis、字符级可见性算法、CharacterFrame 与模块依赖。
+- [x] 读取所有 steering/spec；确认项目 cwd、工具链、Git/GitHub 身份；初始化本地 Git 与私有远端，提交准备文档。
+  证据：commit #1；rustc 1.95.0；Git 身份 Ricardo Pu；gh 用户 RicardoMiles；私有仓库已创建。main 发布被 Crew 策略拦截，改发布到 origin/integration（见 docs/reports/execution-log.md）。
+- [x] 写 design.md 和必要 ADR；明确世界表示、坐标、相机 basis、字符级可见性算法、CharacterFrame 与模块依赖。
+  证据：.kiro/specs/native-character-prototype/design.md；docs/adr/0001–0004。
 - [ ] 建 Cargo workspace、工具链锁定、基础检查入口。
 - [ ] 实现世界／空间占用／对象 ID 与验证。
 - [ ] 实现相机投影及字符宽高比处理。
@@ -23,4 +25,5 @@
 以上是建议的 17 个逻辑切片，不是伪造 17 天工作；可按依赖和实际成果调整。不要为了日期数量把未完成／不相关内容拼成提交。每项可以包含自己的必要测试，修复按实际需要另交。
 
 ## Progress / blockers
-尚未开始实现。准备文件生成于 2026-12-03，所有性能与运行结果待测。
+- 2026-12-03 P0：Git、远端、design/ADR 完成；workspace 与冻结接口见下一提交。
+- BLOCKED（需本人）：远端 main 发布被 Crew 策略拦截；历史发布到 origin/integration。所有性能与运行结果待测。
