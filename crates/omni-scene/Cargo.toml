@@ -1,0 +1,16 @@
+[package]
+name = "omni-scene"
+description = "Versioned JSON scene format (schema v1), validation and loading into omni-core worlds."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+omni-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

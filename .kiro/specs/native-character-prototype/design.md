@@ -14,7 +14,7 @@ SceneDesc (JSON, omni-scene) ──build_world──▶ World (omni-core)
                                                 │
                 Simulation::step (FIXED_DT=1/60)│  motion + 3D AABB collision
                                                 ▼
-Camera (basis, pan, zoom, char aspect) ──▶ render(&World,&Camera,&mut CharacterFrame) -> RenderStats
+Camera (basis, pan, zoom, char aspect) ──▶ render(&World,&Camera,background: Cell,&mut CharacterFrame) -> RenderStats
                                                 │  per-entity projected cell rect,
                                                 │  per-cell ray ∩ AABB depth test,
                                                 │  face → material glyph/colour
@@ -87,8 +87,9 @@ backend drawing already-chosen glyphs (ADR 0001).
 
 ## 5. Per-cell visibility (ADR 0002)
 
-`render` clears the frame to the background style (`depth = +∞`,
-`object = None`), then for each entity in ascending `ObjectId`:
+`render(world, camera, background, frame)` clears the frame to the `background`
+cell (`depth = +∞`, `object = None`; front-ends resolve it from the scene's
+background `FaceStyle` and the palette), then for each entity in ascending `ObjectId`:
 1. Project its 8 corners with `project`, take the covering cell rectangle
    `[floor(min), ceil(max))`, clamp to the grid; skip if empty.
 2. For each cell in that rectangle cast that cell's ray (`cell_ray`, cell

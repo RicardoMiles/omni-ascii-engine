@@ -13,12 +13,13 @@ portable to Windows/Linux. A CPU path must work without a discrete GPU.
   (W4 picks it; OFL or similar, licence file committed in `assets/fonts/`).
 - Pre-bake glyph tiles per (glyph, fg, bg) and blit rows; no per-pixel work
   beyond copying once a tile is cached.
-- `png 0.17` lets the desktop binary dump exactly the presented pixels
+- `png 0.18` lets the desktop binary dump exactly the presented pixels
   (`--dump-png`) for evidence without screen-recording permission.
 - Headless output (`omni-cli`) writes text and JSON from the same frame.
 
 Locked versions (Cargo.lock, P0): winit 0.30.13 (Apache-2.0), softbuffer
-0.4.8, fontdue 0.9.5, png (see lockfile), all MIT/Apache/Zlib dual or similar.
+0.4.8 (MIT OR Apache-2.0), fontdue 0.9.5 (MIT OR Apache-2.0 OR Zlib),
+png 0.18.1 (MIT OR Apache-2.0).
 
 ## Alternatives
 - wgpu/pixels: GPU texture upload; more moving parts and a GPU requirement for

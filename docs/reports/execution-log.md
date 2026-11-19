@@ -8,7 +8,8 @@ rustc 1.95.0.
 | # | Assigned date | Actual UTC (work → verify) | Subject |
 |---|---|---|---|
 | 1 | 2026-11-17 | 2026-12-03 05:13–05:16 | docs: add Kiro Crew preparation pack for native character prototype |
-| 2 | 2026-11-18 | 2026-12-03 05:16–05:45 | docs(design): add prototype design and ADRs 0001-0004 |
+| 2 | 2026-11-18 | 2026-12-03 05:16–05:20 | docs(design): add prototype design and ADRs 0001-0004 |
+| 3 | 2026-11-19 | 2026-12-03 05:20–05:26 | build: add Cargo workspace and freeze core and scene interfaces |
 
 ## Slot plan (17 slots)
 1 prep pack · 2 design+ADR · 3 workspace + frozen API · 4 world/occupancy (W2) ·

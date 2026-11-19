@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/omni-core",
+    "crates/omni-scene",
+    "crates/omni-desktop",
+    "crates/omni-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+publish = false
+# Engine licence not decided yet (product.md); crates are not published.
+
+[workspace.dependencies]
+omni-core = { path = "crates/omni-core" }
+omni-scene = { path = "crates/omni-scene" }
+glam = "0.30.10"
+thiserror = "2.0.21"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+winit = "0.30.13"
+softbuffer = "0.4.8"
+fontdue = "0.9.5"
+png = "0.18.1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[profile.release]
+debug = "line-tables-only"
