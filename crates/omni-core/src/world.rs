@@ -247,6 +247,20 @@ impl World {
             return Err(CoreError::UnknownMaterial(desc.material));
         }
         desc.motion.validate()?;
+        if let Motion::Waypoints { points, .. } = &desc.motion {
+            // Each waypoint is a target for the box's `min` corner; the box
+            // must fit inside the world at every one of them.
+            let size = aabb.max - aabb.min;
+            for p in points {
+                let at = Aabb {
+                    min: *p,
+                    max: *p + size,
+                };
+                if !self.bounds.contains(&at) {
+                    return Err(CoreError::OutsideWorld);
+                }
+            }
+        }
         if desc
             .label
             .as_ref()
@@ -308,5 +322,276 @@ impl World {
     /// Counter bumped on every mutation (renderers may cache on it).
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+
+    /// Mutable entities for the simulation. Bumps [`World::revision`]
+    /// because the caller may move boxes.
+    #[allow(dead_code)] // used by Simulation::step (next slice)
+    pub(crate) fn entities_mut(&mut self) -> &mut [Entity] {
+        self.revision += 1;
+        &mut self.entities
+    }
+}
+
+/// Most grid cells per axis in an [`Occupancy`] grid.
+const OCC_MAX_DIM: usize = 64;
+/// Smallest occupancy cell edge, world units.
+const OCC_MIN_CELL: f32 = 2.0;
+/// Entities covering more cells than this go to the always-tested list, so
+/// memory stays `O(entities + cells)` whatever the box sizes are.
+const OCC_MAX_CELLS_PER_ENTITY: usize = 64;
+
+/// Where one entity is stored in an [`Occupancy`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Slot {
+    /// Not a solid entity; never stored.
+    Absent,
+    /// Stored in the inclusive cell range `x0..=x1`, `y0..=y1`.
+    Cells {
+        x0: usize,
+        y0: usize,
+        x1: usize,
+        y1: usize,
+    },
+    /// Stored in the always-tested list.
+    Large,
+}
+
+/// Uniform XY grid broadphase over the solid entities of one world.
+///
+/// Only a candidate filter: callers still run the exact 3D test
+/// ([`crate::collision::overlaps`]). Any two boxes that overlap in XY share
+/// at least one cell, because cell indices are a monotone function of the
+/// coordinate. Z is not bucketed (scenes are flat compared with their XY
+/// extent).
+#[derive(Debug, Clone)]
+#[allow(dead_code)] // used by Simulation::step (next slice)
+pub(crate) struct Occupancy {
+    origin: Vec3,
+    cell: Vec3,
+    cols: usize,
+    rows: usize,
+    cells: Vec<Vec<u32>>,
+    large: Vec<u32>,
+    slots: Vec<Slot>,
+}
+
+#[allow(dead_code)] // used by Simulation::step (next slice)
+impl Occupancy {
+    /// Grid over `world`'s bounds holding every `Solid` entity.
+    pub(crate) fn new(world: &World) -> Self {
+        let bounds = world.bounds();
+        let extent = bounds.max - bounds.min;
+        let cell_x = (extent.x / OCC_MAX_DIM as f32).max(OCC_MIN_CELL);
+        let cell_y = (extent.y / OCC_MAX_DIM as f32).max(OCC_MIN_CELL);
+        let dim = |e: f32, c: f32| ((e / c).ceil() as usize).clamp(1, OCC_MAX_DIM);
+        let cols = dim(extent.x, cell_x);
+        let rows = dim(extent.y, cell_y);
+        let mut occ = Self {
+            origin: bounds.min,
+            cell: Vec3::new(cell_x, cell_y, 1.0),
+            cols,
+            rows,
+            cells: vec![Vec::new(); cols * rows],
+            large: Vec::new(),
+            slots: vec![Slot::Absent; world.entities().len()],
+        };
+        for e in world.entities() {
+            if e.kind == EntityKind::Solid {
+                occ.insert(e.id, &e.aabb);
+            }
+        }
+        occ
+    }
+
+    fn col(&self, x: f32) -> usize {
+        // `as usize` saturates: negatives become 0.
+        (((x - self.origin.x) / self.cell.x).floor() as usize).min(self.cols - 1)
+    }
+
+    fn row(&self, y: f32) -> usize {
+        (((y - self.origin.y) / self.cell.y).floor() as usize).min(self.rows - 1)
+    }
+
+    fn range(&self, aabb: &Aabb) -> (usize, usize, usize, usize) {
+        (
+            self.col(aabb.min.x),
+            self.row(aabb.min.y),
+            self.col(aabb.max.x),
+            self.row(aabb.max.y),
+        )
+    }
+
+    fn insert(&mut self, id: ObjectId, aabb: &Aabb) {
+        let (x0, y0, x1, y1) = self.range(aabb);
+        let slot = if (x1 - x0 + 1) * (y1 - y0 + 1) > OCC_MAX_CELLS_PER_ENTITY {
+            self.large.push(id.0);
+            Slot::Large
+        } else {
+            for y in y0..=y1 {
+                for x in x0..=x1 {
+                    self.cells[y * self.cols + x].push(id.0);
+                }
+            }
+            Slot::Cells { x0, y0, x1, y1 }
+        };
+        self.slots[id.index()] = slot;
+    }
+
+    fn remove(&mut self, id: ObjectId) {
+        let drop_id = |v: &mut Vec<u32>| {
+            if let Some(i) = v.iter().position(|&e| e == id.0) {
+                v.swap_remove(i);
+            }
+        };
+        match self.slots[id.index()] {
+            Slot::Absent => {}
+            Slot::Large => drop_id(&mut self.large),
+            Slot::Cells { x0, y0, x1, y1 } => {
+                for y in y0..=y1 {
+                    for x in x0..=x1 {
+                        drop_id(&mut self.cells[y * self.cols + x]);
+                    }
+                }
+            }
+        }
+        self.slots[id.index()] = Slot::Absent;
+    }
+
+    /// Moves a stored (solid) entity to `aabb`. Entities that were never
+    /// stored (decor, unknown ids) are ignored.
+    pub(crate) fn update(&mut self, id: ObjectId, aabb: &Aabb) {
+        let Some(&old) = self.slots.get(id.index()) else {
+            return;
+        };
+        if old == Slot::Absent {
+            return;
+        }
+        if let Slot::Cells { x0, y0, x1, y1 } = old {
+            if self.range(aabb) == (x0, y0, x1, y1) {
+                return;
+            }
+        }
+        self.remove(id);
+        self.insert(id, aabb);
+    }
+
+    /// Writes the ids of every stored entity that may overlap `aabb` into
+    /// `out`, ascending and without duplicates. Reuses `out`'s allocation.
+    pub(crate) fn query(&self, aabb: &Aabb, out: &mut Vec<u32>) {
+        out.clear();
+        let (x0, y0, x1, y1) = self.range(aabb);
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                out.extend_from_slice(&self.cells[y * self.cols + x]);
+            }
+        }
+        out.extend_from_slice(&self.large);
+        out.sort_unstable();
+        out.dedup();
+    }
+
+    /// Number of grid cells (bounded by `OCC_MAX_DIM²`).
+    pub(crate) fn cell_count(&self) -> usize {
+        self.cells.len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::material::FaceStyle;
+
+    fn world_with(boxes: &[(Vec3, Vec3, EntityKind)]) -> World {
+        let bounds = Aabb::new(Vec3::splat(-50.0), Vec3::splat(50.0)).unwrap();
+        let mut w = World::new(bounds, Limits::default()).unwrap();
+        let s = FaceStyle {
+            glyph: b'#',
+            fg: 1,
+            bg: 0,
+        };
+        let m = w
+            .add_material(Material {
+                top: s,
+                side_x: s,
+                side_y: s,
+                bottom: s,
+            })
+            .unwrap();
+        for &(min, max, kind) in boxes {
+            w.add_entity(EntityDesc {
+                aabb: Aabb::new(min, max).unwrap(),
+                material: m,
+                motion: Motion::Static,
+                kind,
+                label: None,
+            })
+            .unwrap();
+        }
+        w
+    }
+
+    fn query(occ: &Occupancy, min: Vec3, max: Vec3) -> Vec<u32> {
+        let mut out = vec![99];
+        occ.query(&Aabb::new(min, max).unwrap(), &mut out);
+        out
+    }
+
+    #[test]
+    fn query_finds_neighbours_only_and_skips_decor() {
+        let w = world_with(&[
+            (Vec3::ZERO, Vec3::ONE, EntityKind::Solid),
+            (Vec3::splat(30.0), Vec3::splat(31.0), EntityKind::Solid),
+            (Vec3::ZERO, Vec3::ONE, EntityKind::Decor),
+        ]);
+        let occ = Occupancy::new(&w);
+        assert_eq!(query(&occ, Vec3::splat(0.5), Vec3::splat(1.5)), vec![0]);
+        assert_eq!(query(&occ, Vec3::splat(29.0), Vec3::splat(30.5)), vec![1]);
+        assert!(query(&occ, Vec3::splat(-40.0), Vec3::splat(-39.0)).is_empty());
+    }
+
+    #[test]
+    fn large_entities_are_always_candidates_and_memory_is_bounded() {
+        let w = world_with(&[
+            (
+                Vec3::splat(-50.0),
+                Vec3::new(50.0, 50.0, -49.0),
+                EntityKind::Solid,
+            ),
+            (Vec3::ZERO, Vec3::ONE, EntityKind::Solid),
+        ]);
+        let occ = Occupancy::new(&w);
+        assert!(occ.cell_count() <= OCC_MAX_DIM * OCC_MAX_DIM);
+        assert_eq!(occ.large, vec![0]);
+        assert_eq!(query(&occ, Vec3::splat(40.0), Vec3::splat(41.0)), vec![0]);
+        assert_eq!(query(&occ, Vec3::ZERO, Vec3::ONE), vec![0, 1]);
+    }
+
+    #[test]
+    fn update_moves_the_entry() {
+        let w = world_with(&[(Vec3::ZERO, Vec3::ONE, EntityKind::Solid)]);
+        let mut occ = Occupancy::new(&w);
+        let to = Aabb::new(Vec3::splat(20.0), Vec3::splat(21.0)).unwrap();
+        occ.update(ObjectId(0), &to);
+        assert!(query(&occ, Vec3::ZERO, Vec3::ONE).is_empty());
+        assert_eq!(query(&occ, Vec3::splat(20.5), Vec3::splat(20.6)), vec![0]);
+        // Unknown and decor ids are ignored, not a panic.
+        occ.update(ObjectId(7), &to);
+    }
+
+    #[test]
+    fn degenerate_world_bounds_give_one_cell() {
+        let bounds = Aabb::new(Vec3::ZERO, Vec3::ZERO).unwrap();
+        let w = World::new(bounds, Limits::default()).unwrap();
+        let occ = Occupancy::new(&w);
+        assert_eq!(occ.cell_count(), 1);
+    }
+
+    #[test]
+    fn entities_mut_bumps_revision() {
+        let mut w = world_with(&[(Vec3::ZERO, Vec3::ONE, EntityKind::Solid)]);
+        let r = w.revision();
+        let _ = w.entities_mut();
+        assert_eq!(w.revision(), r + 1);
     }
 }
