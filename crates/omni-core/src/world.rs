@@ -326,7 +326,6 @@ impl World {
 
     /// Mutable entities for the simulation. Bumps [`World::revision`]
     /// because the caller may move boxes.
-    #[allow(dead_code)] // used by Simulation::step (next slice)
     pub(crate) fn entities_mut(&mut self) -> &mut [Entity] {
         self.revision += 1;
         &mut self.entities
@@ -365,7 +364,6 @@ enum Slot {
 /// coordinate. Z is not bucketed (scenes are flat compared with their XY
 /// extent).
 #[derive(Debug, Clone)]
-#[allow(dead_code)] // used by Simulation::step (next slice)
 pub(crate) struct Occupancy {
     origin: Vec3,
     cell: Vec3,
@@ -376,7 +374,6 @@ pub(crate) struct Occupancy {
     slots: Vec<Slot>,
 }
 
-#[allow(dead_code)] // used by Simulation::step (next slice)
 impl Occupancy {
     /// Grid over `world`'s bounds holding every `Solid` entity.
     pub(crate) fn new(world: &World) -> Self {
@@ -492,7 +489,8 @@ impl Occupancy {
     }
 
     /// Number of grid cells (bounded by `OCC_MAX_DIM²`).
-    pub(crate) fn cell_count(&self) -> usize {
+    #[cfg(test)]
+    fn cell_count(&self) -> usize {
         self.cells.len()
     }
 }
