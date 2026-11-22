@@ -2,7 +2,7 @@
 //!
 //! Owner: W1 core-render. Frozen in P0: every `pub` item and signature.
 //! Construction, basis, pan, zoom and reset are real so front-ends can be
-//! built now; `cell_ray` and `project` are implemented by W1 (design.md §4).
+//! built now; `cell_ray` and `project` follow design.md §4.
 
 use crate::error::CoreError;
 use crate::types::{GridSize, Ray, Vec3};
@@ -140,15 +140,31 @@ impl Camera {
     /// Ray through the centre of cell (`col`, `row`), row 0 at the top
     /// (design.md §4).
     ///
-    /// To be implemented by W1.
-    pub fn cell_ray(&self, _col: u16, _row: u16, _grid: GridSize) -> Ray {
-        todo!("W1: cell-centre orthographic ray")
+    /// `origin = target + right·sx + up·sy` with
+    /// `sx = (col + 0.5 − W/2) / zoom` and `sy = −(row + 0.5 − H/2) · char_aspect / zoom`;
+    /// `dir = forward`. Depth `t` along the ray is signed (no near plane).
+    pub fn cell_ray(&self, col: u16, row: u16, grid: GridSize) -> Ray {
+        let b = self.basis();
+        let c = self.current;
+        let sx = (f32::from(col) + 0.5 - f32::from(grid.width) * 0.5) / c.zoom;
+        let sy = -(f32::from(row) + 0.5 - f32::from(grid.height) * 0.5) * c.char_aspect / c.zoom;
+        Ray {
+            origin: c.target + b.right * sx + b.up * sy,
+            dir: b.forward,
+        }
     }
 
     /// Inverse of [`Camera::cell_ray`]: fractional `(col, row, depth)` of `p`.
     ///
-    /// To be implemented by W1.
-    pub fn project(&self, _p: Vec3, _grid: GridSize) -> Vec3 {
-        todo!("W1: world point to fractional cell coordinates and depth")
+    /// Cell `c` spans `[c, c + 1)`, so the centre of cell (`col`, `row`)
+    /// projects to `(col + 0.5, row + 0.5)`. `depth` is the signed distance
+    /// along `forward` from the plane through the target; smaller is closer.
+    pub fn project(&self, p: Vec3, grid: GridSize) -> Vec3 {
+        let b = self.basis();
+        let c = self.current;
+        let d = p - c.target;
+        let col = d.dot(b.right) * c.zoom + f32::from(grid.width) * 0.5;
+        let row = f32::from(grid.height) * 0.5 - d.dot(b.up) * c.zoom / c.char_aspect;
+        Vec3::new(col, row, d.dot(b.forward))
     }
 }
