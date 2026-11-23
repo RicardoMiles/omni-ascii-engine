@@ -1,11 +1,11 @@
 //! `CharacterFrame`: the primary render product.
 //!
 //! Owner: W1 core-render. Frozen in P0: every `pub` item and signature.
-//! Construction and cell access are real; `to_text` is implemented by W1.
 //! With the `serde` feature the frame derives `Serialize` for JSON export
 //! (empty cells have `depth = +inf`, which serde_json writes as `null`).
 
 use crate::error::CoreError;
+use crate::material::is_printable_ascii;
 use crate::types::{GridSize, ObjectId, Rgb};
 
 /// Largest width or height of a character grid.
@@ -101,8 +101,22 @@ impl CharacterFrame {
 
     /// Glyph rows joined with `\n` (one after every row). Deterministic.
     ///
-    /// To be implemented by W1.
+    /// A glyph outside printable ASCII (only possible through
+    /// [`CharacterFrame::cells_mut`]) is written as `?`, so the text is
+    /// always printable ASCII plus newlines.
     pub fn to_text(&self) -> String {
-        todo!("W1: text export")
+        let width = usize::from(self.size.width);
+        let mut out = String::with_capacity(self.cells.len() + usize::from(self.size.height));
+        for row in self.cells.chunks_exact(width) {
+            out.extend(row.iter().map(|c| {
+                if is_printable_ascii(c.glyph) {
+                    char::from(c.glyph)
+                } else {
+                    '?'
+                }
+            }));
+            out.push('\n');
+        }
+        out
     }
 }
