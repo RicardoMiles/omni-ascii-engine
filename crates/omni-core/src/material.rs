@@ -113,6 +113,32 @@ impl Material {
         }
     }
 
+    /// Glyph and resolved colours for `face`: the renderer's whole lighting
+    /// model (design.md §5 step 4). Face choice stands in for light: data
+    /// gives tops, sides and bottoms their own glyph and colours.
+    ///
+    /// A World only holds validated materials, so the fallbacks never fire
+    /// there; they keep a hand-built invalid material from producing a
+    /// non-printable glyph (`?` instead) or a missing colour (`fallback`).
+    pub(crate) fn shade(
+        &self,
+        face: Face,
+        palette: &Palette,
+        fallback: (Rgb, Rgb),
+    ) -> (u8, Rgb, Rgb) {
+        let s = self.style(face);
+        let glyph = if is_printable_ascii(s.glyph) {
+            s.glyph
+        } else {
+            b'?'
+        };
+        (
+            glyph,
+            palette.get(s.fg).unwrap_or(fallback.0),
+            palette.get(s.bg).unwrap_or(fallback.1),
+        )
+    }
+
     /// Validates all four face styles against `palette`.
     ///
     /// # Errors
@@ -122,5 +148,45 @@ impl Material {
             s.validate(palette)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fs(glyph: u8, fg: u8, bg: u8) -> FaceStyle {
+        FaceStyle { glyph, fg, bg }
+    }
+
+    #[test]
+    fn shade_picks_the_face_style_and_resolves_palette_colours() {
+        let palette = Palette::new(vec![Rgb::new(0, 0, 0), Rgb::new(9, 8, 7)]).unwrap();
+        let m = Material {
+            top: fs(b'T', 1, 0),
+            side_x: fs(b'X', 0, 1),
+            side_y: fs(b'Y', 1, 1),
+            bottom: fs(b'B', 0, 0),
+        };
+        let fb = (Rgb::new(1, 1, 1), Rgb::new(2, 2, 2));
+        let (k, w) = (Rgb::new(0, 0, 0), Rgb::new(9, 8, 7));
+        assert_eq!(m.shade(Face::Top, &palette, fb), (b'T', w, k));
+        assert_eq!(m.shade(Face::SideX, &palette, fb), (b'X', k, w));
+        assert_eq!(m.shade(Face::SideY, &palette, fb), (b'Y', w, w));
+        assert_eq!(m.shade(Face::Bottom, &palette, fb), (b'B', k, k));
+    }
+
+    #[test]
+    fn shade_never_emits_non_printable_glyphs_or_missing_colours() {
+        let palette = Palette::default();
+        let bad = fs(0x07, 200, 201);
+        let m = Material {
+            top: bad,
+            side_x: bad,
+            side_y: bad,
+            bottom: bad,
+        };
+        let fb = (Rgb::new(1, 2, 3), Rgb::new(4, 5, 6));
+        assert_eq!(m.shade(Face::Top, &palette, fb), (b'?', fb.0, fb.1));
     }
 }

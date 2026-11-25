@@ -82,10 +82,8 @@ pub fn render(
                 let tie_wins = (t - cell.depth).abs() <= DEPTH_EPSILON
                     && matches!(cell.object, Some(o) if entity.id < o);
                 if nearer || tie_wins {
-                    let style = material.style(face);
-                    cell.glyph = style.glyph;
-                    cell.fg = palette.get(style.fg).unwrap_or(background.fg);
-                    cell.bg = palette.get(style.bg).unwrap_or(background.bg);
+                    (cell.glyph, cell.fg, cell.bg) =
+                        material.shade(face, palette, (background.fg, background.bg));
                     cell.depth = t;
                     cell.object = Some(entity.id);
                 }
