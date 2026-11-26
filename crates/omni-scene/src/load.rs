@@ -5,57 +5,293 @@
 //! checks schema, names, references and string syntax; omni-core checks
 //! numbers, bounds and limits.
 
-use omni_core::{CameraDesc, FaceStyle, GridSize, World};
+use std::collections::BTreeMap;
+
+use omni_core::material::is_printable_ascii;
+use omni_core::{
+    Aabb, Camera, CameraDesc, CoreError, EntityDesc, EntityKind, FaceStyle, GridSize, Limits,
+    Material, MaterialId, Motion, Palette, Rgb, Vec3, World,
+};
 
 use crate::error::SceneError;
-use crate::schema::SceneDesc;
+use crate::schema::{
+    EntitySpec, FaceStyleDesc, KindSpec, MotionSpec, SceneDesc, MAX_SCENE_BYTES, SCHEMA_NAME,
+    SCHEMA_VERSION,
+};
+
+/// Longest scene, material or entity name in bytes.
+const MAX_NAME_BYTES: usize = 64;
+/// Default character grid when the scene gives none.
+const DEFAULT_FRAME: GridSize = GridSize::DEFAULT;
 
 /// Parses scene text (≤ `MAX_SCENE_BYTES`) and checks schema and version.
 ///
+/// It also checks everything this crate owns (names, duplicate ids,
+/// material references, colour and glyph syntax), so a scene that loads
+/// fails [`build_world`] only on values the core rejects.
+///
 /// # Errors
 /// [`SceneError::TooLarge`], [`SceneError::Json`], [`SceneError::Schema`],
-/// [`SceneError::Version`].
-///
-/// To be implemented by W3.
-pub fn load(_text: &str) -> Result<SceneDesc, SceneError> {
-    todo!("W3: size check, serde_json parse, schema/version check")
+/// [`SceneError::Version`], and the name/reference/syntax errors of
+/// [`build_world`].
+pub fn load(text: &str) -> Result<SceneDesc, SceneError> {
+    if text.len() > MAX_SCENE_BYTES {
+        return Err(SceneError::TooLarge {
+            len: text.len(),
+            limit: MAX_SCENE_BYTES,
+        });
+    }
+    let scene: SceneDesc =
+        serde_json::from_str(text).map_err(|e| SceneError::Json(e.to_string()))?;
+    resolve(&scene)?;
+    Ok(scene)
 }
 
 /// Builds a validated core [`World`]: palette, materials and entities in
 /// array order, names resolved to ids.
 ///
+/// The start camera and the background style are validated too, so a world
+/// that builds can be shown with [`SceneDesc::camera_desc`] and
+/// [`SceneDesc::background`].
+///
 /// # Errors
 /// Name/reference errors from this crate, [`SceneError::Core`] for values
 /// the core rejects.
-///
-/// To be implemented by W3.
-pub fn build_world(_scene: &SceneDesc) -> Result<World, SceneError> {
-    todo!("W3: resolve names and build the world through the core API")
+pub fn build_world(scene: &SceneDesc) -> Result<World, SceneError> {
+    let resolved = resolve(scene)?;
+
+    let bounds = Aabb::new(vec3(scene.world.min), vec3(scene.world.max))
+        .map_err(|e| core_err("world", e))?;
+    let mut world = World::new(bounds, Limits::HARD).map_err(|e| core_err("world", e))?;
+    let palette = Palette::new(resolved.palette).map_err(|e| core_err("palette", e))?;
+    world
+        .set_palette(palette)
+        .map_err(|e| core_err("palette", e))?;
+
+    for (i, (material, desc)) in resolved
+        .materials
+        .into_iter()
+        .zip(&scene.materials)
+        .enumerate()
+    {
+        world
+            .add_material(material)
+            .map_err(|e| core_err(format!("materials[{i}] {:?}", desc.id), e))?;
+    }
+
+    for (i, (spec, material)) in scene
+        .entities
+        .iter()
+        .zip(resolved.entity_materials)
+        .enumerate()
+    {
+        let context = || format!("entities[{i}] {:?}", spec.id);
+        let aabb = Aabb::new(vec3(spec.min), vec3(spec.max)).map_err(|e| core_err(context(), e))?;
+        world
+            .add_entity(EntityDesc {
+                aabb,
+                material,
+                motion: motion(spec),
+                kind: match spec.kind {
+                    KindSpec::Solid => EntityKind::Solid,
+                    KindSpec::Decor => EntityKind::Decor,
+                },
+                label: Some(spec.id.clone()),
+            })
+            .map_err(|e| core_err(context(), e))?;
+    }
+
+    scene
+        .background()?
+        .validate(world.palette())
+        .map_err(|e| core_err("frame.background", e))?;
+    Camera::new(scene.camera_desc()).map_err(|e| core_err("camera", e))?;
+    let size = scene.frame_size();
+    // shortcut: mirrors CharacterFrame::new's 1..=MAX_GRID_DIM rule without
+    // allocating a frame; drop it if the core gains a size-only check.
+    let dim_ok = |d: u16| (1..=omni_core::frame::MAX_GRID_DIM).contains(&d);
+    if !(dim_ok(size.width) && dim_ok(size.height)) {
+        return Err(core_err(
+            "frame",
+            CoreError::InvalidGridSize {
+                width: size.width.into(),
+                height: size.height.into(),
+            },
+        ));
+    }
+
+    Ok(world)
 }
 
 impl SceneDesc {
     /// Start camera: scene values over core defaults (degrees → radians).
+    /// A missing `target` is the centre of the world bounds.
     /// The result is validated by `Camera::new`.
-    ///
-    /// To be implemented by W3.
     pub fn camera_desc(&self) -> CameraDesc {
-        todo!("W3: camera spec to CameraDesc")
+        let d = CameraDesc::default();
+        let c = &self.camera;
+        let centre = (vec3(self.world.min) + vec3(self.world.max)) * 0.5;
+        CameraDesc {
+            target: c.target.map_or(centre, vec3),
+            yaw: c.yaw_deg.map_or(d.yaw, f32::to_radians),
+            pitch: c.pitch_deg.map_or(d.pitch, f32::to_radians),
+            zoom: c.zoom.unwrap_or(d.zoom),
+            char_aspect: c.char_aspect.unwrap_or(d.char_aspect),
+        }
     }
 
     /// Character grid size (default 160×90). Validated by `CharacterFrame::new`.
-    ///
-    /// To be implemented by W3.
     pub fn frame_size(&self) -> GridSize {
-        todo!("W3: frame spec to GridSize")
+        GridSize::new(
+            self.frame.width.unwrap_or(DEFAULT_FRAME.width),
+            self.frame.height.unwrap_or(DEFAULT_FRAME.height),
+        )
     }
 
     /// Empty-cell style (default `" "`, fg 0, bg 0).
     ///
     /// # Errors
     /// [`SceneError::BadGlyph`].
-    ///
-    /// To be implemented by W3.
     pub fn background(&self) -> Result<FaceStyle, SceneError> {
-        todo!("W3: background spec to FaceStyle")
+        match &self.frame.background {
+            Some(desc) => face_style(desc),
+            None => Ok(FaceStyle {
+                glyph: b' ',
+                fg: 0,
+                bg: 0,
+            }),
+        }
+    }
+}
+
+/// What this crate derives from a scene before the core sees it.
+struct Resolved {
+    palette: Vec<Rgb>,
+    materials: Vec<Material>,
+    entity_materials: Vec<MaterialId>,
+}
+
+/// Checks schema, version, names, ids, references, colours and glyphs.
+fn resolve(scene: &SceneDesc) -> Result<Resolved, SceneError> {
+    if scene.schema != SCHEMA_NAME {
+        return Err(SceneError::Schema(scene.schema.clone()));
+    }
+    if scene.version != SCHEMA_VERSION {
+        return Err(SceneError::Version(scene.version));
+    }
+    check_name(&scene.name)?;
+
+    let palette = scene
+        .palette
+        .iter()
+        .map(|s| parse_color(s))
+        .collect::<Result<Vec<_>, _>>()?;
+
+    // Lookup only; never iterated, so map order cannot leak into the world.
+    let mut material_ids: BTreeMap<&str, MaterialId> = BTreeMap::new();
+    let mut materials = Vec::with_capacity(scene.materials.len());
+    for (i, m) in scene.materials.iter().enumerate() {
+        check_name(&m.id)?;
+        // Ids past u16 are rejected by the core's material limit; saturate here.
+        let id = MaterialId(u16::try_from(i).unwrap_or(u16::MAX));
+        if material_ids.insert(&m.id, id).is_some() {
+            return Err(SceneError::DuplicateId(m.id.clone()));
+        }
+        let top = face_style(&m.top)?;
+        materials.push(Material {
+            top,
+            side_x: face_style(&m.side_x)?,
+            side_y: face_style(&m.side_y)?,
+            bottom: m.bottom.as_ref().map_or(Ok(top), face_style)?,
+        });
+    }
+
+    let mut entity_names: BTreeMap<&str, ()> = BTreeMap::new();
+    let mut entity_materials = Vec::with_capacity(scene.entities.len());
+    for e in &scene.entities {
+        check_name(&e.id)?;
+        if entity_names.insert(&e.id, ()).is_some() {
+            return Err(SceneError::DuplicateId(e.id.clone()));
+        }
+        let id = material_ids
+            .get(e.material.as_str())
+            .copied()
+            .ok_or_else(|| SceneError::UnknownMaterial {
+                entity: e.id.clone(),
+                material: e.material.clone(),
+            })?;
+        entity_materials.push(id);
+    }
+
+    if let Some(bg) = &scene.frame.background {
+        face_style(bg)?;
+    }
+
+    Ok(Resolved {
+        palette,
+        materials,
+        entity_materials,
+    })
+}
+
+/// Names are 1..=64 bytes with no control characters.
+fn check_name(name: &str) -> Result<(), SceneError> {
+    if name.is_empty() || name.len() > MAX_NAME_BYTES || name.chars().any(char::is_control) {
+        return Err(SceneError::BadName(name.to_owned()));
+    }
+    Ok(())
+}
+
+/// `#rrggbb`, hex digits in either case.
+fn parse_color(s: &str) -> Result<Rgb, SceneError> {
+    let bad = || SceneError::BadColor(s.to_owned());
+    let hex = s.strip_prefix('#').ok_or_else(bad)?;
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(bad());
+    }
+    let byte = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|_| bad());
+    Ok(Rgb::new(byte(0)?, byte(2)?, byte(4)?))
+}
+
+/// Exactly one printable ASCII character. Palette indices are checked by
+/// the core against the world palette.
+fn face_style(desc: &FaceStyleDesc) -> Result<FaceStyle, SceneError> {
+    match desc.glyph.as_bytes() {
+        [g] if is_printable_ascii(*g) => Ok(FaceStyle {
+            glyph: *g,
+            fg: desc.fg,
+            bg: desc.bg,
+        }),
+        _ => Err(SceneError::BadGlyph(desc.glyph.clone())),
+    }
+}
+
+fn motion(spec: &EntitySpec) -> Motion {
+    match &spec.motion {
+        None => Motion::Static,
+        Some(MotionSpec::Linear { velocity }) => Motion::Linear {
+            velocity: vec3(*velocity),
+        },
+        Some(MotionSpec::Waypoints {
+            points,
+            speed,
+            looped,
+        }) => Motion::Waypoints {
+            points: points.iter().copied().map(vec3).collect(),
+            speed: *speed,
+            looped: *looped,
+        },
+        Some(MotionSpec::Controlled { speed }) => Motion::Controlled { speed: *speed },
+    }
+}
+
+fn vec3(v: [f32; 3]) -> Vec3 {
+    Vec3::from_array(v)
+}
+
+fn core_err(context: impl Into<String>, source: CoreError) -> SceneError {
+    SceneError::Core {
+        context: context.into(),
+        source,
     }
 }

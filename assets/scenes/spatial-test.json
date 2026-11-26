@@ -1,0 +1,59 @@
+{
+  "schema": "omni-scene",
+  "version": 1,
+  "name": "spatial-test",
+  "seed": 7,
+  "world": { "min": [0, 0, -1], "max": [24, 24, 12] },
+  "palette": [
+    "#0b0d12",
+    "#3a3f4b",
+    "#8a8f99",
+    "#d8d4c8",
+    "#c9a24a",
+    "#7a5a2e",
+    "#5fa36b",
+    "#c8553d",
+    "#4f7fc8",
+    "#e8e0a0"
+  ],
+  "materials": [
+    { "id": "ground", "top": { "glyph": ".", "fg": 1, "bg": 0 }, "side_x": { "glyph": ":", "fg": 1, "bg": 0 }, "side_y": { "glyph": ":", "fg": 1, "bg": 0 } },
+    { "id": "stone", "top": { "glyph": "#", "fg": 3, "bg": 0 }, "side_x": { "glyph": "|", "fg": 2, "bg": 0 }, "side_y": { "glyph": "=", "fg": 2, "bg": 0 } },
+    { "id": "deck", "top": { "glyph": "=", "fg": 4, "bg": 0 }, "side_x": { "glyph": "]", "fg": 5, "bg": 0 }, "side_y": { "glyph": "_", "fg": 5, "bg": 0 }, "bottom": { "glyph": "~", "fg": 5, "bg": 0 } },
+    { "id": "crate", "top": { "glyph": "x", "fg": 4, "bg": 0 }, "side_x": { "glyph": "+", "fg": 5, "bg": 0 }, "side_y": { "glyph": "+", "fg": 5, "bg": 0 } },
+    { "id": "green", "top": { "glyph": "o", "fg": 6, "bg": 0 }, "side_x": { "glyph": "%", "fg": 6, "bg": 0 }, "side_y": { "glyph": "&", "fg": 6, "bg": 0 } },
+    { "id": "red", "top": { "glyph": "@", "fg": 7, "bg": 0 }, "side_x": { "glyph": "H", "fg": 7, "bg": 0 }, "side_y": { "glyph": "N", "fg": 7, "bg": 0 } },
+    { "id": "blue", "top": { "glyph": "*", "fg": 8, "bg": 0 }, "side_x": { "glyph": "/", "fg": 8, "bg": 0 }, "side_y": { "glyph": "\\", "fg": 8, "bg": 0 } },
+    { "id": "player", "top": { "glyph": "P", "fg": 9, "bg": 0 }, "side_x": { "glyph": "P", "fg": 9, "bg": 0 }, "side_y": { "glyph": "P", "fg": 9, "bg": 0 } }
+  ],
+  "camera": { "target": [12, 12, 2], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 4, "char_aspect": 2 },
+  "frame": { "width": 160, "height": 90, "background": { "glyph": " ", "fg": 0, "bg": 0 } },
+  "entities": [
+    { "id": "ground", "material": "ground", "min": [0, 0, -1], "max": [24, 24, 0], "kind": "decor" },
+
+    { "id": "bridge-pier-west", "material": "stone", "min": [4, 10, 0], "max": [6, 14, 4] },
+    { "id": "bridge-pier-east", "material": "stone", "min": [14, 10, 0], "max": [16, 14, 4] },
+    { "id": "bridge-deck", "material": "deck", "min": [4, 10, 4], "max": [16, 14, 5] },
+    { "id": "player-on-deck", "material": "player", "min": [7, 11.5, 5], "max": [8, 12.5, 6.5], "motion": { "type": "controlled", "speed": 3 } },
+    { "id": "cart-under-deck", "material": "red", "min": [9.5, 2, 0], "max": [10.5, 3, 1], "motion": { "type": "waypoints", "points": [[9.5, 20, 0], [9.5, 2, 0]], "speed": 2, "looped": true } },
+
+    { "id": "stack-1", "material": "crate", "min": [2, 2, 0], "max": [3, 3, 1] },
+    { "id": "stack-2", "material": "crate", "min": [2, 2, 1], "max": [3, 3, 2] },
+    { "id": "stack-3", "material": "crate", "min": [2, 2, 2], "max": [3, 3, 3] },
+    { "id": "step-h1", "material": "stone", "min": [18, 2, 0], "max": [19, 3, 1] },
+    { "id": "step-h2", "material": "stone", "min": [18, 4, 0], "max": [19, 5, 2] },
+    { "id": "step-h3", "material": "stone", "min": [18, 6, 0], "max": [19, 7, 3] },
+    { "id": "step-h4", "material": "stone", "min": [18, 8, 0], "max": [19, 9, 4] },
+
+    { "id": "pair-back-tall", "material": "blue", "min": [20, 20, 0], "max": [22, 22, 4] },
+    { "id": "pair-front-low", "material": "green", "min": [18, 18, 0], "max": [20, 20, 1.5] },
+    { "id": "pair2-back-low", "material": "green", "min": [7, 19, 0], "max": [9, 21, 1] },
+    { "id": "pair2-front-tall", "material": "blue", "min": [5, 17, 0], "max": [7, 19, 3] },
+
+    { "id": "column-low", "material": "red", "min": [2, 18, 0], "max": [4, 20, 1] },
+    { "id": "column-floating", "material": "deck", "min": [2, 18, 3], "max": [4, 20, 4], "kind": "decor" },
+
+    { "id": "overlap-a", "material": "red", "min": [12, 18, 0], "max": [15, 20, 2] },
+    { "id": "overlap-b", "material": "blue", "min": [13, 19, 1], "max": [16, 21, 3], "kind": "decor" }
+  ]
+}
