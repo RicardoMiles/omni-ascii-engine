@@ -1,13 +1,58 @@
 //! Desktop viewer for Omni ASCII Engine scenes.
 //!
-//! Owner: W4 frontends. P0 placeholder: it only reports that the viewer is
-//! not implemented yet and exits with status 2. W4 replaces this with the
-//! winit window, fontdue glyph cache, softbuffer presentation, input
-//! (pan/zoom/reset) and `--dump-png`.
+//! The core renders a [`omni_core::CharacterFrame`]; this binary only turns
+//! the frame's glyphs and colours into pixels: fontdue rasterises the
+//! bundled font into a per-(glyph, fg, bg) tile cache, tiles are copied row
+//! by row into a softbuffer surface in a winit window. No world logic lives
+//! here.
+
+mod app;
+mod args;
+mod blit;
+mod dump;
+mod glyphs;
+mod view;
 
 use std::process::ExitCode;
 
+use winit::event_loop::EventLoop;
+
+use crate::args::{Parsed, Source};
+use crate::view::{SceneView, View};
+
+fn run(args: args::Args) -> Result<(), String> {
+    let view = match &args.source {
+        Source::Scene(path) => View::Scene(Box::new(SceneView::load(path)?)),
+        Source::TestPattern => View::Static(view::test_pattern()),
+    };
+    let dump = args.dump_png.clone().map(|p| (p, args.after_frames));
+    let mut app = app::App::new(view, args.font_px, dump);
+    let el = EventLoop::new().map_err(|e| format!("event loop: {e}"))?;
+    el.run_app(&mut app)
+        .map_err(|e| format!("event loop: {e}"))?;
+    match app.error {
+        Some(e) => Err(e),
+        None => Ok(()),
+    }
+}
+
 fn main() -> ExitCode {
-    eprintln!("omni-desktop: viewer not implemented yet (P0 skeleton)");
-    ExitCode::from(2)
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    match args::parse(argv.iter().map(String::as_str)) {
+        Ok(Parsed::Help) => {
+            println!("{}", args::USAGE);
+            ExitCode::SUCCESS
+        }
+        Ok(Parsed::Run(a)) => match run(a) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("omni-desktop: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Err(e) => {
+            eprintln!("omni-desktop: {e}\n\n{}", args::USAGE);
+            ExitCode::from(2)
+        }
+    }
 }
