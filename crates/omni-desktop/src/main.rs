@@ -3,14 +3,18 @@
 //! The core renders a [`omni_core::CharacterFrame`]; this binary only turns
 //! the frame's glyphs and colours into pixels: fontdue rasterises the
 //! bundled font into a per-(glyph, fg, bg) tile cache, tiles are copied row
-//! by row into a softbuffer surface in a winit window. No world logic lives
-//! here.
+//! by row into a softbuffer surface in a winit window. Keys, wheel and
+//! `--input-script` drive the frozen camera/simulation API; a fixed-step
+//! accumulator paces the simulation. No world logic lives here.
 
 mod app;
 mod args;
 mod blit;
+mod clock;
 mod dump;
 mod glyphs;
+mod input;
+mod stats;
 mod view;
 
 use std::process::ExitCode;
@@ -25,8 +29,13 @@ fn run(args: args::Args) -> Result<(), String> {
         Source::Scene(path) => View::Scene(Box::new(SceneView::load(path)?)),
         Source::TestPattern => View::Static(view::test_pattern()),
     };
-    let dump = args.dump_png.clone().map(|p| (p, args.after_frames));
-    let mut app = app::App::new(view, args.font_px, dump);
+    let opts = app::Options {
+        font_px: args.font_px,
+        dump: args.dump_png.clone().map(|p| (p, args.after_frames)),
+        script: args.script,
+        bench: args.bench,
+    };
+    let mut app = app::App::new(view, opts);
     let el = EventLoop::new().map_err(|e| format!("event loop: {e}"))?;
     el.run_app(&mut app)
         .map_err(|e| format!("event loop: {e}"))?;

@@ -140,7 +140,7 @@ pub fn test_pattern() -> CharacterFrame {
         let (col, row) = (i % w, i / w);
         let glyph = 0x20 + ((col + row) % 95) as u8;
         let band = (row / 10) as u8;
-        let fg = Rgb::new(255 - band * 20, 128 + (col as u8 / 2), band * 25);
+        let fg = Rgb::new(255 - band * 20, 128 + band * 12, band * 25);
         let bg = if row % 10 == 0 {
             Rgb::new(40, 40, 80)
         } else {
