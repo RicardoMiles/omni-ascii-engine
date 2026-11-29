@@ -1,0 +1,91 @@
+{
+  "schema": "omni-scene",
+  "version": 1,
+  "name": "courtyard",
+  "seed": 1129,
+  "world": { "min": [0, -6, -1], "max": [40, 30, 10] },
+  "palette": [
+    "#101114",
+    "#45403a",
+    "#8c8479",
+    "#d9cfbd",
+    "#6e4b2a",
+    "#3f7a45",
+    "#7fb069",
+    "#5b7fa6",
+    "#e3b448",
+    "#b5523b",
+    "#2b2e35"
+  ],
+  "materials": [
+    { "id": "paving", "top": { "glyph": ",", "fg": 1, "bg": 0 }, "side_x": { "glyph": ";", "fg": 1, "bg": 0 }, "side_y": { "glyph": ";", "fg": 1, "bg": 0 } },
+    { "id": "street", "top": { "glyph": "-", "fg": 10, "bg": 0 }, "side_x": { "glyph": ":", "fg": 10, "bg": 0 }, "side_y": { "glyph": ":", "fg": 10, "bg": 0 } },
+    { "id": "wall", "top": { "glyph": "#", "fg": 3, "bg": 0 }, "side_x": { "glyph": "H", "fg": 2, "bg": 0 }, "side_y": { "glyph": "=", "fg": 2, "bg": 0 } },
+    { "id": "gate", "top": { "glyph": "^", "fg": 9, "bg": 0 }, "side_x": { "glyph": "]", "fg": 9, "bg": 0 }, "side_y": { "glyph": "[", "fg": 9, "bg": 0 }, "bottom": { "glyph": "v", "fg": 9, "bg": 0 } },
+    { "id": "trunk", "top": { "glyph": "o", "fg": 4, "bg": 0 }, "side_x": { "glyph": "|", "fg": 4, "bg": 0 }, "side_y": { "glyph": "|", "fg": 4, "bg": 0 } },
+    { "id": "leaves", "top": { "glyph": "*", "fg": 6, "bg": 0 }, "side_x": { "glyph": "%", "fg": 5, "bg": 0 }, "side_y": { "glyph": "&", "fg": 5, "bg": 0 }, "bottom": { "glyph": "\"", "fg": 5, "bg": 0 } },
+    { "id": "pillar", "top": { "glyph": "O", "fg": 3, "bg": 0 }, "side_x": { "glyph": "I", "fg": 2, "bg": 0 }, "side_y": { "glyph": "I", "fg": 2, "bg": 0 } },
+    { "id": "water", "top": { "glyph": "~", "fg": 7, "bg": 0 }, "side_x": { "glyph": "(", "fg": 2, "bg": 0 }, "side_y": { "glyph": ")", "fg": 2, "bg": 0 } },
+    { "id": "wood", "top": { "glyph": "=", "fg": 4, "bg": 0 }, "side_x": { "glyph": "'", "fg": 4, "bg": 0 }, "side_y": { "glyph": "'", "fg": 4, "bg": 0 } },
+    { "id": "lamp", "top": { "glyph": "@", "fg": 8, "bg": 0 }, "side_x": { "glyph": "Q", "fg": 8, "bg": 0 }, "side_y": { "glyph": "Q", "fg": 8, "bg": 0 }, "bottom": { "glyph": "'", "fg": 8, "bg": 0 } },
+    { "id": "pole", "top": { "glyph": "+", "fg": 10, "bg": 0 }, "side_x": { "glyph": "!", "fg": 2, "bg": 0 }, "side_y": { "glyph": "!", "fg": 2, "bg": 0 } },
+    { "id": "walker", "top": { "glyph": "A", "fg": 8, "bg": 0 }, "side_x": { "glyph": "Y", "fg": 9, "bg": 0 }, "side_y": { "glyph": "Y", "fg": 9, "bg": 0 } },
+    { "id": "visitor", "top": { "glyph": "P", "fg": 3, "bg": 0 }, "side_x": { "glyph": "P", "fg": 7, "bg": 0 }, "side_y": { "glyph": "P", "fg": 7, "bg": 0 } }
+  ],
+  "camera": { "target": [20, 12, 0], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 2.75, "char_aspect": 2 },
+  "frame": { "width": 160, "height": 90, "background": { "glyph": " ", "fg": 0, "bg": 0 } },
+  "entities": [
+    { "id": "street", "material": "street", "min": [0, -6, -1], "max": [40, 0, 0], "kind": "decor" },
+    { "id": "court-floor", "material": "paving", "min": [0, 0, -1], "max": [40, 30, 0], "kind": "decor" },
+
+    { "id": "wall-south-west", "material": "wall", "min": [0, 0, 0], "max": [16, 1, 4] },
+    { "id": "wall-south-east", "material": "wall", "min": [24, 0, 0], "max": [40, 1, 4] },
+    { "id": "wall-north", "material": "wall", "min": [0, 29, 0], "max": [40, 30, 4] },
+    { "id": "wall-west", "material": "wall", "min": [0, 1, 0], "max": [1, 29, 4] },
+    { "id": "wall-east", "material": "wall", "min": [39, 1, 0], "max": [40, 29, 4] },
+
+    { "id": "gate-post-west", "material": "gate", "min": [16, 0, 0], "max": [17, 1, 5] },
+    { "id": "gate-post-east", "material": "gate", "min": [23, 0, 0], "max": [24, 1, 5] },
+    { "id": "gate-lintel", "material": "gate", "min": [16, 0, 5], "max": [24, 1, 6] },
+
+    { "id": "tree-sw-trunk", "material": "trunk", "min": [4, 4, 0], "max": [5, 5, 2.5] },
+    { "id": "tree-sw-crown", "material": "leaves", "min": [2.5, 2.5, 2.5], "max": [6.5, 6.5, 5], "kind": "decor" },
+    { "id": "tree-se-trunk", "material": "trunk", "min": [35, 4, 0], "max": [36, 5, 3] },
+    { "id": "tree-se-crown", "material": "leaves", "min": [33.5, 2.5, 3], "max": [37.5, 6.5, 6], "kind": "decor" },
+    { "id": "tree-nw-trunk", "material": "trunk", "min": [4, 25, 0], "max": [5, 26, 2] },
+    { "id": "tree-nw-crown", "material": "leaves", "min": [3, 24, 2], "max": [6, 27, 4], "kind": "decor" },
+    { "id": "tree-ne-trunk", "material": "trunk", "min": [35, 25, 0], "max": [36, 26, 3.5] },
+    { "id": "tree-ne-crown", "material": "leaves", "min": [33, 23, 3.5], "max": [38, 28, 7], "kind": "decor" },
+
+    { "id": "pillar-sw", "material": "pillar", "min": [14, 12, 0], "max": [15, 13, 2] },
+    { "id": "pillar-se", "material": "pillar", "min": [25, 12, 0], "max": [26, 13, 3] },
+    { "id": "pillar-nw", "material": "pillar", "min": [14, 18, 0], "max": [15, 19, 4] },
+    { "id": "pillar-ne", "material": "pillar", "min": [25, 18, 0], "max": [26, 19, 5] },
+
+    { "id": "fountain-rim", "material": "wall", "min": [17, 13, 0], "max": [22, 17, 0.75] },
+    { "id": "fountain-water", "material": "water", "min": [17.5, 13.5, 0.75], "max": [21.5, 16.5, 0.8], "kind": "decor" },
+    { "id": "fountain-spout", "material": "pillar", "min": [19.25, 14.75, 0.8], "max": [19.75, 15.25, 2] },
+
+    { "id": "bench-north", "material": "wood", "min": [10, 25, 0], "max": [14, 26, 0.6] },
+    { "id": "bench-east", "material": "wood", "min": [36, 12, 0], "max": [37, 16, 0.6] },
+
+    { "id": "lamp-west-pole", "material": "pole", "min": [10, -3, 0], "max": [10.5, -2.5, 4] },
+    { "id": "lamp-west-head", "material": "lamp", "min": [9.75, -3.25, 4], "max": [10.75, -2.25, 4.75], "kind": "decor" },
+    { "id": "lamp-east-pole", "material": "pole", "min": [30, -3, 0], "max": [30.5, -2.5, 4] },
+    { "id": "lamp-east-head", "material": "lamp", "min": [29.75, -3.25, 4], "max": [30.75, -2.25, 4.75], "kind": "decor" },
+
+    {
+      "id": "walker",
+      "material": "walker",
+      "min": [19.5, -4, 0],
+      "max": [20.3, -3.2, 1.8],
+      "motion": {
+        "type": "waypoints",
+        "points": [[19.5, 9, 0], [31, 9, 0], [31, 22, 0], [8, 22, 0], [8, 9, 0], [19.5, 9, 0], [19.5, -4, 0]],
+        "speed": 2.5,
+        "looped": true
+      }
+    },
+    { "id": "visitor", "material": "visitor", "min": [12, 6, 0], "max": [12.8, 6.8, 1.8], "motion": { "type": "controlled", "speed": 4 } }
+  ]
+}
