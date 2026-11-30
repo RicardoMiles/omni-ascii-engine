@@ -10,6 +10,17 @@ rustc 1.95.0.
 | 1 | 2026-11-17 | 2026-12-03 05:13–05:16 | docs: add Kiro Crew preparation pack for native character prototype |
 | 2 | 2026-11-18 | 2026-12-03 05:16–05:20 | docs(design): add prototype design and ADRs 0001-0004 |
 | 3 | 2026-11-19 | 2026-12-03 05:20–05:26 | build: add Cargo workspace and freeze core and scene interfaces |
+| 4 | 2026-11-20 | 2026-12-03 05:29 → 05:34 (worker W2 9f44aa0) | feat(core): add world occupancy grid and validation tests |
+| 5 | 2026-11-21 | 2026-12-03 05:32 → 05:34 (worker W2 9720f91) | feat(core): add fixed-step motion and 3D AABB collision |
+| 6 | 2026-11-22 | 2026-12-03 05:29 → 05:38 (worker W1 0b867fa) | feat(core): implement orthographic cell rays and inverse projection |
+| 7 | 2026-11-23 | 2026-12-03 05:30 → 05:38 (worker W1 a92749f) | feat(core): export character frames as text |
+| 8 | 2026-11-24 | 2026-12-03 05:36 → 05:38 (worker W1 0ce9202) | feat(core): decide per-cell visibility by 3D ray depth |
+| 9 | 2026-11-25 | 2026-12-03 05:37 → 05:38 (worker W1 390566a) | feat(core): shade cells by entered face through character materials |
+| 10 | 2026-11-26 | 2026-12-03 05:31 → 05:38 (worker W3 f77c480) | feat(scene): implement scene format v1 loading and spatial test field |
+| 11 | 2026-11-27 | 2026-12-03 05:33 → 05:42 (worker W4 b8ab4cd) | feat(desktop): add winit window with pre-baked glyph tile cache |
+| 12 | 2026-11-28 | 2026-12-03 05:40 → 05:42 (worker W4 decd4d8) | feat(frontends): add pan/zoom/reset input and headless CLI |
+| 13 | 2026-11-29 | 2026-12-03 05:33 → 05:42 (worker W3 e0ca2fa) | feat(scene): add courtyard scene and seeded bench-1000 scene |
+| 14 | 2026-11-30 | 2026-12-03 05:35 → 05:46 | test(e2e): add golden frame regression, window dumps and API example |
 
 ## Slot plan (17 slots)
 1 prep pack · 2 design+ADR · 3 workspace + frozen API · 4 world/occupancy (W2) ·
@@ -35,3 +46,17 @@ branches use real time; the integrator cherry-picks each planned slice with
   conductor ruling, the same history is published to branch `integration` on origin.
   Remote `main` needs the person's own push of local `main` to `origin`, run from
   `/Users/puhonghan/Desktop/omni-ascii-engine`.
+
+## Integration notes (R3)
+- Slots 4–13 are worker commits (real-time commits on `wt/*` branches, times above are the
+  worker commit times → integration time) applied with `git cherry-pick -n` and a dated
+  commit carrying the worker's message; no merge commits. After each slice the integrator
+  ran `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`
+  and `cargo test --workspace --locked` (logs `.local/checks/slotN.txt`, not committed). Those
+  runs included two uncommitted integrator edits (omni-scene dev-dependency and example
+  entry), which only add a test dependency and an example; the full state is checked at #14.
+- After each slot group the history was published to `origin/integration`.
+- Window evidence 2026-12-03 05:43 UTC: the real winit window opened on both scenes;
+  pixels came from `--dump-png`/`dump` in `--input-script`. `screencapture -x` failed with
+  "could not create image from display" (no Screen Recording permission for this agent).
+  Real keyboard input was not exercised by a person.
