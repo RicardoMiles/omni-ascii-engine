@@ -30,12 +30,13 @@
   证据：commit #13 7dfb168（W3）；assets/scenes/courtyard.json、bench-1000.json + 生成器。
 - [x] 完成端到端回归、非法输入与公共 API 示例。
   证据：commit #14；crates/omni-scene/tests/e2e_frames.rs；golden 在 crates/omni-scene/tests/golden/；examples/render_scene.rs。
-- [ ] 做 release 基准，定位并修复性能／正确性问题，记录结果。
+- [x] 做 release 基准，定位并修复性能／正确性问题，记录结果。
+  证据：commit #15；docs/reports/performance.md + docs/reports/bench/。160×90/1000 实体：核心 p95 0.375 ms（PASS ≤16.7）；完整窗口帧 p95 12.67 ms（PASS ≤33.3）；峰值 RSS 166.5 MiB（PASS ≤256）。未发现需修复的性能问题；低端机器/Windows/Linux 未验证。
 - [ ] 完善上手说明、第三方授权记录、CI（适合现有平台能力）及后续 FFI 设计。
 - [ ] 完成验收报告、真实执行记录、Git 日期核验及远端同步；交付可运行命令与证据。
 
 以上是建议的 17 个逻辑切片，不是伪造 17 天工作；可按依赖和实际成果调整。不要为了日期数量把未完成／不相关内容拼成提交。每项可以包含自己的必要测试，修复按实际需要另交。
 
 ## Progress / blockers
-- 2026-12-03 P0：Git、远端、design/ADR 完成；workspace 与冻结接口完成（commit #3）。P1 四分支已接受并按槽位 #4–#13 集成；#14 端到端完成。下一步：#15 release 基准。
+- 2026-12-03 P0：Git、远端、design/ADR 完成；workspace 与冻结接口完成（commit #3）。P1 四分支已接受并按槽位 #4–#13 集成；#14 端到端完成。#15 基准完成。下一步：审查后 #16 文档/授权/CI、#17 验收报告。
 - BLOCKED（需本人）：远端 main 发布被 Crew 策略拦截；历史发布到 origin/integration。所有性能与运行结果待测。

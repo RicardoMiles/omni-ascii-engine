@@ -1,0 +1,46 @@
+{
+  "build": "release",
+  "character_generation": {
+    "max_ms": 0.447958,
+    "median_ms": 0.331541,
+    "n": 1000,
+    "p95_ms": 0.367333
+  },
+  "core_total": {
+    "max_ms": 0.455417,
+    "median_ms": 0.33825,
+    "n": 1000,
+    "p95_ms": 0.374666
+  },
+  "entities": 1000,
+  "final_tick": 1100,
+  "frames": 1000,
+  "grid": {
+    "height": 90,
+    "width": 160
+  },
+  "last_render_stats": {
+    "cells_hit": 2810,
+    "ray_tests": 15605,
+    "visible_objects": 774
+  },
+  "machine": {
+    "arch": "aarch64",
+    "cpu": "Apple M2 Pro",
+    "logical_cpus": 12,
+    "os": "macos"
+  },
+  "method": "per frame: 1 Simulation::step then 1 render into a reused frame; std::time::Instant; nearest-rank percentiles; single thread",
+  "mode": "core-bench",
+  "rss_kib": null,
+  "rss_method": null,
+  "scene": "bench-1000",
+  "seed": 1592594432,
+  "simulation": {
+    "max_ms": 0.046917,
+    "median_ms": 0.006917,
+    "n": 1000,
+    "p95_ms": 0.010417
+  },
+  "warmup": 100
+}

@@ -21,6 +21,7 @@ rustc 1.95.0.
 | 12 | 2026-11-28 | 2026-12-03 05:40 → 05:42 (worker W4 decd4d8) | feat(frontends): add pan/zoom/reset input and headless CLI |
 | 13 | 2026-11-29 | 2026-12-03 05:33 → 05:42 (worker W3 e0ca2fa) | feat(scene): add courtyard scene and seeded bench-1000 scene |
 | 14 | 2026-11-30 | 2026-12-03 05:35 → 05:46 | test(e2e): add golden frame regression, window dumps and API example |
+| 15 | 2026-12-01 | 2026-12-03 05:45 → 05:50 | docs(perf): add release benchmark report with raw samples |
 
 ## Slot plan (17 slots)
 1 prep pack · 2 design+ADR · 3 workspace + frozen API · 4 world/occupancy (W2) ·

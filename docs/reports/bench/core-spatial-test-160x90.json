@@ -1,0 +1,46 @@
+{
+  "build": "release",
+  "character_generation": {
+    "max_ms": 0.238375,
+    "median_ms": 0.138083,
+    "n": 1000,
+    "p95_ms": 0.16075
+  },
+  "core_total": {
+    "max_ms": 0.238458,
+    "median_ms": 0.13825,
+    "n": 1000,
+    "p95_ms": 0.160833
+  },
+  "entities": 21,
+  "final_tick": 1100,
+  "frames": 1000,
+  "grid": {
+    "height": 90,
+    "width": 160
+  },
+  "last_render_stats": {
+    "cells_hit": 2918,
+    "ray_tests": 7961,
+    "visible_objects": 20
+  },
+  "machine": {
+    "arch": "aarch64",
+    "cpu": "Apple M2 Pro",
+    "logical_cpus": 12,
+    "os": "macos"
+  },
+  "method": "per frame: 1 Simulation::step then 1 render into a reused frame; std::time::Instant; nearest-rank percentiles; single thread",
+  "mode": "core-bench",
+  "rss_kib": null,
+  "rss_method": null,
+  "scene": "spatial-test",
+  "seed": 7,
+  "simulation": {
+    "max_ms": 0.005375,
+    "median_ms": 0.000084,
+    "n": 1000,
+    "p95_ms": 0.00025
+  },
+  "warmup": 100
+}
