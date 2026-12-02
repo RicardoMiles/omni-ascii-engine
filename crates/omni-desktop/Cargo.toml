@@ -16,3 +16,6 @@ png.workspace = true
 
 [lints]
 workspace = true
+
+[target."cfg(unix)".dependencies]
+libc.workspace = true

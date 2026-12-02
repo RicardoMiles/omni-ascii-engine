@@ -24,6 +24,13 @@ pub const DEPTH_EPSILON: f32 = 1e-4;
 /// ignored sideways drift (< 1e-3) is invisible; revisit for huge worlds.
 const PARALLEL_EPSILON: f32 = 1e-6;
 
+/// Most ray/AABB tests one [`render`] call performs. When the next entity's
+/// covered cells would pass it, that entity and every later one are skipped
+/// and [`RenderStats::truncated`] is set, so a hostile or oversized scene costs
+/// bounded CPU (about 0.3 s in release on an M2 Pro) instead of hanging. The
+/// 1 000-box benchmark at 160×90 uses ~16 000 tests, 1 250× below the cap.
+pub const MAX_RAY_TESTS: u64 = 20_000_000;
+
 /// Counters from one [`render`] call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct RenderStats {
@@ -33,13 +40,17 @@ pub struct RenderStats {
     pub cells_hit: u32,
     /// Ray/AABB slab tests performed.
     pub ray_tests: u64,
+    /// True when [`MAX_RAY_TESTS`] stopped the frame early; entities from the
+    /// first one over budget onward were not drawn.
+    pub truncated: bool,
 }
 
 /// Renders `world` as seen by `camera` into `frame`.
 ///
 /// Clears `frame` to `background` (depth +inf, no object), then for each
 /// entity in ascending id writes the nearest hit per cell, ties within
-/// [`DEPTH_EPSILON`] going to the lower id. Allocates nothing.
+/// [`DEPTH_EPSILON`] going to the lower id. Allocates nothing. Work is
+/// capped by [`MAX_RAY_TESTS`].
 ///
 /// Per entity (design.md §5): project the 8 box corners, take the covering
 /// cell rectangle, cast each covered cell's centre ray against the box with
@@ -71,6 +82,11 @@ pub fn render(
         let Some((cols, rows)) = covered_cells(camera, &entity.aabb, grid) else {
             continue;
         };
+        let covered = (cols.len() * rows.len()) as u64;
+        if stats.ray_tests + covered > MAX_RAY_TESTS {
+            stats.truncated = true;
+            break;
+        }
         for row in rows {
             for col in cols.clone() {
                 stats.ray_tests += 1;

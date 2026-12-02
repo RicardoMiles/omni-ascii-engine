@@ -13,8 +13,8 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use omni_core::{
-    render, Camera, Cell, CharacterFrame, FaceStyle, GridSize, Palette, RenderStats, SimConfig,
-    Simulation,
+    render, Camera, Cell, CharacterFrame, FaceStyle, GridSize, Input, Motion, ObjectId, Palette,
+    RenderStats, SimConfig, Simulation, Vec3,
 };
 use omni_scene::MAX_SCENE_BYTES;
 use serde_json::json;
@@ -72,21 +72,43 @@ fn load(path: &Path, grid: Option<GridSize>) -> Result<Loaded, String> {
 }
 
 fn stats_json(s: RenderStats) -> serde_json::Value {
-    json!({ "visible_objects": s.visible_objects, "cells_hit": s.cells_hit, "ray_tests": s.ray_tests })
+    json!({ "visible_objects": s.visible_objects, "cells_hit": s.cells_hit, "ray_tests": s.ray_tests, "truncated": s.truncated })
 }
 
 fn cmd_render(
     scene: &Path,
     steps: u64,
+    move_dir: Option<Vec3>,
     format: Format,
     out: Option<&Path>,
     grid: Option<GridSize>,
 ) -> Result<(), String> {
     let mut l = load(scene, grid)?;
+    if let Some(dir) = move_dir {
+        let controlled: Vec<ObjectId> = l
+            .sim
+            .world()
+            .entities()
+            .iter()
+            .filter(|e| matches!(e.motion, Motion::Controlled { .. }))
+            .map(|e| e.id)
+            .collect();
+        for id in controlled {
+            l.sim
+                .set_input(id, Input { move_dir: dir })
+                .map_err(|e| format!("--move: {e}"))?;
+        }
+    }
     for _ in 0..steps {
         l.sim.step();
     }
     let stats = render(l.sim.world(), &l.camera, l.background, &mut l.frame);
+    if stats.truncated {
+        return Err(format!(
+            "frame exceeds the render budget of {} ray tests (omni_core::render::MAX_RAY_TESTS); use fewer entities, a smaller grid or a lower zoom",
+            omni_core::render::MAX_RAY_TESTS
+        ));
+    }
     let text = match format {
         Format::Text => l.frame.to_text(),
         Format::Json => {
@@ -215,7 +237,8 @@ fn main() -> ExitCode {
             format,
             out,
             grid,
-        } => cmd_render(&scene, steps, format, out.as_deref(), grid),
+            move_dir,
+        } => cmd_render(&scene, steps, move_dir, format, out.as_deref(), grid),
         Command::Bench {
             scene,
             warmup,

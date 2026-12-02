@@ -171,9 +171,11 @@ fn diagonal_into_a_corner_is_blocked_on_both_axes_in_one_tick() {
     let id = b.mover([0.95, 0.95, 0.0], [1.95, 1.95, 1.0], [6.0, 6.0, 0.0]);
     let mut sim = b.sim();
     run(&mut sim, 1);
-    assert_eq!(aabb(&sim, id).min, Vec3::new(0.95, 0.95, 0.0));
+    // The swept move stops at contact on both axes in the same tick.
+    let corner = Vec3::new(1.0, 1.0, 0.0);
+    assert!((aabb(&sim, id).min - corner).abs().max_element() < 1e-5);
     run(&mut sim, 30);
-    assert_eq!(aabb(&sim, id).min, Vec3::new(0.95, 0.95, 0.0));
+    assert!((aabb(&sim, id).min - corner).abs().max_element() < 1e-5);
 }
 
 #[test]
@@ -184,7 +186,7 @@ fn blocked_axis_does_not_stop_the_free_axis() {
     let mut sim = b.sim();
     run(&mut sim, 30);
     let a = aabb(&sim, id);
-    assert_eq!(a.min.x, 0.95);
+    assert!((a.min.x - 1.0).abs() < 1e-5, "stops touching the wall");
     assert!((a.min.y - 3.0).abs() < TOL);
 }
 
@@ -195,9 +197,9 @@ fn head_on_movers_never_overlap_and_lower_id_moves_first() {
     let c = b.mover([1.15, 0.0, 0.0], [2.15, 1.0, 1.0], [-6.0, 0.0, 0.0]);
     let mut sim = b.sim();
     run(&mut sim, 1);
-    // id 0 takes the 0.1 step first, then id 1 cannot close the 0.05 gap.
+    // id 0 takes the 0.1 step first, then id 1 closes the 0.05 gap to contact.
     assert!((aabb(&sim, a).max.x - 1.1).abs() < 1e-5);
-    assert_eq!(aabb(&sim, c).min.x, 1.15);
+    assert!((aabb(&sim, c).min.x - 1.1).abs() < 1e-5);
     run(&mut sim, 60);
 }
 
@@ -528,4 +530,36 @@ fn static_world_steps_without_changing_revision() {
     run(&mut sim, 10);
     assert_eq!(sim.tick(), 10);
     assert_eq!(sim.world().revision(), r);
+}
+
+/// Regression for review finding D1: a fast mover must not pass through a
+/// thin wall (the whole per-tick move used to be tested only at its end).
+#[test]
+fn fast_mover_does_not_tunnel_through_a_thin_wall() {
+    let mut b = Builder::new();
+    b.wall([1.2, -5.0, 0.0], [1.7, 5.0, 1.0]); // 0.5 thick
+    let id = b.mover([0.0, 0.0, 0.0], [1.0, 1.0, 1.0], [120.0, 0.0, 0.0]); // 2 u/tick
+    let mut sim = b.sim();
+    run(&mut sim, 3);
+    let a = aabb(&sim, id);
+    assert!((a.max.x - 1.2).abs() < 1e-5, "stopped at the wall: {a:?}");
+    // MAX_SPEED is the fastest valid motion: still blocked.
+    let mut b = Builder::new();
+    b.wall([1.2, -5.0, 0.0], [1.25, 5.0, 1.0]); // 0.05 thick
+    let id = b.mover([0.0, 0.0, 0.0], [1.0, 1.0, 1.0], [1000.0, 0.0, 0.0]);
+    let mut sim = b.sim();
+    run(&mut sim, 5);
+    assert!((aabb(&sim, id).max.x - 1.2).abs() < 1e-5);
+}
+
+/// Regression for review finding D1: a fast mover whose whole step would
+/// land inside a wall must still advance to contact instead of freezing.
+#[test]
+fn fast_mover_reaches_the_wall_instead_of_stalling() {
+    let mut b = Builder::new();
+    b.wall([6.0, -5.0, 0.0], [16.0, 5.0, 1.0]); // 10 thick, 5 units away
+    let id = b.mover([0.0, 0.0, 0.0], [1.0, 1.0, 1.0], [600.0, 0.0, 0.0]); // 10 u/tick
+    let mut sim = b.sim();
+    run(&mut sim, 30);
+    assert!((aabb(&sim, id).max.x - 6.0).abs() < 1e-5);
 }

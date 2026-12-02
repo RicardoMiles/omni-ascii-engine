@@ -3,23 +3,24 @@
 use std::path::PathBuf;
 
 use omni_core::frame::MAX_GRID_DIM;
-use omni_core::GridSize;
+use omni_core::{GridSize, Vec3};
 
 /// Usage text.
 pub const USAGE: &str = "\
-usage: omni-cli render <scene.json> [--steps N] [--format text|json] [--out <path>] [--grid WxH]
+usage: omni-cli render <scene.json> [--steps N] [--move X,Y,Z] [--format text|json] [--out <path>] [--grid WxH]
        omni-cli bench  <scene.json> [--warmup N] [--frames N] [--grid WxH] [--samples <path>]
 
 render  simulate N fixed steps (default 0), render one CharacterFrame without a
         window and print it as text (glyph rows) or JSON (cells with glyph,
-        fg, bg, depth, object) to stdout or --out.
+        fg, bg, depth, object) to stdout or --out. --move drives every
+        controlled entity in that world direction during the steps.
 bench   run --warmup (default 100) untimed then --frames (default 1000) timed
         frames of one simulation step + one render each; print median/p95/max
         of simulation, character generation and their sum, plus RSS, as JSON.
 --grid  overrides the scene's frame size (e.g. 80x45, 160x90, 240x135).";
 
 /// Most steps or frames accepted.
-pub const MAX_COUNT: u64 = 10_000_000;
+pub const MAX_COUNT: u64 = 1_000_000;
 
 /// Output format of `render`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +46,8 @@ pub enum Command {
         out: Option<PathBuf>,
         /// Grid override.
         grid: Option<GridSize>,
+        /// Input for every `Controlled` entity during the steps.
+        move_dir: Option<Vec3>,
     },
     /// Core timing.
     Bench {
@@ -69,6 +72,27 @@ fn count(v: &str, flag: &str) -> Result<u64, String> {
         return Err(format!("{flag}: at most {MAX_COUNT}"));
     }
     Ok(n)
+}
+
+/// Parses `X,Y,Z` as three finite numbers.
+///
+/// # Errors
+/// Bad syntax or a non-finite component.
+pub fn parse_move(v: &str) -> Result<Vec3, String> {
+    let parts: Vec<&str> = v.split(',').collect();
+    let bad = || format!("--move: expected X,Y,Z, got {v:?}");
+    if parts.len() != 3 {
+        return Err(bad());
+    }
+    let mut c = [0.0f32; 3];
+    for (slot, part) in c.iter_mut().zip(parts) {
+        let n: f32 = part.trim().parse().map_err(|_| bad())?;
+        if !n.is_finite() {
+            return Err(bad());
+        }
+        *slot = n;
+    }
+    Ok(Vec3::from(c))
 }
 
 /// Parses `WxH` with both sides in `1..=MAX_GRID_DIM`.
@@ -111,6 +135,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Command, Str
     let mut warmup = None;
     let mut frames = None;
     let mut samples = None;
+    let mut move_dir = None;
     while let Some(a) = it.next() {
         let mut val = || it.next().ok_or_else(|| format!("{a} needs a value"));
         let render = sub == "render";
@@ -126,6 +151,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Command, Str
                 })
             }
             "--out" if render => out = Some(PathBuf::from(val()?)),
+            "--move" if render => move_dir = Some(parse_move(val()?)?),
             "--warmup" if !render => warmup = Some(count(val()?, a)?),
             "--frames" if !render => {
                 let n = count(val()?, a)?;
@@ -151,6 +177,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Command, Str
             format: format.unwrap_or(Format::Text),
             out,
             grid,
+            move_dir,
         }
     } else {
         Command::Bench {
@@ -172,6 +199,20 @@ mod tests {
     }
 
     #[test]
+    fn move_arg() {
+        match p("render s.json --steps 5 --move 1,0,-0.5").unwrap() {
+            Command::Render { move_dir, .. } => {
+                assert_eq!(move_dir, Some(Vec3::new(1.0, 0.0, -0.5)))
+            }
+            c => panic!("{c:?}"),
+        }
+        for bad in ["1,0", "1,0,0,0", "a,b,c", "1,inf,0"] {
+            assert!(parse_move(bad).is_err(), "{bad}");
+        }
+        assert!(p("bench s.json --move 1,0,0").is_err());
+    }
+
+    #[test]
     fn render_args() {
         assert_eq!(
             p("render s.json --steps 120 --format json --out f.json --grid 80x45"),
@@ -181,6 +222,7 @@ mod tests {
                 format: Format::Json,
                 out: Some("f.json".into()),
                 grid: Some(GridSize::new(80, 45)),
+                move_dir: None,
             })
         );
         assert_eq!(
@@ -190,7 +232,8 @@ mod tests {
                 steps: 0,
                 format: Format::Text,
                 out: None,
-                grid: None
+                grid: None,
+                move_dir: None,
             })
         );
     }

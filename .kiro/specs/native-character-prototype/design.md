@@ -106,7 +106,14 @@ background `FaceStyle` and the palette), then for each entity in ascending `Obje
    fg/bg `Rgb`, `t` and the id. Face choice is the lighting model tonight.
 
 The frame's own cells are the depth buffer, so no per-frame allocation happens
-once the frame exists. Cost scales with covered cells, not cells × entities.
+once the frame exists. Work is capped at `MAX_RAY_TESTS = 20 000 000` ray tests per
+frame: when the next entity's covered cells would pass it, that entity and all later
+ones are skipped and `RenderStats::truncated` is set (omni-cli `render` then fails
+with an error; omni-desktop warns once). This bounds a hostile or oversized scene to
+about 0.3 s per frame in release (review finding D2).
+
+With the fixed oblique camera (pitch > 0) rays always point down, so `Bottom`
+faces are never visible; `bottom` styles only matter for future cameras. Cost scales with covered cells, not cells × entities.
 `RenderStats { visible_objects, cells_hit, ray_tests }` (visible = distinct ids
 that own at least one cell) feeds A9.
 
@@ -127,8 +134,12 @@ passage, intersecting boxes, touching faces and cell-edge rays, determinism.
 - `Motion::Static`, `Linear { velocity }`, `Waypoints { points, speed, looped }`,
   `Controlled { speed }`. `Simulation::set_input(id, Input { move_dir })` drives a
   `Controlled` entity (move_dir normalised by the sim; zero = stop).
-- Per tick, entities move in ascending `ObjectId`: sweep X, test overlap with
-  every other `Solid` box, revert on hit; then Y; then Z. Overlap is strict 3D:
+- Per tick, entities move in ascending `ObjectId`, X then Y then Z. Each axis move
+  is swept: the box extended by the move is tested against other `Solid` boxes and
+  the move is cut at the first contact, so fast movers (up to `MAX_SPEED` =
+  1000 u/s) neither tunnel through thin walls nor stall short of them (review
+  finding D1). Boxes already overlapping when authored are ignored so they can
+  separate. Overlap is strict 3D:
   boxes whose gap or penetration is within `CONTACT_EPSILON = 1e-4` do not
   collide, so a box on a bridge deck or under it is not blocked by a 2D
   footprint overlap. Entities stay inside world bounds.

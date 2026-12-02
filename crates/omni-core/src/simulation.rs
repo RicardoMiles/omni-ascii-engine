@@ -80,11 +80,11 @@ impl Simulation {
     ///
     /// On each axis the entity takes its whole move unless that would leave
     /// the world bounds (the move is cut at the bound) or, for a `Solid`
-    /// entity, start a strict 3D overlap ([`overlaps`]) with another `Solid`
-    /// entity (that axis's move is dropped for this tick). `Decor` entities
-    /// move freely and never block. A blocked `Linear` or `Controlled`
-    /// entity keeps pushing; a blocked waypoint follower retries the same
-    /// waypoint next tick.
+    /// entity, sweep into another `Solid` entity: the move is then cut where
+    /// the two boxes first touch, so fast movers neither tunnel through thin
+    /// walls nor stall short of them. `Decor` entities move freely and never
+    /// block. A blocked `Linear` or `Controlled` entity keeps pushing; a
+    /// blocked waypoint follower retries the same waypoint next tick.
     pub fn step(&mut self) {
         self.tick += 1;
         if !self.has_movers {
@@ -133,23 +133,28 @@ impl Simulation {
                 if d == 0.0 {
                     continue;
                 }
-                let mut cand = aabb;
-                cand.min[axis] += d;
-                cand.max[axis] += d;
-                if solid
-                    && starts_overlap(
+                let d = if solid {
+                    let swept = swept_limit(
                         entities,
                         i,
                         &aabb,
-                        &cand,
+                        axis,
+                        d,
                         &self.occupancy,
                         &mut self.scratch,
-                    )
-                {
-                    blocked = true;
+                    );
+                    if swept != d {
+                        blocked = true;
+                    }
+                    swept
+                } else {
+                    d
+                };
+                if d == 0.0 {
                     continue;
                 }
-                aabb = cand;
+                aabb.min[axis] += d;
+                aabb.max[axis] += d;
             }
             if aabb != start {
                 entities[i].aabb = aabb;
@@ -208,23 +213,43 @@ impl Simulation {
     }
 }
 
-/// True when moving entity `me` from `old` to `cand` creates a strict 3D
-/// overlap with another solid entity.
+/// Longest part of the move `d` along `axis` that entity `me`, starting at
+/// `old`, can make before it would strictly overlap ([`overlaps`]) another
+/// solid entity. The whole swept box is tested, so thin walls cannot be
+/// skipped, and the move is cut at the contact distance instead of dropped.
 ///
 /// shortcut: a pair that already overlaps at `old` (authored overlapping)
 /// is ignored so the boxes can separate instead of locking up; upgrade to a
 /// penetration-depth push-out if scenes need it.
-fn starts_overlap(
+fn swept_limit(
     entities: &[Entity],
     me: usize,
     old: &Aabb,
-    cand: &Aabb,
+    axis: usize,
+    d: f32,
     occupancy: &Occupancy,
     scratch: &mut Vec<u32>,
-) -> bool {
-    occupancy.query(cand, scratch);
-    scratch.iter().any(|&j| {
+) -> f32 {
+    let mut swept = *old;
+    if d > 0.0 {
+        swept.max[axis] += d;
+    } else {
+        swept.min[axis] += d;
+    }
+    occupancy.query(&swept, scratch);
+    let mut allowed = d.abs();
+    for &j in scratch.iter() {
         let j = j as usize;
-        j != me && overlaps(cand, &entities[j].aabb) && !overlaps(old, &entities[j].aabb)
-    })
+        let other = &entities[j].aabb;
+        if j == me || overlaps(old, other) || !overlaps(&swept, other) {
+            continue;
+        }
+        let gap = if d > 0.0 {
+            other.min[axis] - old.max[axis]
+        } else {
+            old.min[axis] - other.max[axis]
+        };
+        allowed = allowed.min(gap.max(0.0));
+    }
+    allowed.copysign(d)
 }

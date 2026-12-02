@@ -25,6 +25,8 @@ winit = "0.30.13"
 softbuffer = "0.4.8"
 fontdue = "0.9.5"
 png = "0.18.1"
+# getrusage for peak RSS in the bench reports (unix only, one audited unsafe call).
+libc = "0.2.191"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

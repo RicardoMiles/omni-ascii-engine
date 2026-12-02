@@ -38,6 +38,7 @@ pub struct SceneView {
     pub camera: Camera,
     background: Cell,
     frame: CharacterFrame,
+    warned_truncated: bool,
 }
 
 impl SceneView {
@@ -66,17 +67,27 @@ impl SceneView {
             camera,
             background,
             frame,
+            warned_truncated: false,
         })
     }
 
     /// Renders the current world into the reused frame.
+    /// Warns once on stderr if the render budget cut a frame short.
     pub fn render(&mut self) -> RenderStats {
-        render(
+        let stats = render(
             self.sim.world(),
             &self.camera,
             self.background,
             &mut self.frame,
-        )
+        );
+        if stats.truncated && !self.warned_truncated {
+            self.warned_truncated = true;
+            eprintln!(
+                "omni-desktop: frame hit the render budget of {} ray tests; later entities are not drawn",
+                omni_core::render::MAX_RAY_TESTS
+            );
+        }
+        stats
     }
 
     /// The last rendered frame.

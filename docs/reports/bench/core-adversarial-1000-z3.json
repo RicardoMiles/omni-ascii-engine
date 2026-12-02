@@ -1,0 +1,47 @@
+{
+  "build": "release",
+  "character_generation": {
+    "max_ms": 154.065209,
+    "median_ms": 118.270584,
+    "n": 1000,
+    "p95_ms": 120.798083
+  },
+  "core_total": {
+    "max_ms": 154.0655,
+    "median_ms": 118.270625,
+    "n": 1000,
+    "p95_ms": 120.798083
+  },
+  "entities": 1000,
+  "final_tick": 1100,
+  "frames": 1000,
+  "grid": {
+    "height": 90,
+    "width": 160
+  },
+  "last_render_stats": {
+    "cells_hit": 13874,
+    "ray_tests": 8054534,
+    "truncated": false,
+    "visible_objects": 946
+  },
+  "machine": {
+    "arch": "aarch64",
+    "cpu": "Apple M2 Pro",
+    "logical_cpus": 12,
+    "os": "macos"
+  },
+  "method": "per frame: 1 Simulation::step then 1 render into a reused frame; std::time::Instant; nearest-rank percentiles; single thread",
+  "mode": "core-bench",
+  "rss_kib": 2992,
+  "rss_method": "peak ru_maxrss, getrusage(RUSAGE_SELF), KiB",
+  "scene": "adversarial-1000",
+  "seed": 1592594432,
+  "simulation": {
+    "max_ms": 0.000417,
+    "median_ms": 0.000042,
+    "n": 1000,
+    "p95_ms": 0.000209
+  },
+  "warmup": 100
+}

@@ -1,16 +1,132 @@
 # Omni ASCII Engine
 
-通用、轻量的原生 ASCII 游戏引擎：三维世界状态 → 字符级空间计算 → 二维字符画面。
+A small, native-ASCII game engine prototype in Rust. The world is real 3D state
+(right-handed, Z up, axis-aligned boxes). For every character cell the core casts
+one orthographic ray, finds the nearest box in 3D and picks a glyph and colours
+from that box's material. The result is a `CharacterFrame` that a window or the
+command line shows. No 3D pixel image is ever made and then turned into ASCII.
 
-当前是 Kiro Crew 开发准备包，尚无引擎实现，不代表原型或性能已经完成。Kiro 开始开发后应更新本文，加入真实构建、运行、场景、控制和测试说明。
+Status: **prototype**. It has a fixed oblique camera with pan, zoom and reset, two
+data-driven scenes plus a 1 000-box benchmark scene, simple motion and 3D box
+collision, a desktop viewer and a headless CLI. It was verified on one macOS machine
+only. See [Limits](#prototype-status-and-limits).
 
-- 产品目标：[product.md](.kiro/steering/product.md)
-- 技术约束：[tech.md](.kiro/steering/tech.md)
-- 目录与架构：[structure.md](.kiro/steering/structure.md)
-- 执行与 Git 约定：[AGENTS.md](AGENTS.md)
-- 验收：[requirements.md](.kiro/specs/native-character-prototype/requirements.md)
-- 任务：[tasks.md](.kiro/specs/native-character-prototype/tasks.md)
-- 启动提示：[KIRO-KICKOFF.md](docs/KIRO-KICKOFF.md)
-- Kiro 入口核查：[KIRO-RUNBOOK.md](docs/KIRO-RUNBOOK.md)
+## Build
 
-首轮交付 Rust 核心、固定斜视角、平移／缩放、两种场景、三维关系测试、桌面与无窗口输出。未来自由旋转、C++／Python 接入按阶段实现。
+Needs Rust 1.95.0. `rust-toolchain.toml` selects it through rustup.
+
+```
+cargo build --workspace --release --locked
+```
+
+Checks used for every commit:
+
+```
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo build --workspace --release --locked
+```
+
+## Run
+
+Scenes live in `assets/scenes/`: `spatial-test.json` (bridge, stacked and
+intersecting boxes), `courtyard.json` (an original small courtyard) and
+`bench-1000.json` (1 000 boxes for the benchmark).
+
+Desktop window:
+
+```
+./target/release/omni-desktop assets/scenes/spatial-test.json
+./target/release/omni-desktop assets/scenes/courtyard.json
+```
+
+| Key | Action |
+|---|---|
+| Arrows / WASD | pan |
+| `+` / `-` / mouse wheel | zoom |
+| R | reset the camera |
+| I J K L | move the controlled entity on the ground (forward, left, back, right) |
+| O / U | move the controlled entity up / down |
+| Esc | quit |
+
+Scripted run with dumps of exactly the presented pixels (no screen-recording
+permission needed):
+
+```
+./target/release/omni-desktop assets/scenes/courtyard.json \
+  --input-script "wait 5; dump home.png; pan 12,0; dump pan.png; zoom 2; dump zoom.png; reset; dump reset.png; quit"
+```
+
+Headless frame (text or JSON with glyph, colours, depth and object id per cell):
+
+```
+./target/release/omni-cli render assets/scenes/courtyard.json --steps 60 --format text
+./target/release/omni-cli render assets/scenes/courtyard.json --steps 120 --move 1,0,0   # drive controlled entities
+./target/release/omni-cli render assets/scenes/spatial-test.json --format json --out frame.json --grid 80x45
+```
+
+Benchmark (100 warm-up + 1 000 timed frames; JSON report):
+
+```
+./target/release/omni-cli bench assets/scenes/bench-1000.json --grid 160x90 --samples core.json
+./target/release/omni-desktop assets/scenes/bench-1000.json --bench --samples desktop.json
+```
+
+Golden frames for regression live in `crates/omni-scene/tests/golden/`; the `-t120`
+ones drive controlled entities with `--move 1,0,0` (same as the test).
+
+Library example:
+
+```
+cargo run -p omni-scene --example render_scene -- assets/scenes/courtyard.json 60
+```
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `crates/omni-core` | world, camera, simulation, collision, per-cell render, `CharacterFrame`; no I/O, no window |
+| `crates/omni-scene` | versioned JSON scene format v1, validation, loading into a `World` |
+| `crates/omni-desktop` | winit window, fontdue glyph tiles, softbuffer presentation, input |
+| `crates/omni-cli` | headless render, JSON/text export, benchmark |
+| `examples/` | public API example |
+| `assets/` | scenes, font and its licence |
+| `.kiro/specs/native-character-prototype/design.md` | algorithms, formats, tolerances |
+| `docs/adr/` | architecture decisions |
+| `docs/reports/` | acceptance, performance, execution log, screenshots |
+
+## Future C++ / Python access
+
+Not built yet. The planned boundary is a C ABI over the same core with opaque
+handles, explicit ownership, error codes and no panic crossing the boundary; C++
+gets a thin RAII wrapper, Python a PyO3 package. See
+[ADR 0004](docs/adr/0004-ffi-boundary.md). There are no stub bindings in this repo.
+
+## Prototype status and limits
+
+- Verified on macOS 26.6, Apple M2 Pro, only. Windows, Linux and low-end machines are not verified.
+- The camera angle is fixed (yaw 45°, pitch ≈35.3°); free rotation is a later phase,
+  though the camera basis is already derived from yaw/pitch.
+- The world is axis-aligned boxes only. Lighting is per-face material styles. There are no meshes, slopes, audio, networking or editor.
+- Collision is a per-axis swept 3D box test that stops movers at contact, not a physics
+  engine (no push-out, no friction). Speeds are capped at 1000 units/s.
+- Render cost grows with the cells each box's projection covers. The 1 000-box benchmark
+  is at about 1 ms or less per frame at any zoom, but 1 000 large boxes stacked over the same
+  cells take about 120 ms. One frame is capped at 20 M ray tests (`MAX_RAY_TESTS`). Past
+  that, `omni-cli render` fails with an error and the desktop warns and skips later boxes.
+  See [performance](docs/reports/performance.md).
+- The fixed camera always looks down, so `bottom` face styles are never visible yet.
+- A zero-volume world box is accepted and simply renders nothing.
+- Real keyboard and mouse input has not been tested by a person. Pan, zoom and reset are
+  shown through `--input-script` dumps.
+- Remote `main` on GitHub has to be published by the owner (the agent's policy
+  blocks it); the same history is on the `integration` branch.
+- Engine licence not decided. Third-party licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Results: [acceptance](docs/reports/acceptance.md), [performance](docs/reports/performance.md).
+
+## Project documents
+
+- Product: [product.md](.kiro/steering/product.md) · Tech: [tech.md](.kiro/steering/tech.md) · Structure: [structure.md](.kiro/steering/structure.md)
+- Execution rules: [AGENTS.md](AGENTS.md) · Requirements: [requirements.md](.kiro/specs/native-character-prototype/requirements.md) · Tasks: [tasks.md](.kiro/specs/native-character-prototype/tasks.md)

@@ -1,16 +1,16 @@
 {
   "build": "release",
   "character_generation": {
-    "max_ms": 0.354334,
-    "median_ms": 0.244583,
+    "max_ms": 0.365583,
+    "median_ms": 0.248542,
     "n": 1000,
-    "p95_ms": 0.273791
+    "p95_ms": 0.309
   },
   "core_total": {
-    "max_ms": 0.360584,
-    "median_ms": 0.251708,
+    "max_ms": 0.377166,
+    "median_ms": 0.255416,
     "n": 1000,
-    "p95_ms": 0.280667
+    "p95_ms": 0.315292
   },
   "entities": 1000,
   "final_tick": 1100,
@@ -22,6 +22,7 @@
   "last_render_stats": {
     "cells_hit": 2293,
     "ray_tests": 11518,
+    "truncated": false,
     "visible_objects": 648
   },
   "machine": {
@@ -32,15 +33,15 @@
   },
   "method": "per frame: 1 Simulation::step then 1 render into a reused frame; std::time::Instant; nearest-rank percentiles; single thread",
   "mode": "core-bench",
-  "rss_kib": null,
-  "rss_method": null,
+  "rss_kib": 2752,
+  "rss_method": "peak ru_maxrss, getrusage(RUSAGE_SELF), KiB",
   "scene": "bench-1000",
   "seed": 1592594432,
   "simulation": {
-    "max_ms": 0.01625,
-    "median_ms": 0.00675,
+    "max_ms": 0.023083,
+    "median_ms": 0.006708,
     "n": 1000,
-    "p95_ms": 0.009667
+    "p95_ms": 0.011042
   },
   "warmup": 100
 }

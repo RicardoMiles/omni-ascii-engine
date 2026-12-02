@@ -48,30 +48,35 @@ impl Summary {
     }
 }
 
-/// Resident set size in KiB and how it was read.
+/// Peak resident set size of this process in KiB and how it was read.
 ///
-/// Linux: peak `VmHWM` from `/proc/self/status`. Elsewhere (macOS): the
-/// current RSS from `ps -o rss=` (KiB), sampled when called. shortcut:
-/// `getrusage` (ru_maxrss: bytes on macOS, KiB on Linux) needs libc and
-/// `unsafe`, which this workspace denies; switch if a safe wrapper lands.
-/// For peak RSS run the binary under `/usr/bin/time -l` (macOS prints
-/// "maximum resident set size" in bytes).
+/// Unix: `getrusage(RUSAGE_SELF).ru_maxrss`, which macOS reports in bytes and
+/// Linux in KiB; both are converted to KiB. Other platforms: `None`.
 pub fn rss_kib() -> Option<(u64, &'static str)> {
-    if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
-        return parse_kib_field(&status, "VmHWM:")
-            .map(|k| (k, "peak VmHWM, /proc/self/status, KiB"));
-    }
-    let out = std::process::Command::new("ps")
-        .args(["-o", "rss=", "-p", &std::process::id().to_string()])
-        .output()
-        .ok()?;
-    let kib = String::from_utf8_lossy(&out.stdout).trim().parse().ok()?;
-    Some((kib, "current RSS at end of run, ps -o rss=, KiB"))
+    peak_rss_kib().map(|k| (k, "peak ru_maxrss, getrusage(RUSAGE_SELF), KiB"))
 }
 
-fn parse_kib_field(text: &str, field: &str) -> Option<u64> {
-    let line = text.lines().find(|l| l.starts_with(field))?;
-    line[field.len()..].split_whitespace().next()?.parse().ok()
+#[cfg(unix)]
+#[allow(unsafe_code)]
+fn peak_rss_kib() -> Option<u64> {
+    // SAFETY: `rusage` is a plain C struct for which all-zero bytes are a
+    // valid value, and `getrusage` only writes into the struct we own.
+    let mut usage: libc::rusage = unsafe { std::mem::zeroed() };
+    // SAFETY: valid `who` constant and a valid, exclusive pointer.
+    if unsafe { libc::getrusage(libc::RUSAGE_SELF, &mut usage) } != 0 {
+        return None;
+    }
+    let max = u64::try_from(usage.ru_maxrss).ok()?;
+    Some(if cfg!(target_os = "macos") {
+        max / 1024
+    } else {
+        max
+    })
+}
+
+#[cfg(not(unix))]
+fn peak_rss_kib() -> Option<u64> {
+    None
 }
 
 #[cfg(test)]
@@ -89,15 +94,8 @@ mod tests {
         let one = summarize(&[2_500_000]).unwrap();
         assert_eq!((one.median_ms, one.p95_ms, one.max_ms), (2.5, 2.5, 2.5));
         assert!(summarize(&[]).is_none());
-        assert_eq!(
-            parse_kib_field("Name: x\nVmHWM:\t  1234 kB\n", "VmHWM:"),
-            Some(1234)
-        );
-        assert_eq!(parse_kib_field("Name: x\n", "VmHWM:"), None);
-        // `ps` may be refused inside a sandbox; then the reading is absent.
-        if let Some((kib, _)) = rss_kib() {
-            assert!(kib > 100 && kib < 4 * 1024 * 1024, "{kib} KiB");
-        }
+        let (kib, _) = rss_kib().expect("getrusage works on this platform");
+        assert!(kib > 100 && kib < 4 * 1024 * 1024, "{kib} KiB");
         assert_eq!(
             one.to_json(),
             "{\"n\":1,\"median_ms\":2.5000,\"p95_ms\":2.5000,\"max_ms\":2.5000}"

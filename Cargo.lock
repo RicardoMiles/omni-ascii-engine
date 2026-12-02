@@ -1058,6 +1058,7 @@ dependencies = [
 name = "omni-cli"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "omni-core",
  "omni-scene",
  "serde_json",
@@ -1077,6 +1078,7 @@ name = "omni-desktop"
 version = "0.1.0"
 dependencies = [
  "fontdue",
+ "libc",
  "omni-core",
  "omni-scene",
  "png",
