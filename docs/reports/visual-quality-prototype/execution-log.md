@@ -117,3 +117,11 @@ London; integration continues unattended; no auto-submission; repo stays private
   `bindings/python/parity3.sh assets/scenes/spatial-test.json <out> 60` → "all 15 files
   identical in Rust, C++ and Python"; same on the v2 lantern fixture → "all 21 files
   identical" (lamp off/on differ in cell colours). Logs .local/integ/p3-*.log.
+- 21:53:35 (commit times) — wt/vq-content 0868d4b, d600993 and wt/py 814e293 →
+  a004d4d, 9d5d357, 3c98384 (original asset libraries, lantern-lane + lamp variants,
+  hill-corner, CLI sequence export). Checks green: 232 Rust tests, release OK, Python OK.
+- 21:54–21:55 — desktop dumps of lantern-lane, lamp-off and hill-corner at frame 120
+  viewed; window run with scripted pan/zoom/reset exit 0; parity3 on lantern-lane
+  "all 21 files identical in Rust, C++ and Python".
+- 21:56 — annotated tag `demo-vq-1` on 3c983847cc32c1eaa139057490f38836befee8f9
+  (D6). Index and observed gaps: docs/reports/engine-delivery/demo-index.md. Not pushed.
