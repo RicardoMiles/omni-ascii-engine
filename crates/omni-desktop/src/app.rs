@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use omni_core::{Input, Motion, ObjectId, Vec3};
+use fontdue::Font;
 use softbuffer::{Context, Surface as SbSurface};
 use winit::application::ApplicationHandler;
 use winit::dpi::{LogicalSize, PhysicalSize};
@@ -18,15 +18,17 @@ use crate::args::Bench;
 use crate::blit::{blit_frame, Surface};
 use crate::clock::Accumulator;
 use crate::dump::write_png;
-use crate::glyphs::{pack, GlyphAtlas, TileCache};
-use crate::input::{
-    map_key, wheel_zoom, CameraAction, HeldMoves, KeyAction, ScriptCmd, ScriptRunner,
-};
+use crate::fit::{cell_h_for, fit_grid, Fit, MIN_CELL_W};
+use crate::glyphs::{bundled_font, cell_w_for_px, pack, GlyphAtlas, TileCache};
+use crate::input::{map_key, wheel_zoom, HeldMoves, KeyAction, ScriptCmd, ScriptRunner};
 use crate::stats::{rss_kib, summarize};
-use crate::view::View;
+use crate::view::{Pilot, View};
 
 /// Logical font sizes tried when `--font-px` is not given, largest first.
 const AUTO_FONT_PX: std::ops::RangeInclusive<u32> = 6..=16;
+/// Largest logical font size the window grows to when the user enlarges it
+/// (only without `--font-px`, which caps the cell at that size).
+const MAX_GROW_FONT_PX: f32 = 64.0;
 /// Share of the monitor the window may take when fitting the font size.
 const SCREEN_SHARE: f64 = 0.9;
 /// Redraws to wait for the requested window size before counting frames anyway.
@@ -56,6 +58,8 @@ struct BenchRun {
 /// Viewer options besides the frame source.
 #[derive(Debug, Default)]
 pub struct Options {
+    /// `--window-size` in logical px; `None` = the grid at the font size.
+    pub window_size: Option<(u32, u32)>,
     /// Logical font size; `None` = fit the screen.
     pub font_px: Option<f32>,
     /// `--dump-png` path and 1-based frame.
@@ -70,6 +74,14 @@ pub struct Options {
 pub struct App {
     view: View,
     font_px: Option<f32>,
+    /// `--font-px` was given: never grow cells past it.
+    font_explicit: bool,
+    window_size: Option<(u32, u32)>,
+    font: Option<Font>,
+    /// Largest cell width (physical px) the fit may pick.
+    max_cell_w: usize,
+    /// Current placement of the grid in the window.
+    fit: Option<Fit>,
     dump: Option<(PathBuf, u64)>,
     script: Option<ScriptRunner>,
     bench: Option<BenchRun>,
@@ -78,12 +90,11 @@ pub struct App {
     clock: Accumulator,
     last_redraw: Option<Instant>,
     held: HeldMoves,
-    controlled: Option<ObjectId>,
-    move_dir: Vec3,
+    pilot: Pilot,
     gpu: Option<Gpu>,
     cache: Option<TileCache>,
     scale: f64,
-    /// Physical window size the grid needs at the current scale.
+    /// Physical window size requested at the current scale.
     want: PhysicalSize<u32>,
     /// Redraws presented before the window reached `want`.
     settle: u32,
@@ -96,20 +107,16 @@ pub struct App {
 impl App {
     /// Viewer for `view`.
     pub fn new(view: View, opts: Options) -> Self {
-        let controlled = match &view {
-            View::Scene(s) => s
-                .sim
-                .world()
-                .entities()
-                .iter()
-                .find(|e| matches!(e.motion, Motion::Controlled { .. }))
-                .map(|e| e.id),
-            View::Static(_) => None,
-        };
+        let pilot = Pilot::new(&view);
         let lockstep = opts.script.is_some() || opts.dump.is_some() || opts.bench.is_some();
         Self {
             view,
             font_px: opts.font_px,
+            font_explicit: opts.font_px.is_some(),
+            window_size: opts.window_size,
+            font: None,
+            max_cell_w: MIN_CELL_W,
+            fit: None,
             dump: opts.dump,
             script: opts.script.map(ScriptRunner::new),
             bench: opts.bench.map(|cfg| BenchRun {
@@ -120,8 +127,7 @@ impl App {
             clock: Accumulator::new(),
             last_redraw: None,
             held: HeldMoves::default(),
-            controlled,
-            move_dir: Vec3::ZERO,
+            pilot,
             gpu: None,
             cache: None,
             scale: 1.0,
@@ -162,53 +168,68 @@ impl App {
         *AUTO_FONT_PX.start() as f32
     }
 
-    /// Rebuilds the tile cache at the current scale; returns the window's
-    /// physical size for the grid.
-    fn rebuild_cache(&mut self) -> Result<PhysicalSize<u32>, String> {
-        let px = self.font_px.unwrap_or(*AUTO_FONT_PX.end() as f32) * self.scale as f32;
-        let atlas = GlyphAtlas::bundled(px, self.view.char_aspect())?;
+    /// Recomputes the requested window size and the largest cell for the
+    /// current scale from real glyph advances; returns the physical size.
+    fn update_preferred(&mut self) -> Result<PhysicalSize<u32>, String> {
+        let font = self.font.as_ref().ok_or("font not loaded")?;
+        let scale = self.scale as f32;
+        let px = self.font_px.unwrap_or(*AUTO_FONT_PX.end() as f32) * scale;
+        let cell_w = cell_w_for_px(font, px);
+        self.max_cell_w = if self.font_explicit {
+            cell_w
+        } else {
+            cell_w_for_px(font, MAX_GROW_FONT_PX * scale)
+        };
         let grid = self.view.grid();
-        let size = PhysicalSize::new(
-            (usize::from(grid.width) * atlas.cell_w()) as u32,
-            (usize::from(grid.height) * atlas.cell_h()) as u32,
-        );
-        self.cache = Some(TileCache::new(atlas));
+        let size = match self.window_size {
+            Some((w, h)) => LogicalSize::new(f64::from(w), f64::from(h)).to_physical(self.scale),
+            None => PhysicalSize::new(
+                (usize::from(grid.width) * cell_w) as u32,
+                (usize::from(grid.height) * cell_h_for(cell_w, self.view.char_aspect())) as u32,
+            ),
+        };
         self.want = size;
         self.settle = 0;
         Ok(size)
     }
 
-    fn camera_action(&mut self, a: CameraAction) {
-        if let View::Scene(s) = &mut self.view {
-            a.apply(&mut s.camera);
+    /// Fits the whole grid into `size` (centred) and rebuilds the glyph
+    /// atlas when the cell size changed.
+    fn refit(&mut self, size: PhysicalSize<u32>) -> Result<Fit, String> {
+        let grid = self.view.grid();
+        let aspect = self.view.char_aspect();
+        let fit = fit_grid(
+            size.width as usize,
+            size.height as usize,
+            usize::from(grid.width),
+            usize::from(grid.height),
+            aspect,
+            self.max_cell_w,
+        );
+        if self
+            .cache
+            .as_ref()
+            .is_none_or(|c| c.atlas().cell_w() != fit.cell_w)
+        {
+            let font = self.font.as_ref().ok_or("font not loaded")?;
+            self.cache = Some(TileCache::new(GlyphAtlas::for_cell_w(
+                font, fit.cell_w, aspect,
+            )?));
         }
-    }
-
-    /// Sends a new move direction to the controlled entity when it changed.
-    fn set_move(&mut self, dir: Vec3) -> Result<(), String> {
-        if dir == self.move_dir {
-            return Ok(());
-        }
-        let (View::Scene(s), Some(id)) = (&mut self.view, self.controlled) else {
-            return Err("scene has no controlled entity".into());
-        };
-        s.sim
-            .set_input(id, Input { move_dir: dir })
-            .map_err(|e| format!("set_input: {e}"))?;
-        self.move_dir = dir;
-        Ok(())
+        self.fit = Some(fit);
+        Ok(fit)
     }
 
     fn on_key(&mut self, el: &ActiveEventLoop, action: KeyAction, pressed: bool) {
         match action {
-            KeyAction::Camera(a) if pressed => self.camera_action(a),
+            KeyAction::Camera(a) if pressed => self.view.camera_action(a),
             KeyAction::Quit if pressed => el.exit(),
             KeyAction::Move(k) => {
                 self.held.set(k, pressed);
                 if let View::Scene(s) = &self.view {
                     let dir = self.held.direction(s.camera.basis());
-                    if self.controlled.is_some() {
-                        if let Err(e) = self.set_move(dir) {
+                    if self.pilot.controlled().is_some() {
+                        if let Err(e) = self.pilot.set_move(&mut self.view, dir) {
                             self.fail(el, e);
                         }
                     }
@@ -223,26 +244,15 @@ impl App {
         let Some(runner) = self.script.as_mut() else {
             return Ok((None, false));
         };
-        let mut dump = None;
-        let mut quit = false;
-        for cmd in runner.next_frame() {
-            match cmd {
-                ScriptCmd::Camera(a) => self.camera_action(a),
-                ScriptCmd::Move(v) => self.set_move(v)?,
-                ScriptCmd::Dump(p) => dump = Some(PathBuf::from(p)),
-                ScriptCmd::Quit => quit = true,
-                ScriptCmd::Wait(_) => {}
-            }
-        }
-        Ok((dump, quit))
+        let cmds = runner.next_frame();
+        self.pilot.apply(&mut self.view, cmds)
     }
 
     fn redraw(&mut self, el: &ActiveEventLoop) -> Result<(), String> {
-        let Some(gpu) = self.gpu.as_ref() else {
+        let Some(size) = self.gpu.as_ref().map(|g| g.window.inner_size()) else {
             return Ok(());
         };
         let start = Instant::now();
-        let size = gpu.window.inner_size();
         // Frames count once the window has the grid's size (or the system
         // refused it for MAX_SETTLE redraws), so dumps show the whole grid.
         let counted = size == self.want || self.settle >= MAX_SETTLE;
@@ -279,11 +289,12 @@ impl App {
         }
         let t_blit = Instant::now();
 
-        let (Some(gpu), Some(cache)) = (self.gpu.as_mut(), self.cache.as_mut()) else {
-            return Ok(());
-        };
         let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) else {
             return Ok(()); // minimised
+        };
+        let fit = self.refit(size)?;
+        let (Some(gpu), Some(cache)) = (self.gpu.as_mut(), self.cache.as_mut()) else {
+            return Ok(());
         };
         gpu.surface
             .resize(w, h)
@@ -301,6 +312,7 @@ impl App {
             cache,
             &mut buf,
             surf,
+            (fit.x0, fit.y0),
             pack(self.view.clear_colour()),
         );
         let t_present = Instant::now();
@@ -312,15 +324,16 @@ impl App {
         for path in script_dump.iter().chain(arg_dump.iter()) {
             write_png(path, &buf, size.width, size.height)?;
             eprintln!(
-                "omni-desktop: frame {} tick {} ({}x{} px, scale {}, {} tiles, {} baked) written to {}",
+                "omni-desktop: frame {} tick {} ({}x{} px, scale {}, cell {}x{} at ({},{}), {} tiles, {} baked) written to {}",
                 self.frame_no,
-                match &self.view {
-                    View::Scene(s) => s.sim.tick(),
-                    View::Static(_) => 0,
-                },
+                self.view.tick(),
                 size.width,
                 size.height,
                 self.scale,
+                fit.cell_w,
+                fit.cell_h,
+                fit.x0,
+                fit.y0,
                 cache.len(),
                 cache.misses(),
                 path.display()
@@ -444,11 +457,21 @@ impl ApplicationHandler for App {
             Err(e) => return self.fail(el, format!("create window: {e}")),
         };
         self.scale = window.scale_factor();
-        let size = match self.rebuild_cache() {
+        match bundled_font() {
+            Ok(f) => self.font = Some(f),
+            Err(e) => return self.fail(el, e),
+        }
+        let size = match self.update_preferred() {
             Ok(s) => s,
             Err(e) => return self.fail(el, e),
         };
         let _ = window.request_inner_size(size);
+        // Never smaller than the grid at the smallest cell, so it always fits.
+        let grid = self.view.grid();
+        window.set_min_inner_size(Some(PhysicalSize::new(
+            (usize::from(grid.width) * MIN_CELL_W) as u32,
+            (usize::from(grid.height) * cell_h_for(MIN_CELL_W, self.view.char_aspect())) as u32,
+        )));
         let context = match Context::new(window.clone()) {
             Ok(c) => c,
             Err(e) => return self.fail(el, format!("softbuffer context: {e}")),
@@ -470,13 +493,18 @@ impl ApplicationHandler for App {
             WindowEvent::CloseRequested => el.exit(),
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                 self.scale = scale_factor;
-                match self.rebuild_cache() {
+                match self.update_preferred() {
                     Ok(size) => {
                         if let Some(g) = &self.gpu {
                             let _ = g.window.request_inner_size(size);
                         }
                     }
                     Err(e) => self.fail(el, e),
+                }
+            }
+            WindowEvent::Resized(_) => {
+                if let Some(g) = &self.gpu {
+                    g.window.request_redraw();
                 }
             }
             WindowEvent::KeyboardInput { event, .. } => {
@@ -486,7 +514,7 @@ impl ApplicationHandler for App {
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 if let Some(a) = wheel_zoom(delta) {
-                    self.camera_action(a);
+                    self.view.camera_action(a);
                 }
             }
             WindowEvent::RedrawRequested => {

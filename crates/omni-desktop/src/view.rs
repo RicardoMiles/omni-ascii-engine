@@ -2,14 +2,16 @@
 //! synthetic test pattern. Everything after this module sees only a
 //! [`CharacterFrame`].
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use omni_core::camera::DEFAULT_CHAR_ASPECT;
 use omni_core::{
-    render, Camera, Cell, CharacterFrame, FaceStyle, GridSize, Palette, RenderStats, Rgb,
-    SimConfig, Simulation,
+    render, Camera, Cell, CharacterFrame, FaceStyle, GridSize, Input, Motion, ObjectId, Palette,
+    RenderStats, Rgb, SimConfig, Simulation, Vec3,
 };
 use omni_scene::MAX_SCENE_BYTES;
+
+use crate::input::{CameraAction, ScriptCmd};
 
 /// Empty-cell value for `render` from the scene's background style.
 ///
@@ -138,6 +140,114 @@ impl View {
             View::Scene(s) => s.clear_colour(),
             View::Static(_) => Rgb::default(),
         }
+    }
+
+    /// Display name.
+    pub fn name(&self) -> &str {
+        match self {
+            View::Scene(s) => &s.name,
+            View::Static(_) => "test-pattern",
+        }
+    }
+
+    /// Simulation tick (0 for a static frame).
+    pub fn tick(&self) -> u64 {
+        match self {
+            View::Scene(s) => s.sim.tick(),
+            View::Static(_) => 0,
+        }
+    }
+
+    /// Applies a camera action. World coordinates are never touched.
+    pub fn camera_action(&mut self, a: CameraAction) {
+        if let View::Scene(s) = self {
+            a.apply(&mut s.camera);
+        }
+    }
+
+    /// Steps the simulation once and renders; a static frame is unchanged.
+    pub fn step_and_render(&mut self) -> Option<RenderStats> {
+        match self {
+            View::Scene(s) => {
+                s.sim.step();
+                Some(s.render())
+            }
+            View::Static(_) => None,
+        }
+    }
+}
+
+/// Drives the controlled entity and script commands of a [`View`]; shared by
+/// the window and `--dump-sequence` paths so both act the same.
+#[derive(Debug, Clone, Copy)]
+pub struct Pilot {
+    controlled: Option<ObjectId>,
+    move_dir: Vec3,
+}
+
+impl Pilot {
+    /// Finds the scene's first `Controlled` entity, if any.
+    pub fn new(view: &View) -> Self {
+        let controlled = match view {
+            View::Scene(s) => s
+                .sim
+                .world()
+                .entities()
+                .iter()
+                .find(|e| matches!(e.motion, Motion::Controlled { .. }))
+                .map(|e| e.id),
+            View::Static(_) => None,
+        };
+        Self {
+            controlled,
+            move_dir: Vec3::ZERO,
+        }
+    }
+
+    /// The controlled entity.
+    pub fn controlled(&self) -> Option<ObjectId> {
+        self.controlled
+    }
+
+    /// Sends a new move direction to the controlled entity when it changed.
+    ///
+    /// # Errors
+    /// No controlled entity, or the simulation refused the input.
+    pub fn set_move(&mut self, view: &mut View, dir: Vec3) -> Result<(), String> {
+        if dir == self.move_dir {
+            return Ok(());
+        }
+        let (View::Scene(s), Some(id)) = (view, self.controlled) else {
+            return Err("scene has no controlled entity".into());
+        };
+        s.sim
+            .set_input(id, Input { move_dir: dir })
+            .map_err(|e| format!("set_input: {e}"))?;
+        self.move_dir = dir;
+        Ok(())
+    }
+
+    /// Applies one frame's script commands; returns (dump path, quit).
+    ///
+    /// # Errors
+    /// A `move` the scene cannot take.
+    pub fn apply(
+        &mut self,
+        view: &mut View,
+        cmds: Vec<ScriptCmd>,
+    ) -> Result<(Option<PathBuf>, bool), String> {
+        let mut dump = None;
+        let mut quit = false;
+        for cmd in cmds {
+            match cmd {
+                ScriptCmd::Camera(a) => view.camera_action(a),
+                ScriptCmd::Move(v) => self.set_move(view, v)?,
+                ScriptCmd::Dump(p) => dump = Some(PathBuf::from(p)),
+                ScriptCmd::Quit => quit = true,
+                ScriptCmd::Wait(_) => {}
+            }
+        }
+        Ok((dump, quit))
     }
 }
 

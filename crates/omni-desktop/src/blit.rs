@@ -16,49 +16,38 @@ pub struct Surface {
     pub height: usize,
 }
 
-/// Draws `frame` at the top-left of `buf` and fills the rest with `clear`.
-/// Cells past the buffer edge are clipped.
+/// Fills `buf` with `clear`, then draws `frame` with its top-left cell at
+/// `origin` (pixels). Cells past the buffer edge are clipped.
 pub fn blit_frame(
     frame: &CharacterFrame,
     cache: &mut TileCache,
     buf: &mut [u32],
     surf: Surface,
+    origin: (usize, usize),
     clear: u32,
 ) {
     debug_assert_eq!(buf.len(), surf.width * surf.height);
+    buf.fill(clear);
     let (cw, ch) = (cache.atlas().cell_w(), cache.atlas().cell_h());
-    let grid = frame.size();
-    let cols = usize::from(grid.width);
-    let rows = usize::from(grid.height);
-    let draw_w = (cols * cw).min(surf.width);
-    let draw_h = (rows * ch).min(surf.height);
-
+    let (ox, oy) = origin;
+    let cols = usize::from(frame.size().width);
     for (row, cells) in frame.cells().chunks_exact(cols).enumerate() {
-        let y0 = row * ch;
-        if y0 >= draw_h {
+        let y0 = oy + row * ch;
+        if y0 >= surf.height {
             break;
         }
-        let tile_rows = ch.min(draw_h - y0);
+        let tile_rows = ch.min(surf.height - y0);
         for (col, cell) in cells.iter().enumerate() {
-            let x0 = col * cw;
-            if x0 >= draw_w {
+            let x0 = ox + col * cw;
+            if x0 >= surf.width {
                 break;
             }
-            let w = cw.min(draw_w - x0);
+            let w = cw.min(surf.width - x0);
             let tile = cache.tile(cell);
             for ty in 0..tile_rows {
                 let dst = (y0 + ty) * surf.width + x0;
                 buf[dst..dst + w].copy_from_slice(&tile[ty * cw..ty * cw + w]);
             }
-        }
-    }
-    // Margins outside the grid.
-    for y in 0..surf.height {
-        let row = &mut buf[y * surf.width..(y + 1) * surf.width];
-        if y < draw_h {
-            row[draw_w..].fill(clear);
-        } else {
-            row.fill(clear);
         }
     }
 }
@@ -95,7 +84,7 @@ mod tests {
             height: 40,
         };
         let mut buf = vec![0xDEADBEEF; 30 * 40];
-        blit_frame(&f, &mut c, &mut buf, surf, 0x123456);
+        blit_frame(&f, &mut c, &mut buf, surf, (0, 0), 0x123456);
         let tile = c.tile(&f.cells()[1]).to_vec();
         for y in 0..20 {
             assert_eq!(&buf[y * 30 + 10..y * 30 + 20], &tile[y * 10..y * 10 + 10]);
@@ -109,16 +98,41 @@ mod tests {
     }
 
     #[test]
+    fn origin_centres_grid_inside_margins() {
+        let mut c = cache();
+        let f = frame(3, 2);
+        // Grid is 30x40 px, drawn at (5, 5) in a 40x50 surface.
+        let surf = Surface {
+            width: 40,
+            height: 50,
+        };
+        let mut buf = vec![0xDEADBEEF; 40 * 50];
+        blit_frame(&f, &mut c, &mut buf, surf, (5, 5), 0x123456);
+        let tile = c.tile(&f.cells()[1]).to_vec();
+        for y in 0..20 {
+            let r = (5 + y) * 40;
+            assert_eq!(&buf[r + 15..r + 25], &tile[y * 10..y * 10 + 10]);
+            assert_eq!(buf[r + 4], 0x123456, "left margin");
+            assert_eq!(buf[r + 35], 0x123456, "right margin");
+        }
+        assert!(buf[..5 * 40].iter().all(|&p| p == 0x123456), "top margin");
+        assert!(
+            buf[45 * 40..].iter().all(|&p| p == 0x123456),
+            "bottom margin"
+        );
+        assert!(!buf.contains(&0xDEADBEEF));
+    }
+
+    #[test]
     fn margins_use_clear_colour_and_edges_clip() {
         let mut c = cache();
         let f = frame(3, 2);
-        // Wider and taller than the grid.
         let surf = Surface {
             width: 35,
             height: 45,
         };
         let mut buf = vec![0xDEADBEEF; 35 * 45];
-        blit_frame(&f, &mut c, &mut buf, surf, 0x123456);
+        blit_frame(&f, &mut c, &mut buf, surf, (0, 0), 0x123456);
         assert!(buf[30..35].iter().all(|&p| p == 0x123456));
         assert!(buf[40 * 35..].iter().all(|&p| p == 0x123456));
         // Smaller than the grid: clipped without panicking.
@@ -127,7 +141,7 @@ mod tests {
             height: 7,
         };
         let mut buf = vec![0xDEADBEEF; 15 * 7];
-        blit_frame(&f, &mut c, &mut buf, surf, 0x123456);
+        blit_frame(&f, &mut c, &mut buf, surf, (0, 0), 0x123456);
         assert!(!buf.contains(&0xDEADBEEF));
         assert_eq!(
             buf[10],
