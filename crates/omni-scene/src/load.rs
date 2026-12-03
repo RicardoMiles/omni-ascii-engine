@@ -125,6 +125,15 @@ pub fn load_path(path: &Path) -> Result<LoadedScene, SceneError> {
         .uses
         .iter()
         .map(|rel| {
+            // Libraries resolve against the scene file's directory, never
+            // the process cwd, so a copied assets/ tree (e.g. a macOS .app
+            // bundle) keeps working.
+            if Path::new(rel).is_absolute() {
+                return Err(SceneError::Io {
+                    path: rel.clone(),
+                    message: "`uses` paths must be relative to the scene file".into(),
+                });
+            }
             let p = dir.join(rel);
             load_assets(&read_text(&p)?).map_err(|e| match e {
                 SceneError::Json(m) => SceneError::Json(format!("{}: {m}", p.display())),
@@ -338,6 +347,7 @@ fn resolve(scene: &SceneDesc) -> Result<Resolved, SceneError> {
     if let Some(bg) = &scene.frame.background {
         face_style(bg)?;
     }
+    crate::visual::check_inline(scene)?;
 
     Ok(Resolved {
         palette,
@@ -347,7 +357,7 @@ fn resolve(scene: &SceneDesc) -> Result<Resolved, SceneError> {
 }
 
 /// Names are 1..=64 bytes with no control characters.
-fn check_name(name: &str) -> Result<(), SceneError> {
+pub(crate) fn check_name(name: &str) -> Result<(), SceneError> {
     if name.is_empty() || name.len() > MAX_NAME_BYTES || name.chars().any(char::is_control) {
         return Err(SceneError::BadName(name.to_owned()));
     }
@@ -355,7 +365,7 @@ fn check_name(name: &str) -> Result<(), SceneError> {
 }
 
 /// `#rrggbb`, hex digits in either case.
-fn parse_color(s: &str) -> Result<Rgb, SceneError> {
+pub(crate) fn parse_color(s: &str) -> Result<Rgb, SceneError> {
     let bad = || SceneError::BadColor(s.to_owned());
     let hex = s.strip_prefix('#').ok_or_else(bad)?;
     if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {

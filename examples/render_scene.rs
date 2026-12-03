@@ -17,9 +17,9 @@ fn main() -> ExitCode {
     let ticks: u32 = args.next().and_then(|s| s.parse().ok()).unwrap_or(0);
 
     let result = (|| -> Result<String, Box<dyn std::error::Error>> {
-        let text = std::fs::read_to_string(&path)?;
-        let scene = omni_scene::load(&text)?;
-        let world = omni_scene::build_world(&scene)?;
+        // v1 and v2 scenes; `uses` libraries resolve next to the scene file.
+        let omni_scene::LoadedScene { desc: scene, world } =
+            omni_scene::load_path(std::path::Path::new(&path))?;
 
         let style = scene.background()?;
         let palette = world.palette();

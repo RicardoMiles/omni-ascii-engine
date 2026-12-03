@@ -16,7 +16,6 @@ use omni_core::{
     render, Camera, Cell, CharacterFrame, FaceStyle, GridSize, Input, Motion, ObjectId, Palette,
     RenderStats, SimConfig, Simulation, Vec3,
 };
-use omni_scene::MAX_SCENE_BYTES;
 use serde_json::json;
 
 use crate::args::{Command, Format};
@@ -47,15 +46,10 @@ struct Loaded {
 
 fn load(path: &Path, grid: Option<GridSize>) -> Result<Loaded, String> {
     let err = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
-    let len = std::fs::metadata(path).map_err(|e| err(&e))?.len();
-    if len > MAX_SCENE_BYTES as u64 {
-        return Err(err(&format!(
-            "{len} bytes exceeds the {MAX_SCENE_BYTES}-byte scene limit"
-        )));
-    }
-    let text = std::fs::read_to_string(path).map_err(|e| err(&e))?;
-    let scene = omni_scene::load(&text).map_err(|e| err(&e))?;
-    let world = omni_scene::build_world(&scene).map_err(|e| err(&e))?;
+    // One loading entry point for every front end: v1 scenes and v2 scenes
+    // whose `uses` libraries resolve relative to the scene file.
+    let omni_scene::LoadedScene { desc: scene, world } =
+        omni_scene::load_path(path).map_err(|e| err(&e))?;
     let camera = Camera::new(scene.camera_desc()).map_err(|e| err(&e))?;
     let frame =
         CharacterFrame::new(grid.unwrap_or_else(|| scene.frame_size())).map_err(|e| err(&e))?;

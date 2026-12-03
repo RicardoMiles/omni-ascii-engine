@@ -50,5 +50,5 @@ fn oversized_scene_is_refused_before_reading() {
     let out = cli(&["render", path.to_str().unwrap()]);
     std::fs::remove_file(&path).ok();
     assert_eq!(out.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("scene limit"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("limit is"));
 }

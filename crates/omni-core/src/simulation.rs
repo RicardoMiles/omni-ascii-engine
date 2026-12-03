@@ -39,6 +39,9 @@ struct MoverState {
     finished: bool,
     /// Normalised input direction of a `Controlled` entity.
     input: Vec3,
+    /// Horizontal distance walked, modulo the stride (drives a rigged
+    /// visual's pose).
+    walked: f32,
 }
 
 /// Owns a [`World`] and advances it one fixed tick at a time.
@@ -54,6 +57,8 @@ pub struct Simulation {
     state: Vec<MoverState>,
     occupancy: Occupancy,
     scratch: Vec<u32>,
+    /// Entities moved in the current step and their displacement.
+    moved: Vec<(usize, Vec3)>,
 }
 
 impl Simulation {
@@ -73,6 +78,7 @@ impl Simulation {
             state,
             occupancy,
             scratch: Vec::new(),
+            moved: Vec::new(),
         }
     }
 
@@ -158,6 +164,7 @@ impl Simulation {
                 aabb.max[axis] += d;
             }
             if aabb != start {
+                self.moved.push((i, aabb.min - start.min));
                 entities[i].aabb = aabb;
                 if solid {
                     self.occupancy.update(entities[i].id, &aabb);
@@ -177,6 +184,38 @@ impl Simulation {
                 }
             }
         }
+        self.update_poses();
+    }
+
+    /// Walk animation for entities whose visual is rigged: accumulates the
+    /// horizontal distance each moved entity actually travelled this step
+    /// (after collision), evaluates its [`crate::WalkCycle`] at that
+    /// distance and turns it to face the move direction (asset +X forward).
+    /// A purely vertical move keeps the previous facing. Depends only on
+    /// fixed steps, never on wall time or frame count.
+    fn update_poses(&mut self) {
+        for k in 0..self.moved.len() {
+            let (i, delta) = self.moved[k];
+            let id = self.world.entities()[i].id;
+            let Some(inst) = self.world.visual(id) else {
+                continue;
+            };
+            let Some(walk) = self.world.visual_asset(inst.asset).and_then(|a| a.walk()) else {
+                continue;
+            };
+            let step = delta.truncate().length();
+            if step <= f32::EPSILON {
+                continue;
+            }
+            let st = &mut self.state[i];
+            // Kept modulo the stride: the pose is periodic in it, and this
+            // keeps f32 precision over long walks.
+            st.walked = (st.walked + step).rem_euclid(walk.stride);
+            let pose = walk.pose(st.walked);
+            let yaw = delta.y.atan2(delta.x);
+            self.world.set_pose(id, pose, yaw);
+        }
+        self.moved.clear();
     }
 
     /// Sets the input for a `Controlled` entity; it applies from the next step.
