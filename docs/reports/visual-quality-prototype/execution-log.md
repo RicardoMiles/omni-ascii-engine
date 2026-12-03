@@ -87,3 +87,14 @@ London; integration continues unattended; no auto-submission; repo stays private
   v1 regression: courtyard `--dump-png` frame 1 is byte-identical before/after
   (`cmp` of .local/integ/smoke-courtyard.png vs smoke-r2a.png); golden dir unchanged.
   wt/py 26ae82f (real-run evidence docs) cherry-picked after it.
+- 21:42:41 (commit time) — wt/py c946762 → d96acab (v2 uses+light fixture tests, lamp gap).
+  Python unittest now 1 failure: lamp off/on frames identical because render has
+  no light term before R2b. Kept as an honest pending test; must pass after R2b.
+- 21:43:25 (commit time) — wt/ffi-cpp 8805af7 → 0b54ed5 (C header, RAII `omni::Engine`,
+  example, C/C++ tests, `ffi_parity.rs`, `parity.sh`). Checks green: 218 passed.
+  `bindings/cpp/build.sh` exit 0 (test_omni "14456 checks, 0 failures", c_smoke OK);
+  `bindings/cpp/parity.sh assets/scenes/spatial-test.json 4 30 <dir>` → "RESULT: all
+  frames identical" (cells byte-compared, Rust vs C++). Logs in .local/integ/cpp/.
+  A v2 parity run on the desktop lantern fixture with object 4 failed with
+  UnknownObject: integrator argument error (fixture has no controlled entity).
+  Bar run on a v2 character+light scene waits for content + R2b.
