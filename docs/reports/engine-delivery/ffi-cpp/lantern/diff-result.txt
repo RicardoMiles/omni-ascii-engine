@@ -1,0 +1,24 @@
+scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/ffi-cpp/crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json
+params --steps 60 --intensity 3
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 75f7915c7972d463cb609f57c7df891321e68a86ab1762cd8dce4837ef731342
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 75f7915c7972d463cb609f57c7df891321e68a86ab1762cd8dce4837ef731342
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 75f7915c7972d463cb609f57c7df891321e68a86ab1762cd8dce4837ef731342
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 75f7915c7972d463cb609f57c7df891321e68a86ab1762cd8dce4837ef731342
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 b5736c2effb749b0461bbe0c4e6145c0ea6c02666b3631c7e09768b7c7ba01eb
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 75f7915c7972d463cb609f57c7df891321e68a86ab1762cd8dce4837ef731342
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 645958a930e97bdee2a0e5246ab9bb1029875323e35b50376d1d5dcb268e7d6d
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/moved.size cpp/moved.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/pan.size cpp/pan.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/reset.size cpp/reset.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 c8da30d9cf84f0517fe355b6b4d41a025d71a75ed1f45ccd3b9e58f2ce137df5
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 c8da30d9cf84f0517fe355b6b4d41a025d71a75ed1f45ccd3b9e58f2ce137df5
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 c8da30d9cf84f0517fe355b6b4d41a025d71a75ed1f45ccd3b9e58f2ce137df5
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 c8da30d9cf84f0517fe355b6b4d41a025d71a75ed1f45ccd3b9e58f2ce137df5
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 285e92ee7618284793a19f6eed38be5cd13a38c9e0e109f53863aad746e1c769
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 c8da30d9cf84f0517fe355b6b4d41a025d71a75ed1f45ccd3b9e58f2ce137df5
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 6b1d36f7daef40eb4e89bdcef7a7c553d9bfe07b90b9d0e6423c5c58e7413690
+RESULT: all frames identical

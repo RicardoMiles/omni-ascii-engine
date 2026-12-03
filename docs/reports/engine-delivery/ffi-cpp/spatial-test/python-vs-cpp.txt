@@ -1,0 +1,16 @@
+python (same library) vs cpp, byte comparison
+IDENTICAL python/after-error.txt cpp/after-error.txt
+IDENTICAL python/moved.txt cpp/moved.txt
+IDENTICAL python/pan.txt cpp/pan.txt
+IDENTICAL python/reset.txt cpp/reset.txt
+IDENTICAL python/zoom.txt cpp/zoom.txt
+IDENTICAL python/after-error.size cpp/after-error.size
+IDENTICAL python/moved.size cpp/moved.size
+IDENTICAL python/pan.size cpp/pan.size
+IDENTICAL python/reset.size cpp/reset.size
+IDENTICAL python/zoom.size cpp/zoom.size
+IDENTICAL python/after-error.cells cpp/after-error.cells
+IDENTICAL python/moved.cells cpp/moved.cells
+IDENTICAL python/pan.cells cpp/pan.cells
+IDENTICAL python/reset.cells cpp/reset.cells
+IDENTICAL python/zoom.cells cpp/zoom.cells
