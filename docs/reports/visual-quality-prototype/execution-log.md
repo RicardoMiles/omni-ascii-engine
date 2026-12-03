@@ -55,3 +55,29 @@ Each merge: cherry-pick onto main (no merge commits), then `cargo fmt --all -- -
 `cargo test --workspace --locked`, `cargo build --workspace --release --locked`.
 - 21:36:11 (commit time) — wt/vq-display 78bd38f, 624b80f → 24bc270, 5f7ffe6; worker merge
   commit 5bbeb8e skipped. Checks green: 175 passed, 0 failed; release OK.
+- 21:38:15–21:41:13 (commit times) — merged in order, checks green after each:
+  - wt/ffi-cpp 3142e0c → f8a8669 (C ABI v1 bodies; 186 tests passed).
+  - wt/py f880590 → 8ed5c81; against the real `target/release/libomni_ffi.dylib`
+    2 Python tests failed on frame-text length (they assumed no newline after
+    the last row; `to_text` writes one after every row). Fixed on main e7889ae
+    (tests + ABI doc); worker made the same fix in b0a66e5 (README line taken in 94e6e11).
+    Python: `python3 -m unittest discover -s bindings/python/tests` 31 run, 0 failed,
+    1 skipped ("no scene with lights yet"); Python 3.12.8.
+  - wt/vq-content 5e0623b → ee857ad (v2 loader, `load_path` in CLI/example,
+    `WalkCycle::pose`, walk distance in simulation); 203 passed.
+  - wt/vq-display 075420c, 9c33ac2 → 86365ee, 8a9f497 (desktop via `load_path`,
+    bundle mirrors assets/, notes); worker merge 5bbeb8e skipped. 204 passed,
+    release OK.
+  - 94e6e11 supervisor `docs/reports/engine-delivery/binding-review-plan.md` (as-is).
+- 21:41:21 — runnable entry smoke: `./target/release/omni-desktop
+  assets/scenes/courtyard.json --dump-png .local/integ/smoke-courtyard.png` wrote
+  frame 1 (1760x1980 px). Old courtyard content; not F2 evidence.
+- Not yet: core-visual R2a (no commits on wt/vq-core at 21:41), C++ wrapper
+  (bindings/cpp), lit v2 sample scene. F4/F5 not claimed.
+
+## Supervisor-observed input (relayed by conductor chat-16, recorded 21:41 UTC)
+Supervisor (Codex) drove the native .app showing courtyard through the real UI:
+arrow-key pan, `=` zoom x2 and `R` reset observed working (PASS as observed).
+Mouse wheel, window resize, Esc and continuous video: UNVERIFIED. The old
+courtyard scene is not F2 evidence. Supervisor offline until 2026-12-04 08:00
+London; integration continues unattended; no auto-submission; repo stays private.
