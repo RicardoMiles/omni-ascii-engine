@@ -2,6 +2,10 @@
 
 Status: accepted as design only (P0, 2026-12-03). Nothing is implemented tonight.
 
+> Superseded by [ADR 0006](0006-c-abi-facade-v1.md) (2026-12-03, engine-delivery):
+> C++/Python bindings are now in scope and use a single-handle C ABI facade.
+> This ADR is kept as round-1 history.
+
 ## Context
 C++ integration is the second priority, Python the third. Neither may get a
 parallel renderer, and per-character hot loops must stay in Rust.

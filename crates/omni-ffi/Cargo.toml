@@ -1,0 +1,19 @@
+[package]
+name = "omni-ffi"
+description = "C ABI facade over omni-core/omni-scene for the C++ and Python bindings (ABI v1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+# cdylib for C++/Python (libomni_ffi.dylib), staticlib for static C++ links,
+# rlib for Rust-side tests of the facade.
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+omni-core.workspace = true
+omni-scene.workspace = true
+
+[lints]
+workspace = true

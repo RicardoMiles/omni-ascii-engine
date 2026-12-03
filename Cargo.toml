@@ -5,6 +5,7 @@ members = [
     "crates/omni-scene",
     "crates/omni-desktop",
     "crates/omni-cli",
+    "crates/omni-ffi",
 ]
 
 [workspace.package]
