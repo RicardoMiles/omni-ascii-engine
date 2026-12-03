@@ -3,9 +3,19 @@
 //!
 //! Owner: integrator for the frozen types/signatures; the core-visual
 //! worker (wt/vq-core) owns the bodies.
+//!
+//! Along one line, an asset's volume is `∪ solid spans − ∪ carve spans`
+//! (CSG difference, ADR 0005). A visible surface is a solid entry or a
+//! carve exit at which the volume just beyond is solid. Each part is tested
+//! in its own posed frame; transforms are rigid, so the line parameter `t`
+//! is the same in every frame.
 
-use crate::types::{ObjectId, Ray, SurfaceMaterialId, Vec3};
-use crate::world::World;
+use glam::Quat;
+
+use crate::render::DEPTH_EPSILON;
+use crate::shape::{PartRole, Shape, Span, VisualAsset, MAX_PARTS};
+use crate::types::{Aabb, ObjectId, Ray, SurfaceMaterialId, Vec3};
+use crate::world::{Entity, World};
 
 /// The visible surface point found along one ray.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -34,8 +44,26 @@ pub struct SurfaceHit {
 /// Ties within [`crate::render::DEPTH_EPSILON`] go to the lower
 /// `ObjectId`, then the lower part index.
 pub fn raycast(world: &World, ray: &Ray, t_min: f32, t_max: f32) -> Option<SurfaceHit> {
-    let _ = (world, ray, t_min, t_max);
-    todo!("core-visual worker (wt/vq-core): visual raycast")
+    let mut best: Option<SurfaceHit> = None;
+    for e in world.entities() {
+        let Some(bounds) = world.visual_bounds(e.id) else {
+            continue;
+        };
+        if line_box(ray.origin, ray.dir, &bounds, t_min, t_max).is_none() {
+            continue;
+        }
+        let hit = match Posed::new(world, e) {
+            Some(posed) => posed.hit(ray.origin, ray.dir, t_min, t_max),
+            None => box_hit(e, ray.origin, ray.dir, t_min, t_max),
+        };
+        if let Some(h) = hit {
+            // Ascending ids: a later entity must be strictly nearer.
+            if best.is_none_or(|b| h.t < b.t - DEPTH_EPSILON) {
+                best = Some(h);
+            }
+        }
+    }
+    best
 }
 
 /// True when solid geometry blocks the open segment `from → to`.
@@ -45,6 +73,263 @@ pub fn raycast(world: &World, ray: &Ray, t_min: f32, t_max: f32) -> Option<Surfa
 /// a lamp housing that would otherwise block its own light. Only entities
 /// whose visual bounds meet the segment are tested.
 pub fn occluded(world: &World, from: Vec3, to: Vec3, ignore: Option<ObjectId>) -> bool {
-    let _ = (world, from, to, ignore);
-    todo!("core-visual worker (wt/vq-core): shadow segment test")
+    occluded_with(world, |e| world.visual_bounds(e.id), from, to, ignore)
+}
+
+/// [`occluded`] with the visual bounds supplied by the caller (the
+/// renderer computes them once per frame).
+pub(crate) fn occluded_with(
+    world: &World,
+    bounds: impl Fn(&Entity) -> Option<Aabb>,
+    from: Vec3,
+    to: Vec3,
+    ignore: Option<ObjectId>,
+) -> bool {
+    let delta = to - from;
+    let len = delta.length();
+    if !len.is_finite() || len <= CSG_PROBE * 2.0 {
+        return false;
+    }
+    let dir = delta / len;
+    let (a, b) = (0.0, len - CSG_PROBE);
+    world.entities().iter().any(|e| {
+        if Some(e.id) == ignore {
+            return false;
+        }
+        let Some(bb) = bounds(e) else {
+            return false;
+        };
+        if line_box(from, dir, &bb, a, len).is_none() {
+            return false;
+        }
+        match Posed::new(world, e) {
+            Some(posed) => posed.blocks(from, dir, a, b),
+            None => box_span(e, from, dir).is_some_and(|s| s.t_out > a + CSG_PROBE && s.t_in < b),
+        }
+    })
+}
+
+/// Probe distance past a boundary when asking "is the volume solid here?".
+/// Parts thinner than this along a ray are ignored.
+pub(crate) const CSG_PROBE: f32 = 1e-4;
+
+/// Span of `origin + t·dir` through the box (world space), clipped to
+/// `[t_min, t_max]` with [`CSG_PROBE`] slack.
+fn line_box(origin: Vec3, dir: Vec3, b: &Aabb, t_min: f32, t_max: f32) -> Option<(f32, f32)> {
+    let c = (b.min + b.max) * 0.5;
+    let half = (b.max - b.min) * 0.5 + Vec3::splat(CSG_PROBE);
+    let s = Shape::Box { half }.intersect(origin - c, dir)?;
+    (s.t_out >= t_min && s.t_in <= t_max).then_some((s.t_in, s.t_out))
+}
+
+/// Span of a line through an entity's collision box.
+fn box_span(e: &Entity, origin: Vec3, dir: Vec3) -> Option<Span> {
+    let c = (e.aabb.min + e.aabb.max) * 0.5;
+    let half = (e.aabb.max - e.aabb.min) * 0.5;
+    // Degenerate (flat) boxes are legal in v1; give them a hair of thickness.
+    let half = half.max(Vec3::splat(f32::EPSILON));
+    Shape::Box { half }.intersect(origin - c, dir)
+}
+
+/// Surface of a v1 entity drawn as its box.
+fn box_hit(e: &Entity, origin: Vec3, dir: Vec3, t_min: f32, t_max: f32) -> Option<SurfaceHit> {
+    let s = box_span(e, origin, dir)?;
+    if s.t_in < t_min || s.t_in > t_max {
+        return None;
+    }
+    let pos = origin + dir * s.t_in;
+    Some(SurfaceHit {
+        t: s.t_in,
+        pos,
+        normal: s.n_in,
+        object: e.id,
+        part: None,
+        material: None,
+        local: pos - e.aabb.min,
+    })
+}
+
+/// One part placed in the world for the current pose.
+#[derive(Debug, Clone, Copy)]
+struct PartFrame {
+    /// Part-local → world rotation.
+    rot: Quat,
+    /// Inverse of `rot`.
+    inv: Quat,
+    /// Part origin in world space.
+    pos: Vec3,
+}
+
+/// An entity's visual asset with every part posed in world space.
+pub(crate) struct Posed<'w> {
+    asset: &'w VisualAsset,
+    object: ObjectId,
+    frames: [PartFrame; MAX_PARTS],
+}
+
+/// A boundary along the line where the CSG volume may begin.
+#[derive(Debug, Clone, Copy)]
+struct Candidate {
+    t: f32,
+    part: u16,
+    /// Part-local outward normal of the visible surface.
+    normal: Vec3,
+}
+
+impl<'w> Posed<'w> {
+    /// `None` when the entity draws as its v1 box.
+    pub(crate) fn new(world: &'w World, e: &Entity) -> Option<Self> {
+        let inst = world.visual(e.id)?;
+        let asset = world.visual_asset(inst.asset)?;
+        let anchor = world.visual_anchor(e.id)?;
+        let yaw = Quat::from_rotation_z(inst.yaw);
+        let rig = asset.walk().zip(world.pose(e.id));
+        let ident = PartFrame {
+            rot: Quat::IDENTITY,
+            inv: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+        let mut frames = [ident; MAX_PARTS];
+        for (i, (part, slot)) in asset.parts().iter().zip(frames.iter_mut()).enumerate() {
+            let (mut off, mut rot) = (part.offset, part.rotation);
+            if let Some((walk, pose)) = rig {
+                for (j, joint) in walk.joints.iter().enumerate() {
+                    if joint.parts.contains(&(i as u16)) {
+                        let r = pose
+                            .rotations
+                            .get(j)
+                            .copied()
+                            .filter(|q| q.is_finite() && q.length_squared() > 0.0)
+                            .map_or(Quat::IDENTITY, Quat::normalize);
+                        off = joint.pivot + r * (off - joint.pivot);
+                        rot = r * rot;
+                    }
+                }
+                if pose.lift.is_finite() {
+                    off.z += pose.lift;
+                }
+            }
+            let rot = (yaw * rot).normalize();
+            *slot = PartFrame {
+                rot,
+                inv: rot.inverse(),
+                pos: anchor + yaw * off,
+            };
+        }
+        Some(Self {
+            asset,
+            object: e.id,
+            frames,
+        })
+    }
+
+    /// Spans of the world line through every part, in part order.
+    fn spans(&self, origin: Vec3, dir: Vec3, out: &mut [Option<Span>; MAX_PARTS]) {
+        for ((part, f), slot) in self
+            .asset
+            .parts()
+            .iter()
+            .zip(&self.frames)
+            .zip(out.iter_mut())
+        {
+            *slot = part.shape.intersect(f.inv * (origin - f.pos), f.inv * dir);
+        }
+    }
+
+    /// Whether the volume is solid at parameter `t`: inside a solid span
+    /// (closed) and inside no carve span (open).
+    fn solid_at(&self, spans: &[Option<Span>; MAX_PARTS], t: f32) -> bool {
+        let mut solid = false;
+        for (part, s) in self.asset.parts().iter().zip(spans) {
+            let Some(s) = s else { continue };
+            match part.role {
+                PartRole::Solid => solid |= s.t_in <= t && t <= s.t_out,
+                PartRole::Carve => {
+                    if s.t_in < t && t < s.t_out {
+                        return false;
+                    }
+                }
+            }
+        }
+        solid
+    }
+
+    /// Solid entries and carve exits (cavity walls) in part order.
+    fn candidates<'a>(
+        &'a self,
+        spans: &'a [Option<Span>; MAX_PARTS],
+    ) -> impl Iterator<Item = Candidate> + 'a {
+        self.asset
+            .parts()
+            .iter()
+            .zip(spans)
+            .enumerate()
+            .filter_map(|(i, (part, s))| {
+                let s = (*s)?;
+                Some(match part.role {
+                    PartRole::Solid => Candidate {
+                        t: s.t_in,
+                        part: i as u16,
+                        normal: s.n_in,
+                    },
+                    // Leaving a carve exposes the cavity wall, facing back into the cavity.
+                    PartRole::Carve => Candidate {
+                        t: s.t_out,
+                        part: i as u16,
+                        normal: -s.n_out,
+                    },
+                })
+            })
+    }
+
+    /// Nearest visible surface with `t_min <= t <= t_max`. Ties within
+    /// [`DEPTH_EPSILON`] go to the lower part index.
+    pub(crate) fn hit(
+        &self,
+        origin: Vec3,
+        dir: Vec3,
+        t_min: f32,
+        t_max: f32,
+    ) -> Option<SurfaceHit> {
+        let mut spans = [None; MAX_PARTS];
+        self.spans(origin, dir, &mut spans);
+        let mut best: Option<Candidate> = None;
+        for c in self.candidates(&spans) {
+            if c.t < t_min || c.t > t_max || !self.solid_at(&spans, c.t + CSG_PROBE) {
+                continue;
+            }
+            let better = best.is_none_or(|b| {
+                c.t < b.t - DEPTH_EPSILON || ((c.t - b.t).abs() <= DEPTH_EPSILON && c.part < b.part)
+            });
+            if better {
+                best = Some(c);
+            }
+        }
+        let c = best?;
+        let i = usize::from(c.part);
+        let (part, f) = (&self.asset.parts()[i], &self.frames[i]);
+        let pos = origin + dir * c.t;
+        let p_local = f.inv * (pos - f.pos);
+        Some(SurfaceHit {
+            t: c.t,
+            pos,
+            normal: (f.rot * c.normal).normalize(),
+            object: self.object,
+            part: Some(c.part),
+            material: Some(part.material),
+            // Rest-pose asset-local point: texture stays glued to a swinging limb.
+            local: part.offset + part.rotation * p_local,
+        })
+    }
+
+    /// Whether any solid volume lies in the open interval `(a, b)`.
+    fn blocks(&self, origin: Vec3, dir: Vec3, a: f32, b: f32) -> bool {
+        let mut spans = [None; MAX_PARTS];
+        self.spans(origin, dir, &mut spans);
+        let blocked = std::iter::once(a)
+            .chain(self.candidates(&spans).map(|c| c.t))
+            .filter(|&t| t >= a && t < b)
+            .any(|t| self.solid_at(&spans, t + CSG_PROBE));
+        blocked
+    }
 }

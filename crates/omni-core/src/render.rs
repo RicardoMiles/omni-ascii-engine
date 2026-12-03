@@ -1,5 +1,5 @@
-//! Per-cell visibility: projected cell rect per entity, per-cell ray/AABB
-//! depth test, face → material style.
+//! Per-cell visibility: projected cell rect per entity, per-cell ray depth
+//! test against the box (v1) or posed visual parts (v2), then shading.
 //!
 //! Owner: W1 core-render. Frozen in P0: the `pub` items and the `render`
 //! signature. Algorithm: design.md §5, ADR 0002.
@@ -8,7 +8,8 @@ use std::ops::Range;
 
 use crate::camera::Camera;
 use crate::frame::{Cell, CharacterFrame};
-use crate::types::{Aabb, Face, GridSize, Vec3};
+use crate::surface::{Posed, SurfaceHit};
+use crate::types::{Aabb, Face, GridSize, Rgb, Vec3};
 use crate::world::{Limits, World};
 
 /// Slab-test slack: a ray hits when `t_near <= t_far + HIT_EPSILON`.
@@ -49,14 +50,20 @@ pub struct RenderStats {
 ///
 /// Clears `frame` to `background` (depth +inf, no object), then for each
 /// entity in ascending id writes the nearest hit per cell, ties within
-/// [`DEPTH_EPSILON`] going to the lower id. Allocates nothing. Work is
-/// capped by [`MAX_RAY_TESTS`].
+/// [`DEPTH_EPSILON`] going to the lower id. Work is capped by
+/// [`MAX_RAY_TESTS`].
 ///
-/// Per entity (design.md §5): project the 8 box corners, take the covering
-/// cell rectangle, cast each covered cell's centre ray against the box with
-/// the slab method and depth-test the entry point against the cell. The
-/// frame's own cells are the depth buffer. Visibility depends only on 3D
-/// geometry and ids, never on draw order.
+/// Per entity (design.md §5): project the 8 corners of
+/// [`World::visual_bounds`] (the collision box for a v1 entity, the posed
+/// visual otherwise), take the covering cell rectangle, cast each covered
+/// cell's centre ray and depth-test the entry point against the cell. The
+/// frame's own cells are the depth buffer. A v1 entity uses the slab test
+/// and its face material, exactly as in round 1 (no allocation). A visual
+/// entity is hit against its posed parts with carve parts subtracted; once
+/// every entity is placed, a second pass shades only the cells such an
+/// entity won, through [`crate::surface::SurfaceHit`] → light → surface
+/// material. Visibility depends only on 3D geometry and ids, never on draw
+/// order. No colour image of the scene exists at any point.
 pub fn render(
     world: &World,
     camera: &Camera,
@@ -74,12 +81,20 @@ pub fn render(
     let palette = world.palette();
     let mut stats = RenderStats::default();
     let cells = frame.cells_mut();
+    let mut drawn = 0;
+    let mut any_visual = false;
 
     for entity in world.entities() {
         let Some(material) = world.material(entity.material) else {
             continue;
         };
-        let Some((cols, rows)) = covered_cells(camera, &entity.aabb, grid) else {
+        let posed = Posed::new(world, entity);
+        let bounds = match posed {
+            Some(_) => world.visual_bounds(entity.id),
+            None => Some(entity.aabb),
+        };
+        let Some((cols, rows)) = bounds.and_then(|b| covered_cells(camera, &b, grid)) else {
+            drawn = entity.id.index() + 1;
             continue;
         };
         let covered = (cols.len() * rows.len()) as u64;
@@ -87,10 +102,23 @@ pub fn render(
             stats.truncated = true;
             break;
         }
+        drawn = entity.id.index() + 1;
+        any_visual |= posed.is_some();
         for row in rows {
             for col in cols.clone() {
                 stats.ray_tests += 1;
-                let Some((t, face)) = rays.hit(col, row, &entity.aabb) else {
+                let hit = match &posed {
+                    None => rays.hit(col, row, &entity.aabb).map(|(t, f)| (t, Some(f))),
+                    Some(p) => p
+                        .hit(
+                            rays.origin(col, row),
+                            rays.dir,
+                            f32::NEG_INFINITY,
+                            f32::INFINITY,
+                        )
+                        .map(|h| (h.t, None)),
+                };
+                let Some((t, face)) = hit else {
                     continue;
                 };
                 let cell = &mut cells[usize::from(row) * width + usize::from(col)];
@@ -98,8 +126,10 @@ pub fn render(
                 let tie_wins = (t - cell.depth).abs() <= DEPTH_EPSILON
                     && matches!(cell.object, Some(o) if entity.id < o);
                 if nearer || tie_wins {
-                    (cell.glyph, cell.fg, cell.bg) =
-                        material.shade(face, palette, (background.fg, background.bg));
+                    if let Some(face) = face {
+                        (cell.glyph, cell.fg, cell.bg) =
+                            material.shade(face, palette, (background.fg, background.bg));
+                    }
                     cell.depth = t;
                     cell.object = Some(entity.id);
                 }
@@ -107,8 +137,78 @@ pub fn render(
         }
     }
 
+    if any_visual {
+        shade_visual_cells(
+            world,
+            camera,
+            &rays,
+            &world.entities()[..drawn],
+            background,
+            frame,
+        );
+    }
     count_visible(frame.cells(), &mut stats);
     stats
+}
+
+/// Second pass: re-hits each cell a visual entity won (cheap, one entity)
+/// and shades it from the 3D hit, so lights are evaluated once per visible
+/// cell rather than per candidate surface.
+fn shade_visual_cells(
+    world: &World,
+    camera: &Camera,
+    rays: &CellRays,
+    entities: &[crate::world::Entity],
+    background: Cell,
+    frame: &mut CharacterFrame,
+) {
+    let grid = frame.size();
+    let width = usize::from(grid.width);
+    let bounds: Vec<Option<Aabb>> = world
+        .entities()
+        .iter()
+        .map(|e| world.visual_bounds(e.id))
+        .collect();
+    let cells = frame.cells_mut();
+    for entity in entities {
+        let Some(posed) = Posed::new(world, entity) else {
+            continue;
+        };
+        let Some((cols, rows)) =
+            bounds[entity.id.index()].and_then(|b| covered_cells(camera, &b, grid))
+        else {
+            continue;
+        };
+        for row in rows {
+            for col in cols.clone() {
+                let cell = &mut cells[usize::from(row) * width + usize::from(col)];
+                if cell.object != Some(entity.id) {
+                    continue;
+                }
+                let origin = rays.origin(col, row);
+                let Some(hit) = posed.hit(origin, rays.dir, f32::NEG_INFINITY, f32::INFINITY)
+                else {
+                    continue;
+                };
+                (cell.glyph, cell.fg, cell.bg) = shade_hit(world, &bounds, &hit, background);
+            }
+        }
+    }
+}
+
+/// Glyph and colours for a visual surface hit.
+fn shade_hit(
+    world: &World,
+    _bounds: &[Option<Aabb>],
+    hit: &SurfaceHit,
+    background: Cell,
+) -> (u8, Rgb, Rgb) {
+    let Some(mat) = hit.material.and_then(|m| world.surface_material(m)) else {
+        return (b'?', background.fg, background.bg);
+    };
+    // R2a: flat per-part shade (densest ramp glyph, fully lit colour).
+    let glyph = mat.ramp.last().copied().unwrap_or(b'?');
+    (glyph, mat.lit, mat.bg)
 }
 
 /// Words in the visible-object bitset: one bit per possible entity.

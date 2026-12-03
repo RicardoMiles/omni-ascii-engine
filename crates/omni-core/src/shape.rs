@@ -122,9 +122,240 @@ impl Shape {
     /// grazes may count as a hit of zero length; results must be
     /// deterministic for identical inputs.
     pub fn intersect(&self, origin: Vec3, dir: Vec3) -> Option<Span> {
-        let _ = (origin, dir);
-        todo!("core-visual worker (wt/vq-core): analytic line/primitive spans")
+        match *self {
+            Shape::Box { half } => convex_span(origin, dir, &box_planes(half)),
+            Shape::Wedge { half } => convex_span(origin, dir, &wedge_planes(half)),
+            Shape::Ellipsoid { radii } => ellipsoid_span(origin, dir, radii),
+            Shape::Cylinder {
+                radius,
+                half_height,
+            } => {
+                let side = cylinder_side(origin, dir, radius)?;
+                clip(side, slab_z(origin, dir, half_height)?)
+            }
+            Shape::Cone {
+                radius,
+                half_height,
+            } => cone_span(origin, dir, radius, half_height),
+        }
     }
+}
+
+/// Half-space `n · p <= d` (outward normal `n`, unit length).
+type Plane = (Vec3, f32);
+
+/// Lines this close to parallel with a plane or slab are tested by position.
+const PARALLEL_EPS: f32 = 1e-7;
+
+fn box_planes(h: Vec3) -> [Plane; 6] {
+    [
+        (Vec3::Z, h.z),
+        (Vec3::NEG_Z, h.z),
+        (Vec3::X, h.x),
+        (Vec3::NEG_X, h.x),
+        (Vec3::Y, h.y),
+        (Vec3::NEG_Y, h.y),
+    ]
+}
+
+/// Gable prism: two roof slopes through the ridge `(y = 0, z = +h.z)` and
+/// the eaves `(y = ±h.y, z = −h.z)`, plus base and gable ends.
+fn wedge_planes(h: Vec3) -> [Plane; 5] {
+    // Slope +y: 2·hz·y + hy·z <= hy·hz, normalised.
+    let n = Vec3::new(0.0, 2.0 * h.z, h.y);
+    let len = n.length();
+    let d = h.y * h.z / len;
+    let slope_pos = n / len;
+    let slope_neg = Vec3::new(0.0, -slope_pos.y, slope_pos.z);
+    [
+        (slope_pos, d),
+        (slope_neg, d),
+        (Vec3::NEG_Z, h.z),
+        (Vec3::X, h.x),
+        (Vec3::NEG_X, h.x),
+    ]
+}
+
+/// Line through the intersection of half-spaces. Planes are listed in a
+/// fixed order; an entry/exit tie keeps the earlier plane (so a box ray on
+/// an edge reports its top face first).
+fn convex_span(o: Vec3, dir: Vec3, planes: &[Plane]) -> Option<Span> {
+    let mut span = Span {
+        t_in: f32::NEG_INFINITY,
+        n_in: planes[0].0,
+        t_out: f32::INFINITY,
+        n_out: planes[0].0,
+    };
+    for &(n, d) in planes {
+        let denom = n.dot(dir);
+        let dist = d - n.dot(o);
+        if denom.abs() < PARALLEL_EPS {
+            if dist < 0.0 {
+                return None;
+            }
+            continue;
+        }
+        let t = dist / denom;
+        if denom < 0.0 {
+            if t > span.t_in {
+                span.t_in = t;
+                span.n_in = n;
+            }
+        } else if t < span.t_out {
+            span.t_out = t;
+            span.n_out = n;
+        }
+    }
+    (span.t_in <= span.t_out && span.t_in.is_finite() && span.t_out.is_finite()).then_some(span)
+}
+
+/// Entry/exit of `|z| <= h` along the line; normals ±Z. A line parallel to
+/// the slab gives an unbounded span when inside it.
+fn slab_z(o: Vec3, dir: Vec3, h: f32) -> Option<Span> {
+    if dir.z.abs() < PARALLEL_EPS {
+        return (o.z.abs() <= h).then_some(Span {
+            t_in: f32::NEG_INFINITY,
+            n_in: Vec3::Z,
+            t_out: f32::INFINITY,
+            n_out: Vec3::Z,
+        });
+    }
+    let (t1, t2) = ((h - o.z) / dir.z, (-h - o.z) / dir.z);
+    Some(if t1 < t2 {
+        Span {
+            t_in: t1,
+            n_in: Vec3::Z,
+            t_out: t2,
+            n_out: Vec3::NEG_Z,
+        }
+    } else {
+        Span {
+            t_in: t2,
+            n_in: Vec3::NEG_Z,
+            t_out: t1,
+            n_out: Vec3::Z,
+        }
+    })
+}
+
+/// Intersection of two spans (entry ties keep `a`).
+fn clip(a: Span, b: Span) -> Option<Span> {
+    let (t_in, n_in) = if b.t_in > a.t_in {
+        (b.t_in, b.n_in)
+    } else {
+        (a.t_in, a.n_in)
+    };
+    let (t_out, n_out) = if b.t_out < a.t_out {
+        (b.t_out, b.n_out)
+    } else {
+        (a.t_out, a.n_out)
+    };
+    (t_in <= t_out && t_in.is_finite() && t_out.is_finite()).then_some(Span {
+        t_in,
+        n_in,
+        t_out,
+        n_out,
+    })
+}
+
+/// Real roots of `a t² + 2 b t + c = 0`, ascending, numerically stable form.
+fn roots(a: f32, b: f32, c: f32) -> Option<(f32, f32)> {
+    let disc = b * b - a * c;
+    if disc < 0.0 {
+        return None;
+    }
+    let q = -(b + b.signum() * disc.sqrt());
+    let (r1, r2) = if q == 0.0 { (0.0, 0.0) } else { (q / a, c / q) };
+    Some((r1.min(r2), r1.max(r2)))
+}
+
+/// Span of the infinite side `x² + y² <= R²`; normals point away from the axis.
+fn cylinder_side(o: Vec3, dir: Vec3, radius: f32) -> Option<Span> {
+    let a = dir.x * dir.x + dir.y * dir.y;
+    let b = o.x * dir.x + o.y * dir.y;
+    let c = o.x * o.x + o.y * o.y - radius * radius;
+    if a < PARALLEL_EPS {
+        // Line parallel to the axis: inside everywhere or nowhere.
+        return (c <= 0.0).then_some(Span {
+            t_in: f32::NEG_INFINITY,
+            n_in: Vec3::Z,
+            t_out: f32::INFINITY,
+            n_out: Vec3::Z,
+        });
+    }
+    let (t1, t2) = roots(a, b, c)?;
+    let radial = |t: f32| {
+        let p = o + dir * t;
+        unit_or(Vec3::new(p.x, p.y, 0.0), Vec3::X)
+    };
+    Some(Span {
+        t_in: t1,
+        n_in: radial(t1),
+        t_out: t2,
+        n_out: radial(t2),
+    })
+}
+
+fn unit_or(v: Vec3, fallback: Vec3) -> Vec3 {
+    v.try_normalize().unwrap_or(fallback)
+}
+
+fn ellipsoid_span(o: Vec3, dir: Vec3, r: Vec3) -> Option<Span> {
+    // Unit sphere in scaled space; same `t` because only the line is scaled.
+    let (os, ds) = (o / r, dir / r);
+    let (t1, t2) = roots(ds.dot(ds), os.dot(ds), os.dot(os) - 1.0)?;
+    let inv2 = (r * r).recip();
+    Some(Span {
+        t_in: t1,
+        n_in: unit_or((o + dir * t1) * inv2, -dir),
+        t_out: t2,
+        n_out: unit_or((o + dir * t2) * inv2, dir),
+    })
+}
+
+/// Cone `x² + y² <= k² (h − z)²`, `k = R / 2h`, clipped to `|z| <= h` (the
+/// slab removes the upper nappe of the double cone, leaving a convex set).
+fn cone_span(o: Vec3, dir: Vec3, radius: f32, h: f32) -> Option<Span> {
+    let slab = slab_z(o, dir, h)?;
+    let k2 = (radius / (2.0 * h)).powi(2);
+    // f(t) = a t² + 2 b t + c with w = h − z.
+    let (wo, wd) = (h - o.z, -dir.z);
+    let a = dir.x * dir.x + dir.y * dir.y - k2 * wd * wd;
+    let b = o.x * dir.x + o.y * dir.y - k2 * wo * wd;
+    let c = o.x * o.x + o.y * o.y - k2 * wo * wo;
+    let grad = |p: Vec3| Vec3::new(p.x, p.y, k2 * (h - p.z));
+    let side = |t_in: f32, t_out: f32| Span {
+        t_in,
+        n_in: unit_or(grad(o + dir * t_in), Vec3::Z),
+        t_out,
+        n_out: unit_or(grad(o + dir * t_out), Vec3::Z),
+    };
+    let inf = f32::INFINITY;
+    let pieces: [Option<Span>; 2] = if a.abs() < PARALLEL_EPS {
+        // Linear: 2 b t + c <= 0.
+        if b.abs() < PARALLEL_EPS {
+            [(c <= 0.0).then(|| side(-inf, inf)), None]
+        } else {
+            let t = -c / (2.0 * b);
+            [
+                Some(if b > 0.0 { side(-inf, t) } else { side(t, inf) }),
+                None,
+            ]
+        }
+    } else {
+        let (t1, t2) = roots(a, b, c)?;
+        if a > 0.0 {
+            [Some(side(t1, t2)), None]
+        } else {
+            [Some(side(-inf, t1)), Some(side(t2, inf))]
+        }
+    };
+    // Infinite ends carry placeholder normals; `clip` replaces them with the slab's.
+    pieces
+        .into_iter()
+        .flatten()
+        .filter_map(|p| clip(slab, p))
+        .max_by(|x, y| (x.t_out - x.t_in).total_cmp(&(y.t_out - y.t_in)))
 }
 
 /// Whether a part adds or removes volume.
