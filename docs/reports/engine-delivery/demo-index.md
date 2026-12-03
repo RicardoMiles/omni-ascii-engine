@@ -3,8 +3,8 @@
 ## demo-vq-1 — first improved visual build
 - Tag: `demo-vq-1` (annotated, non-moving; never move or overwrite).
 - Commit: `3c983847cc32c1eaa139057490f38836befee8f9` (main, 2026-12-03 21:53:35 UTC
-  author time). Tagged 2026-12-03 21:56 UTC by integrator chat-17. Not pushed
-  (Crew blocks push to main); remote state unchanged.
+  author time). Tagged 2026-12-03 21:56 UTC by integrator chat-17. On origin since 22:46:20Z as a tag
+  (see `remote-status.md`); origin `main` itself is still 52da712.
 - Platform actually run: macOS 26.6, arm64 (Apple M-series), rustc 1.95.0,
   Python 3.12.8, Apple clang (see `ffi-cpp/environment.txt`).
 - Contents: R2a/R2b visual core (composite primitives with carve, posed
@@ -65,7 +65,7 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
 - Tag: `demo-vq-2` (annotated, non-moving) → `65a8108ab99a2ff6728482c1c427307f024d4dbb`
   (author time 2026-12-03 22:27:27 UTC). Tagged 2026-12-03T22:30:58Z (tagger date) after viewing lantern-lane
   frame 120 (clearly better than demo-vq-1: cold dark ground, warm windows and lamp
-  pools, readable walker). `demo-vq-1` unchanged. Not pushed.
+  pools, readable walker). `demo-vq-1` unchanged. On origin since 22:46:20Z (see `remote-status.md`).
 - Adds over demo-vq-1: core gap repair 9e7e242 (bulb shadows, tone curve, warm fg/bg
   spill, calmer ground), content tuning 157fdae + 65a8108 (darker, colder lighting,
   default cameras on the walker loop), final binding evidence 62185cf.

@@ -23,7 +23,7 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 | F5 Python package | PASS |
 | F6 Rust/C++/Python consistency | PASS |
 | F7 Integrated stable version verified per dimension | UNVERIFIED (correctness/release PASS; continuous viewing and real input open) |
-| F8 Delivery recorded, stable demo available | BLOCKED (local only; push blocked) |
+| F8 Delivery recorded, stable demo available | PASS (tags and delivery branch on origin; origin main fast-forward optional) |
 
 ## F1 — Rust native-character engine: PASS
 - **Pipeline:** each character cell casts its own ray.
@@ -80,6 +80,10 @@ V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
   "14460 checks, 0 failures"; the C11 smoke test passes. Log:
   `r3-evidence/bindings-65a8108/run.txt`.
 - **ABI:** version 1. The `OmniCell` size and offsets are checked.
+- **Limit (R4 review F4):** `build.sh` runs `test_omni` and `c_smoke` on
+  `assets/scenes/spatial-test.json` (v1) only. The C++ path on v2 scenes
+  (external asset libraries, lights) runs only through `bindings/cpp/parity.sh`
+  (see F6).
 - **Error and ownership checks:** invalid path, JSON, index and arguments,
   too-small buffers, move, destroy, and use after move. See
   `ffi-cpp/README.md` and `ffi-cpp/` (worker run at 8f989c3, same ABI).
@@ -114,8 +118,12 @@ The scenario changes the output as expected:
 - pan and zoom change cells
 - reset restores the frame
 
-Movement through `set_input` is shown on spatial-test only, because the
-lantern-lane walker follows waypoints. The bindings call the Rust core; no
+Movement through `set_input` is shown on spatial-test only. Lantern-lane and
+hill-corner have no controllable entity (`effects-*.txt` show `ids []`), so on
+those scenes the "moved" stage is the waypoint walker walking for 60 steps, not
+controlled input (R4 review F6-1). Plan item 1 of `binding-review-plan.md`
+(a v2 scene with a *controlled* character) is therefore met only on v1 until
+content adds a controlled entity to a v2 scene and parity is rerun on it. The bindings call the Rust core; no
 renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 
 ## F7 — Integrated stable version, dimensions verified separately: UNVERIFIED
@@ -123,11 +131,11 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 |---|---|---|
 | Correctness | PASS | the four checks run at the end of this item (execution log) |
 | Release build | PASS | same |
-| Visual: full view, assets, character close-ups | PASS (viewed) | `r3-evidence/` |
-| Visual: ≥10 s continuous sequence | UNVERIFIED | `dense-lantern-lane.mp4` (720 frames, every frame) and `dense-character-close.mp4` exist; only the contact sheets were viewed, not playback |
+| Visual: full view, assets, character close-ups | UNVERIFIED (captured; partly viewed) | `r3-evidence/README.md` lists which files were opened; `close-terrace-crates`, `close-lamp-door`, `close-hill-houses` were not opened by the integrator. R4 review F7-4: `close-lamp-door.png` shows no visible light pool and cuts the walker; `close-house.png` is mostly roof plane with windows cut at the bottom edge. Quality judgement stays under F2. |
+| Visual: ≥10 s continuous sequence | UNVERIFIED | `dense-lantern-lane.mp4` (720 frames, every frame) holds 7 s of static camera with the walker, then all pans and zooms batched into **frame 421** and the reset into **frame 481** (the script had no `wait` between camera commands; R4 review F7-1), so it is not continuous camera evidence. Fixed script: `r5-evidence/make_evidence.py` (one step per frame, slow zoom). Open gaps seen by R4: thin parts pop under zoom (F7-2); the walker's coat glyphs reshuffle about 27% of its cells per frame (F7-3). `dense-character-close.mp4`: only the contact sheet viewed. |
 | Real keyboard/mouse | UNVERIFIED | only the supervisor results quoted in F3 |
 
-## F8 — Delivery recorded, stable demo available: BLOCKED
+## F8 — Delivery recorded, stable demo available: PASS
 **Recorded:**
 - tags `demo-vq-1` and `demo-vq-2` with index `demo-index.md`
 - this file and `visual-gap.md`
@@ -145,13 +153,27 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 - Origin `main`, `integration` and HEAD are still at `52da712`.
 - The repo stays private and nothing was submitted.
 
-**Still owed by a person:** if origin `main` should match, run `git push origin main`
-from `/Users/puhonghan/Desktop/omni-ascii-engine` (a fast-forward of the private
-repo's main).
+The R4 reviewer read `git ls-remote origin` again at 23:01:40Z and saw the same
+refs. Local main from b52060c (the remote-status record) onwards is not on
+origin. The tags and `delivery/demo-vq-2` are the reproducible checkout path
+(`git fetch origin tag demo-vq-2`, then `git checkout demo-vq-2`).
 
-Status note: the F8 status label above is unchanged while the independent
-review runs. The stable demo tags are now on origin, so the integrator
-recommends re-rating F8 once the findings are in.
+**Optional owner step:** if origin `main` should match, a person runs
+`git push origin main` from `/Users/puhonghan/Desktop/omni-ascii-engine` (a
+fast-forward of the private repo's main; agents are blocked from it). This is
+not a blocker for F8.
+
+Re-rated BLOCKED → PASS after the R4 review (finding F8-1, `r4-review.md`).
+
+## R4 review
+Independent review: `r4-review.md` (chat-24). Changes applied:
+- F7 close-up row and sequence caption (F7-1, F7-4)
+- F6 plan-item note (F6-1) and F4 v1-only note
+- F8 → PASS (F8-1)
+- Python library resolution and `CARGO_TARGET_DIR` (F5-1)
+- stale `#[ignore]` removed (F1-1)
+
+The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
 
 ## Limits and follow-up
 - **F2:** needs the supervisor's new-build comparison. The visible gaps are

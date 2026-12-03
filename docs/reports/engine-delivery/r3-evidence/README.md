@@ -29,7 +29,7 @@ cell 14×28). Sequences: 1200×680 px, font 8 px.
 | `out/close-hill-houses.png` | hill-corner | target 12,10,1.8 zoom 30 | 120 | no | house pair |
 | `out/close-character-f1.png` | lantern-lane | target 8,7.65,1.15 zoom 60 | 1 | yes | walker: wide-brim hat, red coat, staff, pack |
 | `out/dense-character-close.mp4`, `-sheet.png` | lantern-lane | target 8,6.6,1.15 zoom 60 | 180 frames (3 s), every frame | sheet yes, mp4 not played | gait: legs/arms change pose step to step, hat and staff stay readable |
-| `out/dense-lantern-lane.mp4`, `-sheet.png` | lantern-lane | default, then script | 720 frames (12 s), every frame; script `wait 420`, 40× `pan 1,0`, 20× `pan 0,1`, 30× `zoom 1.02`, 30× `zoom 0.98`, `wait 60`, `reset` | sheet yes, mp4 not played | walker loop past lamps, then pan, zoom in/out, reset; `render_truncated` false |
+| `out/dense-lantern-lane.mp4`, `-sheet.png` | lantern-lane | default, then script | 720 frames (12 s), every frame; script `wait 420`, 40× `pan 1,0`, 20× `pan 0,1`, 30× `zoom 1.02`, 30× `zoom 0.98`, `wait 60`, `reset` | sheet yes, mp4 not played | walker loop past lamps with a static camera to frame 420. Correction (R4 F7-1): all pans and zooms land in frame 421 and the reset in frame 481, because the script had no `wait` between commands, so this is not continuous camera motion. `render_truncated` false |
 | `bindings-65a8108/` | lantern-lane, hill-corner, spatial-test | parity scenario | 60 steps per stage | logs read | Rust/C++/Python per-cell parity results on this exact build |
 
 Viewing method: PNGs and contact sheets opened as images by the integrator.
