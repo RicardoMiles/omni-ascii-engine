@@ -1,10 +1,9 @@
 $ cargo build -p omni-ffi --release -j 4 --locked
-   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-core)
-   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-scene)
-   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-ffi)
-    Finished `release` profile [optimized + debuginfo] target(s) in 3.17s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.07s
 $ cargo build -p omni-cli --release -j 4 --locked
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.05s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/pip install -q -e bindings/python
 
 [notice] A new release of pip is available: 24.3.1 -> 26.3
@@ -47,7 +46,7 @@ test_status_names (test_native.LibraryTests.test_status_names) ... ok
 test_full_frame_matches_rust (test_parity.RustCliParityTests.test_full_frame_matches_rust) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.718s
+Ran 33 tests in 0.637s
 
 OK
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/spatial-test.json --out docs/reports/engine-delivery/python/spatial-test --steps 60 --move 1,0,0
