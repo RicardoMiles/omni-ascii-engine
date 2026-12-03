@@ -17,3 +17,17 @@ Current image actually opened: `.local/visual-review/courtyard-default.png` (old
 Baseline is substantially below the observed reference in asset/character/material detail and visual hierarchy. F2 is NOT PASSED. Reference access is now available, superseding initial web-tool access failure; this does not imply that the new engine quality has been verified.
 
 Capture from an identified integrated build: full scene, asset/material close-up, character close-up, light on/off + occlusion, second layout, at least 10 seconds of continuous movement/camera sequence. Record commit, scene, camera, seed, steps, grid and window dimensions. View actual outputs and update each row with links and result; fix material gaps before total acceptance. Real OS keyboard/mouse validation stays separate from scripted motion. No AI-generated or retouched substitute images, no benchmark/profiling/FPS/RSS measurement.
+
+## R3 integrator observations — build 65a8108 (demo-vq-2), viewed 2026-12-03 22:31–22:36 UTC
+Observer: integrator chat-17 (not the supervisor). Current engine output only, not a reference comparison; the reference was not re-viewed by the integrator. Files: `r3-evidence/README.md` (which ones were opened).
+
+| Dimension | Current build observed | Remaining gap (integrator view) |
+|---|---|---|
+| Silhouette and detail | Steep gable roofs with roof courses, carved arched windows/doors glowing warm, terrace with rails, crates, round trees, conifers, lamp posts; two layouts | Thin rails and small props are only a few cells at the default zoom; no balconies/overhanging trims beyond the asset set |
+| Character and animation | Wide-brim hat, red coat with darker folds, pack and staff readable in close-up; leg/arm poses change between frames of the 3 s close sequence | At default zoom the walker is ~6×12 cells; face/hands not readable; gait has one swing joint per limb (no knees) |
+| Surface glyph material | Roof rows, wall bricks/planks, sparse ground blades; texture fixed to surfaces (one-cell pan test exact) | Large wall areas still read as repeated `%#@` runs in places; fewer glyph families than the reference |
+| Light and occlusion | Cold dark ground with warm lamp pools; lamp off removes the pool; blocker cuts it; windows emissive | Spill falloff is soft and wide; no visible warm rim on the character from lamps at default zoom |
+| Composition | Default view frames house, lamps and walker loop; hill-corner frames two houses and the lamp pool | Upper-left sky/roof band is a large dark area; walker sometimes near the frame edge in hill-corner |
+| Continuous stability | Contact sheets of 720- and 180-frame sequences show no glyph re-roll between tiles; render never truncated | mp4 playback not reviewed by the integrator; supervisor review needed |
+
+F2 remains NOT PASSED / UNVERIFIED until the supervisor compares this build with the reference.

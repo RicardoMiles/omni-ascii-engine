@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Render the R3 evidence set from the current build (engine output only).
+
+Close-up views are camera-only variants of the shipped scenes: the scene
+JSON is copied unchanged except `camera` (and `uses` paths rebased to the
+variant's directory). Every image is `omni-desktop --dump-png` or
+`--dump-sequence` output of the real CharacterFrame; nothing is retouched.
+
+    python3 docs/reports/engine-delivery/r3-evidence/make_evidence.py <out-dir>
+
+Variants are written to .local/integ/views/ (reproducible from this file).
+"""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
+DESK = os.path.join(ROOT, "target/release/omni-desktop")
+VIEWS = os.path.join(ROOT, ".local/integ/views")
+
+# name: (scene, camera override or None, frame for --dump-png)
+STILLS = {
+    "full-lantern-lane": ("lantern-lane", None, 120),
+    "full-hill-corner": ("hill-corner", None, 120),
+    "lamp-on": ("lantern-lane", None, 120),
+    "lamp-off": ("lantern-lane-lamp-off", None, 120),
+    "lamp-blocked": ("lantern-lane-lamp-blocked", None, 120),
+    "close-house": ("lantern-lane", {"target": [8.0, 12.2, 2.0], "zoom": 42.0}, 120),
+    "close-terrace-crates": ("lantern-lane", {"target": [13.6, 9.4, 1.0], "zoom": 42.0}, 120),
+    "close-lamp-door": ("lantern-lane", {"target": [9.6, 6.4, 1.6], "zoom": 48.0}, 120),
+    "close-hill-houses": ("hill-corner", {"target": [12.0, 10.0, 1.8], "zoom": 30.0}, 120),
+    "close-character-f1": ("lantern-lane", {"target": [8.0, 7.65, 1.15], "zoom": 60.0}, 1),
+}
+# Dense sequences: name: (scene, camera override, frames, input script)
+PAN_ZOOM = (
+    "wait 420; "
+    + "; ".join(["pan 1,0"] * 40)
+    + "; "
+    + "; ".join(["pan 0,1"] * 20)
+    + "; "
+    + "; ".join(["zoom 1.02"] * 30)
+    + "; "
+    + "; ".join(["zoom 0.98"] * 30)
+    + "; wait 60; reset"
+)
+SEQUENCES = {
+    # >= 10 s at 1/60 s, every frame: walker loop, then pan, zoom in/out, reset.
+    "dense-lantern-lane": ("lantern-lane", None, 720, PAN_ZOOM),
+    # Fixed close camera on the walker's first leg (gait readability), 3 s.
+    "dense-character-close": (
+        "lantern-lane",
+        {"target": [8.0, 6.6, 1.15], "zoom": 60.0},
+        180,
+        None,
+    ),
+}
+
+
+def variant(scene, cam):
+    src = os.path.join(ROOT, "assets/scenes", scene + ".json")
+    if cam is None:
+        return src
+    with open(src) as f:
+        s = json.load(f)
+    s["camera"].update(cam)
+    s["uses"] = [os.path.relpath(os.path.join(ROOT, "assets/scenes", u), VIEWS) for u in s["uses"]]
+    os.makedirs(VIEWS, exist_ok=True)
+    name = "%s--%s.json" % (scene, "-".join("%s%s" % (k, v) for k, v in sorted(cam.items())).replace(" ", "").replace(",", "_").replace("[", "").replace("]", ""))
+    path = os.path.join(VIEWS, name)
+    with open(path, "w") as f:
+        json.dump(s, f)
+    return path
+
+
+def run(args, log):
+    r = subprocess.run(args, capture_output=True, text=True)
+    log.write("$ %s\n%s%s(exit %d)\n" % (" ".join(args), r.stdout, r.stderr, r.returncode))
+    if r.returncode != 0:
+        sys.exit("failed: %s\n%s" % (" ".join(args), r.stderr))
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    meta = {}
+    with open(os.path.join(out, "commands.log"), "w") as log:
+        for name, (scene, cam, frame) in STILLS.items():
+            path = variant(scene, cam)
+            png = os.path.join(out, name + ".png")
+            run([DESK, path, "--dump-png", png, "--after-frames", str(frame)], log)
+            meta[name] = {"scene": scene, "camera_override": cam, "frame": frame}
+        for name, (scene, cam, frames, script) in SEQUENCES.items():
+            path = variant(scene, cam)
+            d = os.path.join(ROOT, ".local/integ/seq", name)
+            args = [DESK, path, "--dump-sequence", d, "--frames", str(frames), "--every", "1", "--font-px", "8"]
+            if script:
+                args += ["--input-script", script]
+            run(args, log)
+            mp4 = os.path.join(out, name + ".mp4")
+            run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-framerate", "60",
+                 "-i", os.path.join(d, "frame_%06d.png"), "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                 "-c:v", "libx264", "-crf", "20", "-preset", "slow", "-pix_fmt", "yuv420p",
+                 "-movflags", "+faststart", mp4], log)
+            sheet = os.path.join(out, name + "-sheet.png")
+            step = max(1, frames // 12)
+            run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", os.path.join(d, "frame_%06d.png"),
+                 "-vf", "select='not(mod(n\\,%d))',scale=iw/2:-1,tile=3x4" % step, "-frames:v", "1", sheet], log)
+            with open(os.path.join(d, "sequence.json")) as f:
+                meta[name] = {"scene": scene, "camera_override": cam, "frames": frames,
+                              "script": script, "sequence": json.load(f)}
+    with open(os.path.join(out, "views.json"), "w") as f:
+        json.dump(meta, f, indent=1)
+
+
+if __name__ == "__main__":
+    main(os.path.abspath(sys.argv[1]))

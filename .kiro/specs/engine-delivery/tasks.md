@@ -16,3 +16,10 @@ Status: ACTIVE. Supervisor Go Mode created 2026-12-03 21:16 UTC; no token budget
 - [ ] D7 Integrated checks and Rust/C++/Python parity, real input and visual review, final F1–F8 acceptance. Stop scheduler only after total achieved; otherwise keep objective active with concrete blockers.
 
 Update each with owner, session/worktree, commit, commands, evidence, failure/next action. Do not reset existing completed work or reuse old evidence as new output. Stage completion triggers next package immediately.
+
+## Status 2026-12-03 22:43 UTC (integrator chat-17)
+- D2: integrated through 65a8108 (R2a, R2b, core2 repair, content tuning, display); V1–V9 table in `docs/reports/visual-quality-prototype/acceptance.md` (V6, V8 viewing still UNVERIFIED).
+- D3/D4: C++ and Python real runs and parity identical at 65a8108 (`docs/reports/engine-delivery/r3-evidence/bindings-65a8108/`).
+- D5: integrator observations of 65a8108 added to `visual-gap.md`; supervisor new-build comparison pending; F2 UNVERIFIED.
+- D6: tags demo-vq-1 → 3c98384, demo-vq-2 → 65a8108; `demo-index.md`. Not pushed (Crew rule).
+- D7: `docs/reports/engine-delivery/acceptance.md` F1–F8 written; independent review next.

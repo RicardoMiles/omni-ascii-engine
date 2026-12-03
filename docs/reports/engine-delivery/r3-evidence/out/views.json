@@ -1,0 +1,174 @@
+{
+ "full-lantern-lane": {
+  "scene": "lantern-lane",
+  "camera_override": null,
+  "frame": 120
+ },
+ "full-hill-corner": {
+  "scene": "hill-corner",
+  "camera_override": null,
+  "frame": 120
+ },
+ "lamp-on": {
+  "scene": "lantern-lane",
+  "camera_override": null,
+  "frame": 120
+ },
+ "lamp-off": {
+  "scene": "lantern-lane-lamp-off",
+  "camera_override": null,
+  "frame": 120
+ },
+ "lamp-blocked": {
+  "scene": "lantern-lane-lamp-blocked",
+  "camera_override": null,
+  "frame": 120
+ },
+ "close-house": {
+  "scene": "lantern-lane",
+  "camera_override": {
+   "target": [
+    8.0,
+    12.2,
+    2.0
+   ],
+   "zoom": 42.0
+  },
+  "frame": 120
+ },
+ "close-terrace-crates": {
+  "scene": "lantern-lane",
+  "camera_override": {
+   "target": [
+    13.6,
+    9.4,
+    1.0
+   ],
+   "zoom": 42.0
+  },
+  "frame": 120
+ },
+ "close-lamp-door": {
+  "scene": "lantern-lane",
+  "camera_override": {
+   "target": [
+    9.6,
+    6.4,
+    1.6
+   ],
+   "zoom": 48.0
+  },
+  "frame": 120
+ },
+ "close-hill-houses": {
+  "scene": "hill-corner",
+  "camera_override": {
+   "target": [
+    12.0,
+    10.0,
+    1.8
+   ],
+   "zoom": 30.0
+  },
+  "frame": 120
+ },
+ "close-character-f1": {
+  "scene": "lantern-lane",
+  "camera_override": {
+   "target": [
+    8.0,
+    7.65,
+    1.15
+   ],
+   "zoom": 60.0
+  },
+  "frame": 1
+ },
+ "dense-lantern-lane": {
+  "scene": "lantern-lane",
+  "camera_override": null,
+  "frames": 720,
+  "script": "wait 420; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 1,0; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; pan 0,1; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 1.02; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; zoom 0.98; wait 60; reset",
+  "sequence": {
+   "mode": "dump-sequence",
+   "scene": "lantern-lane",
+   "grid": [
+    240,
+    68
+   ],
+   "surface_px": [
+    1200,
+    680
+   ],
+   "grid_px": [
+    1200,
+    680
+   ],
+   "cell_px": [
+    5,
+    10
+   ],
+   "origin_px": [
+    0,
+    0
+   ],
+   "font_px": 8,
+   "char_aspect": 2,
+   "fixed_dt": 0.016666668,
+   "frames": 720,
+   "every": 1,
+   "written": 720,
+   "last_tick": 720,
+   "render_truncated": false,
+   "stepping": "one FIXED_DT step per frame; frame N shows tick N",
+   "files": "frame_NNNNNN.png = pixels the window path blits; frame_NNNNNN.txt = CharacterFrame::to_text"
+  }
+ },
+ "dense-character-close": {
+  "scene": "lantern-lane",
+  "camera_override": {
+   "target": [
+    8.0,
+    6.6,
+    1.15
+   ],
+   "zoom": 60.0
+  },
+  "frames": 180,
+  "script": null,
+  "sequence": {
+   "mode": "dump-sequence",
+   "scene": "lantern-lane",
+   "grid": [
+    240,
+    68
+   ],
+   "surface_px": [
+    1200,
+    680
+   ],
+   "grid_px": [
+    1200,
+    680
+   ],
+   "cell_px": [
+    5,
+    10
+   ],
+   "origin_px": [
+    0,
+    0
+   ],
+   "font_px": 8,
+   "char_aspect": 2,
+   "fixed_dt": 0.016666668,
+   "frames": 180,
+   "every": 1,
+   "written": 180,
+   "last_tick": 180,
+   "render_truncated": false,
+   "stepping": "one FIXED_DT step per frame; frame N shows tick N",
+   "files": "frame_NNNNNN.png = pixels the window path blits; frame_NNNNNN.txt = CharacterFrame::to_text"
+  }
+ }
+}

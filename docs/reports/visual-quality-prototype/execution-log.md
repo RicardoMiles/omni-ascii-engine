@@ -137,3 +137,22 @@ London; integration continues unattended; no auto-submission; repo stays private
   warm spill visible on path/ground around lamps and windows, red-coated walker
   readable near the door lamp; ground now reads mid-green and bright, so the
   cold-dark mood of the reference is weaker (content retune pending).
+- 22:22:46 (commit time) — wt/py 1352e7c → 62185cf (final 3-language parity evidence at 4581635).
+- 22:27:27 (commit time) — wt/vq-content ff6c925 → 65a8108 (darker, colder lighting
+  for the core2 tone curve). 236 Rust tests, release, Python green; v1 courtyard PNG
+  byte-identical. Viewed lantern-lane frame 120.
+- 22:30:58 (tagger date) — annotated tag `demo-vq-2` → 65a8108. demo-vq-1 unchanged.
+- 22:31:14–22:35:05 (file times) — R3 evidence rendered on 65a8108 with
+  `docs/reports/engine-delivery/r3-evidence/make_evidence.py`; viewed full views,
+  lamp off, hill-corner, house and character close-ups and both contact sheets.
+- 22:36 — remote read: `git status -sb` "main...origin/main [ahead 46]";
+  `git ls-remote origin`: main and integration at 52da712, no tags.
+- 22:36–22:41 — at 65a8108: `bindings/cpp/build.sh` exit 0 (14460 checks, 0 failures);
+  parity3 lantern-lane 21/21, hill-corner 21/21, spatial-test 15/15 identical;
+  Python unittest 33 OK (`docs/reports/engine-delivery/r3-evidence/bindings-65a8108/`).
+- 22:42:30–22:43:05 — final four checks: `cargo fmt --all -- --check` OK,
+  `cargo clippy --workspace --all-targets --locked -- -D warnings` OK,
+  `cargo test --workspace --locked` 236 passed 0 failed,
+  `cargo build --workspace --release --locked` OK.
+- acceptance: `docs/reports/engine-delivery/acceptance.md` (F1–F8) and
+  `docs/reports/visual-quality-prototype/acceptance.md` (V1–V9) committed next.

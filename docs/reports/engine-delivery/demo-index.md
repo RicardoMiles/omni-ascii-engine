@@ -60,3 +60,17 @@ assets/character and >= 10 s continuous evidence of this build are still
 owed. Performance NOT MEASURED. F4/F5/F6: bindings real and parity identical
 on spatial-test, the lantern fixture and lantern-lane; final acceptance per
 `binding-review-plan.md` still to be judged by the supervisor.
+
+## demo-vq-2 — R3 repaired visual build
+- Tag: `demo-vq-2` (annotated, non-moving) → `65a8108ab99a2ff6728482c1c427307f024d4dbb`
+  (author time 2026-12-03 22:27:27 UTC). Tagged 2026-12-03T22:30:58Z (tagger date) after viewing lantern-lane
+  frame 120 (clearly better than demo-vq-1: cold dark ground, warm windows and lamp
+  pools, readable walker). `demo-vq-1` unchanged. Not pushed.
+- Adds over demo-vq-1: core gap repair 9e7e242 (bulb shadows, tone curve, warm fg/bg
+  spill, calmer ground), content tuning 157fdae + 65a8108 (darker, colder lighting,
+  default cameras on the walker loop), final binding evidence 62185cf.
+- Run: same commands as demo-vq-1 with `git checkout demo-vq-2`.
+- Media: `r3-evidence/README.md` (full views, lamp on/off/blocked, asset and character
+  close-ups, 720-frame and 180-frame every-frame sequences with mp4 + contact sheets,
+  binding parity on this exact build).
+- Status: F2 UNVERIFIED (no reference comparison of this build yet). See `acceptance.md`.

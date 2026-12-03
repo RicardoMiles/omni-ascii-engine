@@ -1,0 +1,161 @@
+# Engine delivery — acceptance (F1–F8)
+
+Written by the integrator (Kiro Crew chat-17, claude-opus-5.5), 2026-12-03
+(time = this file's commit time). This is the integrator's claim; an independent reviewer checks it
+next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
+
+- **Build judged:** `65a8108ab99a2ff6728482c1c427307f024d4dbb`, annotated tag
+  `demo-vq-2`. The earlier stable tag `demo-vq-1` → `3c98384` is unchanged.
+  The report commits come after the tag and change docs only.
+- **Platform actually run:** macOS 26.6 (Darwin 25.6.0) arm64, Apple M2 Pro,
+  rustc 1.95.0, Apple clang 21.0.0, CPython 3.12.8. No other OS, CPU or
+  low-spec machine was run.
+- **Performance:** NOT MEASURED, by user decision. This is not a failure.
+- **Statuses used:** PASS, FAIL, BLOCKED, UNVERIFIED.
+
+## Summary
+| ID | Status |
+|---|---|
+| F1 Rust native-character engine | PASS |
+| F2 Visual quality comparable to reference | UNVERIFIED |
+| F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input on new layouts unverified) |
+| F4 C++ binding | PASS |
+| F5 Python package | PASS |
+| F6 Rust/C++/Python consistency | PASS |
+| F7 Integrated stable version verified per dimension | UNVERIFIED (correctness/release PASS; continuous viewing and real input open) |
+| F8 Delivery recorded, stable demo available | BLOCKED (local only; push blocked) |
+
+## F1 — Rust native-character engine: PASS
+- **Pipeline:** each character cell casts its own ray.
+  `crates/omni-core/src/render.rs` and `surface.rs` turn the hit into a
+  `SurfaceHit`, then `light::irradiance`, then `ProcMaterial::shade`, and
+  write the result into the `CharacterFrame`. No 3D colour framebuffer is
+  built. The rules are in ADR 0005 (`docs/adr/0005-visual-geometry-composite-primitives.md`).
+- **Collision and visual are separate:** `World::visual_bounds` against
+  `Entity.aabb`. Tests: `crates/omni-core/tests/api_shape_v2.rs` and
+  `visual_geometry.rs` (an overhang outside the collision box renders).
+- **Regressions:** `cargo test --workspace --locked` gives 236 passed, 0 failed.
+  The round-1 goldens in `crates/omni-scene/tests/golden/` are unchanged. The
+  courtyard `--dump-png` frame 1 is byte-identical to the pre-round-2 smoke run
+  (see the execution log).
+- **Rust examples:** `cargo run --release -p omni-core --example visual_probes -- <dir>`
+  (output in `docs/reports/visual-quality-prototype/probes/`) and
+  `examples/render_scene.rs`.
+
+## F2 — Visual quality comparable to reference: UNVERIFIED
+- The supervisor viewed the reference: `visual-gap.md`.
+- The integrator viewed this build: `r3-evidence/README.md`, which also says
+  which files were opened. The integrator's notes are in `visual-gap.md`
+  under "R3 integrator observations".
+- No new-build comparison against the reference has been made yet. F2 stays
+  UNVERIFIED until the supervisor does it.
+
+## F3 — Reusable assets, two layouts, fixed oblique pan/zoom/reset: UNVERIFIED
+**Engineering: PASS**
+- Original asset libraries are in `assets/models/*.json` (sources in
+  `assets/models/README.md`).
+- Two layouts use the same libraries and schema v2: `assets/scenes/lantern-lane.json`
+  and `assets/scenes/hill-corner.json`. Images: `r3-evidence/out/full-*.png`.
+- No engine branch looks at a scene name.
+- Old scenes load: v1 scenes load unchanged. Tests: `crates/omni-scene/tests/scene_v2.rs`
+  (a v1 file using a v2 field is refused), `scene_samples.rs` and the v1 goldens.
+- Pan, zoom and reset paths are tested by scripts: `dense-lantern-lane.mp4`
+  (input script) and the desktop tests.
+
+**Real input:** quoted only from the supervisor's observation on the native
+.app (courtyard scene, display build 8a9f497):
+- arrow-key pan: PASS as observed
+- `=` zoom ×2: PASS as observed
+- `R` reset: PASS as observed
+- mouse wheel, window resize, Esc and continuous video: UNVERIFIED
+- real input on the new layouts: UNVERIFIED
+
+V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
+
+## F4 — C++ binding: PASS
+- **Files:** C header `bindings/cpp/include/omni.h`, move-only RAII wrapper
+  `bindings/cpp/include/omni.hpp`, example `bindings/cpp/examples/scene_example.cpp`,
+  tests `bindings/cpp/tests/test_omni.cpp` and `c_smoke.c`.
+- **Build and test at 65a8108:** `bindings/cpp/build.sh` exits 0 and reports
+  "14460 checks, 0 failures"; the C11 smoke test passes. Log:
+  `r3-evidence/bindings-65a8108/run.txt`.
+- **ABI:** version 1. The `OmniCell` size and offsets are checked.
+- **Error and ownership checks:** invalid path, JSON, index and arguments,
+  too-small buffers, move, destroy, and use after move. See
+  `ffi-cpp/README.md` and `ffi-cpp/` (worker run at 8f989c3, same ABI).
+- **ABI code:** `crates/omni-ffi/src/lib.rs`, `catch_unwind` at every entry,
+  no `OMNI_E_UNIMPLEMENTED` reachable. ADR 0006 replaces the status of ADR 0004.
+
+## F5 — Python package: PASS
+- **Package:** `bindings/python` (ctypes over the same `libomni_ffi`).
+- **Real `pip install -e` and import:** `python/commands.log`. Platform:
+  `python/environment.txt`.
+- **Tests at 65a8108:** `python3 -m unittest discover -s bindings/python/tests`
+  ran 33 tests, all OK. This covers errors, `NotFound`, close twice, use after
+  close and the context manager. Log: `r3-evidence/bindings-65a8108/run.txt`.
+- **Example:** `bindings/python/examples/run_scene.py`, outputs in `python/<scene>/`.
+
+## F6 — Rust/C++/Python consistency: PASS
+The check is `bindings/python/parity3.sh <scene> <out> 60` at 65a8108. It
+compares the frame size and every cell's glyph, fg, bg, object and depth bits,
+plus the text.
+
+| Scene | Result |
+|---|---|
+| lantern-lane | all 21 files identical |
+| hill-corner | all 21 files identical |
+| spatial-test | all 15 files identical |
+
+Results: `r3-evidence/bindings-65a8108/parity3-*.txt`. Cell-change effects
+for each stage are in `effects-*.txt`.
+
+The scenario changes the output as expected:
+- lamp off and on change cells
+- pan and zoom change cells
+- reset restores the frame
+
+Movement through `set_input` is shown on spatial-test only, because the
+lantern-lane walker follows waypoints. The bindings call the Rust core; no
+renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
+
+## F7 — Integrated stable version, dimensions verified separately: UNVERIFIED
+| Dimension | Status | Evidence |
+|---|---|---|
+| Correctness | PASS | the four checks run at the end of this item (execution log) |
+| Release build | PASS | same |
+| Visual: full view, assets, character close-ups | PASS (viewed) | `r3-evidence/` |
+| Visual: ≥10 s continuous sequence | UNVERIFIED | `dense-lantern-lane.mp4` (720 frames, every frame) and `dense-character-close.mp4` exist; only the contact sheets were viewed, not playback |
+| Real keyboard/mouse | UNVERIFIED | only the supervisor results quoted in F3 |
+
+## F8 — Delivery recorded, stable demo available: BLOCKED
+**Recorded:**
+- tags `demo-vq-1` and `demo-vq-2` with index `demo-index.md`
+- this file and `visual-gap.md`
+- `docs/reports/visual-quality-prototype/execution-log.md` and `acceptance.md` (V1–V9)
+- `r3-evidence/README.md` (media index)
+- run commands in `demo-index.md`
+
+**Remote status (read 2026-12-03 22:36 UTC):**
+- `git status -sb` showed `## main...origin/main [ahead 46]`.
+- `git ls-remote origin` (https://github.com/RicardoMiles/omni-ascii-engine.git)
+  showed `refs/heads/main` and `refs/heads/integration` at `52da712`, and no tags.
+
+The repo stays private and nothing was submitted.
+
+**Blocker:** a Kiro Crew safety rule blocks agents from pushing to main. A
+person must run this from `/Users/puhonghan/Desktop/omni-ascii-engine` (it
+uploads main and the two tags to the existing private repo):
+
+```sh
+git push origin main demo-vq-1 demo-vq-2
+```
+
+## Limits and follow-up
+- **F2:** needs the supervisor's new-build comparison. The visible gaps are
+  listed in `visual-gap.md`.
+- **Real input:** the new layouts, wheel, resize and Esc are not verified.
+  The supervisor will check them through the UI.
+- **Platforms:** only macOS arm64 was run. Windows, Linux and low-spec
+  machines are not verified.
+- **Not done:** free rotation, an editor, mesh import and a full game are out
+  of scope.
