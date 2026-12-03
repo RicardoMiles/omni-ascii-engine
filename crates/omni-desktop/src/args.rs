@@ -119,10 +119,11 @@ fn window_size(v: &str) -> Result<(u32, u32), String> {
 }
 
 /// Scene a macOS app bundle opens when started with no arguments (Finder,
-/// `open`), relative to `Contents/Resources`.
-pub const BUNDLE_DEFAULT_SCENE: &str = "scenes/default.json";
+/// `open`), relative to `Contents/Resources`. `Resources/assets/` mirrors the
+/// repo's `assets/` tree, so a scene's `uses` paths resolve unchanged.
+pub const BUNDLE_DEFAULT_SCENE: &str = "assets/scenes/default.json";
 
-/// `<X>.app/Contents/Resources/scenes/default.json` when `exe` is
+/// `<X>.app/Contents/Resources/assets/scenes/default.json` when `exe` is
 /// `<X>.app/Contents/MacOS/<exe>` and that file exists.
 pub fn bundle_default_scene(exe: &Path) -> Option<PathBuf> {
     let macos = exe.parent()?;
@@ -361,7 +362,7 @@ mod tests {
         let root = std::env::temp_dir().join(format!("omni-bundle-{}", std::process::id()));
         let contents = root.join("Viewer.app/Contents");
         std::fs::create_dir_all(contents.join("MacOS")).unwrap();
-        std::fs::create_dir_all(contents.join("Resources/scenes")).unwrap();
+        std::fs::create_dir_all(contents.join("Resources/assets/scenes")).unwrap();
         let exe = contents.join("MacOS/omni-desktop");
         assert_eq!(bundle_default_scene(&exe), None, "no scene file yet");
         let scene = contents.join("Resources").join(BUNDLE_DEFAULT_SCENE);

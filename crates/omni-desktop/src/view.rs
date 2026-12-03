@@ -9,7 +9,6 @@ use omni_core::{
     render, Camera, Cell, CharacterFrame, FaceStyle, GridSize, Input, Motion, ObjectId, Palette,
     RenderStats, Rgb, SimConfig, Simulation, Vec3,
 };
-use omni_scene::MAX_SCENE_BYTES;
 
 use crate::input::{CameraAction, ScriptCmd};
 
@@ -44,21 +43,15 @@ pub struct SceneView {
 }
 
 impl SceneView {
-    /// Reads, validates and builds a scene file.
+    /// Reads, validates and builds a scene file and the asset libraries it
+    /// `uses` (paths relative to the scene file) via [`omni_scene::load_path`].
     ///
     /// # Errors
-    /// I/O, size, scene or core validation errors as text.
+    /// I/O, size, scene, library or core validation errors as text.
     pub fn load(path: &Path) -> Result<Self, String> {
         let err = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
-        let len = std::fs::metadata(path).map_err(|e| err(&e))?.len();
-        if len > MAX_SCENE_BYTES as u64 {
-            return Err(err(&format!(
-                "{len} bytes exceeds the {MAX_SCENE_BYTES}-byte scene limit"
-            )));
-        }
-        let text = std::fs::read_to_string(path).map_err(|e| err(&e))?;
-        let scene = omni_scene::load(&text).map_err(|e| err(&e))?;
-        let world = omni_scene::build_world(&scene).map_err(|e| err(&e))?;
+        let omni_scene::LoadedScene { desc: scene, world } =
+            omni_scene::load_path(path).map_err(|e| err(&e))?;
         let camera = Camera::new(scene.camera_desc()).map_err(|e| err(&e))?;
         let frame = CharacterFrame::new(scene.frame_size()).map_err(|e| err(&e))?;
         let style = scene.background().map_err(|e| err(&e))?;

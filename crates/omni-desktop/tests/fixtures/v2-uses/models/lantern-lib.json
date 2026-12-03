@@ -1,0 +1,18 @@
+{
+  "schema": "omni-assets",
+  "version": 1,
+  "surfaces": [
+    { "id": "brass", "ramp": ".:-=+*#%@", "dark": "#2a1d0c", "lit": "#e8b04a", "pattern": { "type": "rows", "period": 0.25 }, "seed": 3 },
+    { "id": "glow", "ramp": "*o0O@", "dark": "#7a4a10", "lit": "#ffd27a", "emissive": 0.8 }
+  ],
+  "assets": [
+    {
+      "id": "lantern",
+      "parts": [
+        { "name": "base", "shape": { "type": "cylinder", "radius": 0.6, "half_height": 0.2 }, "surface": "brass", "offset": [0, 0, 0.2] },
+        { "name": "glass", "shape": { "type": "ellipsoid", "radii": [0.45, 0.45, 0.6] }, "surface": "glow", "offset": [0, 0, 1.0] },
+        { "name": "cap", "shape": { "type": "cone", "radius": 0.6, "half_height": 0.3 }, "surface": "brass", "offset": [0, 0, 1.8] }
+      ]
+    }
+  ]
+}

@@ -96,3 +96,46 @@ fn dump_sequence_is_headless_and_reproducible() {
     assert!(manifest.contains("\"frames\":6"), "{manifest}");
     std::fs::remove_dir_all(&base).ok();
 }
+
+#[test]
+fn missing_uses_library_is_reported_not_a_panic() {
+    let scene = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/v2-uses/scenes/missing-lib.json"
+    );
+    let dir = std::env::temp_dir().join(format!("omni-desktop-uses-{}", std::process::id()));
+    let out = desktop(&[
+        scene,
+        "--dump-sequence",
+        dir.to_str().unwrap(),
+        "--frames",
+        "1",
+    ]);
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{err}");
+    assert!(err.contains("missing-lib.json"), "{err}");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+#[ignore = "needs the v2 world builder (omni-scene visual.rs is todo!() until wt/vq-content lands)"]
+fn v2_scene_with_uses_library_renders_headless() {
+    let scene = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/v2-uses/scenes/lantern.json"
+    );
+    let dir = std::env::temp_dir().join(format!("omni-desktop-v2-{}", std::process::id()));
+    let out = desktop(&[
+        scene,
+        "--dump-sequence",
+        dir.to_str().unwrap(),
+        "--frames",
+        "1",
+    ]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::fs::remove_dir_all(&dir).ok();
+}

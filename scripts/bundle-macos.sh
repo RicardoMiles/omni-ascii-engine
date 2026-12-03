@@ -6,7 +6,8 @@
 # Output: target/macos/Omni ASCII Engine.app (not committed). Contents/MacOS/
 # omni-desktop is the real release Mach-O named by CFBundleExecutable (no
 # wrapper script). With no arguments the app opens
-# Contents/Resources/scenes/default.json (default: assets/scenes/courtyard.json).
+# Contents/Resources/assets/scenes/default.json (default: courtyard.json).
+# Fails if any bundled scene `uses` a library missing from the bundle.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,13 +22,29 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n1)"
 cargo build --manifest-path "$root/Cargo.toml" -p omni-desktop --release --locked
 
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/scenes" "$app/Contents/Resources/fonts"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$root/target/release/omni-desktop" "$app/Contents/MacOS/omni-desktop"
-cp "$root"/assets/scenes/*.json "$app/Contents/Resources/scenes/"
-cp "$scene" "$app/Contents/Resources/scenes/default.json"
-# The font is compiled into the binary; ship its licence and source notes with it.
-cp "$root"/assets/fonts/* "$app/Contents/Resources/fonts/"
+# Resources/assets mirrors the repo's assets/ tree (scenes, models, fonts),
+# so `uses` paths relative to each scene resolve unchanged. Generator
+# sources (gen/) are not runtime data. The font is also compiled into the
+# binary; its licence ships with it.
+rsync -a --exclude 'gen/' "$root/assets/" "$app/Contents/Resources/assets/"
+cp "$scene" "$app/Contents/Resources/assets/scenes/default.json"
 cp "$root/THIRD_PARTY_NOTICES.md" "$app/Contents/Resources/"
+
+# Every bundled scene's `uses` target must be in the bundle.
+missing=0
+while IFS= read -r -d '' s; do
+  i=0
+  while rel="$(plutil -extract "uses.$i" raw -o - "$s" 2>/dev/null)"; do
+    if [ ! -f "$(dirname "$s")/$rel" ]; then
+      echo "bundle-macos.sh: ${s#"$app"/} uses missing $rel" >&2
+      missing=1
+    fi
+    i=$((i + 1))
+  done
+done < <(find "$app/Contents/Resources/assets/scenes" -name '*.json' -print0)
+[ "$missing" = 0 ] || { echo "bundle-macos.sh: bundle incomplete" >&2; exit 1; }
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
