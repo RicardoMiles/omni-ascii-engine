@@ -1,0 +1,7 @@
+scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json
+object 4 steps 30
+changed cells 0-start -> 1-moved: 59
+changed cells 1-moved -> 2-lamp-off: 0
+changed cells 2-lamp-off -> 3-lamp-on: 0
+changed cells 3-lamp-on -> 4-panzoom: 4526
+changed cells 3-lamp-on -> 5-reset: 0

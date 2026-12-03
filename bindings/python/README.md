@@ -90,6 +90,8 @@ PYTHONPATH=bindings/python python3 bindings/python/examples/run_scene.py \
     assets/scenes/spatial-test.json --out /tmp/py-spatial
 python3 -m unittest discover -s bindings/python/tests -v
 python3 -m omni_ascii.compare A.cells B.json   # full-frame diff, exit 0 = identical
+bindings/python/parity3.sh assets/scenes/spatial-test.json 4 30 /tmp/p3  # Rust vs C++ vs Python
+bindings/python/run_evidence.sh                 # rebuild all evidence in docs/reports/engine-delivery/python
 ```
 
 `run_scene.py` loads a scene, moves every controlled entity, steps, toggles

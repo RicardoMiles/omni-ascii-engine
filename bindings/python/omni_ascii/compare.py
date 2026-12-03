@@ -11,6 +11,7 @@ Accepted inputs:
 - ``omni-cells v1`` text dumps (bindings/cpp scene_example, ffi_parity.rs):
   header ``omni-cells v1 W H`` then one line per cell
   ``glyph fgrrggbb bgrrggbb object depth-bits-hex``;
+- any of the above text forms gzipped (``*.gz``);
 - ``omni-cli render --format json`` output (Rust `CharacterFrame` serde;
   `depth: null` means +inf, `object: null` means none).
 
@@ -19,6 +20,7 @@ Accepted inputs:
 
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import struct
@@ -86,7 +88,14 @@ def from_cells_v1(data: bytes) -> CanonicalFrame:
 
 
 def load(path: str | Path) -> CanonicalFrame:
+    """Load any accepted form; a ``.gz`` suffix is decompressed first."""
     p = Path(path)
+    if p.suffix == ".gz":
+        data = gzip.decompress(p.read_bytes())
+        inner = Path(p.stem)
+        if inner.suffix == ".cells":
+            return from_cells_v1(data)
+        return from_cli_json(json.loads(data))
     if p.suffix == ".cells" and p.read_bytes()[: len(_V1_HEADER)] == _V1_HEADER:
         return from_cells_v1(p.read_bytes())
     if p.suffix == ".cells":

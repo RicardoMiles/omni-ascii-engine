@@ -58,5 +58,17 @@ for scene in "${SCENES[@]}"; do
   run "$PY" -m omni_ascii.compare "$dir/rust-moved.json" "$dir/moved.cells"
   run cmp "$dir/rust-moved.txt" "$dir/moved.txt"
   echo "text identical: $dir/rust-moved.txt == $dir/moved.txt" | tee -a "$LOG"
+  gzip -9nf "$dir/rust-moved.json"
+  # Three-language parity (Rust API, C++ example, Python) on the shared scenario.
+  obj="$(PYTHONPATH=bindings/python/examples "$PY" -c 'import sys; from pathlib import Path; from run_scene import controlled_ids; ids = controlled_ids(Path(sys.argv[1])); print(ids[0] if ids else "")' "$scene")"
+  if [ -n "$obj" ]; then
+    run bindings/python/parity3.sh "$scene" "$obj" 30 "$dir/parity3" "$PY"
+    # Size control: C++/Python dumps are identical to Rust (sha256 in
+    # parity3-result.txt); keep the Rust dumps gzipped.
+    rm -f "$dir"/parity3/cpp-*.cells "$dir"/parity3/py-*.cells
+    gzip -9nf "$dir"/parity3/rust-*.cells
+  else
+    echo "parity3 skipped for $scene: no controlled entity (the shared scenario needs one)" | tee -a "$LOG"
+  fi
 done
 echo "OK" | tee -a "$LOG"

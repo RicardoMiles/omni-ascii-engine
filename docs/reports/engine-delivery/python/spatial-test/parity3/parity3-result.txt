@@ -1,0 +1,26 @@
+scene assets/scenes/spatial-test.json object 4 steps 30
+IDENTICAL rust-0-start.txt cpp-0-start.txt 2cb461e048ab767aa4a27b6ce0e5dd6cb946a9cc4d2e61096a299a06405aa614
+IDENTICAL rust-0-start.txt py-0-start.txt 2cb461e048ab767aa4a27b6ce0e5dd6cb946a9cc4d2e61096a299a06405aa614
+IDENTICAL rust-1-moved.txt cpp-1-moved.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-1-moved.txt py-1-moved.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-2-lamp-off.txt cpp-2-lamp-off.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-2-lamp-off.txt py-2-lamp-off.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-3-lamp-on.txt cpp-3-lamp-on.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-3-lamp-on.txt py-3-lamp-on.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-4-panzoom.txt cpp-4-panzoom.txt 681f620254f284d0a38b7a98f5f34b0fe31fbd093f7f6d633cb40e841f305319
+IDENTICAL rust-4-panzoom.txt py-4-panzoom.txt 681f620254f284d0a38b7a98f5f34b0fe31fbd093f7f6d633cb40e841f305319
+IDENTICAL rust-5-reset.txt cpp-5-reset.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-5-reset.txt py-5-reset.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-0-start.cells cpp-0-start.cells 0aefe0bab92495a4a683777e24ac95d5e35898ecee03215766b14397beed27a2
+IDENTICAL rust-0-start.cells py-0-start.cells 0aefe0bab92495a4a683777e24ac95d5e35898ecee03215766b14397beed27a2
+IDENTICAL rust-1-moved.cells cpp-1-moved.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-1-moved.cells py-1-moved.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-2-lamp-off.cells cpp-2-lamp-off.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-2-lamp-off.cells py-2-lamp-off.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-3-lamp-on.cells cpp-3-lamp-on.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-3-lamp-on.cells py-3-lamp-on.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-4-panzoom.cells cpp-4-panzoom.cells 1f6422f8bf3c5c3c49ccaa2ff572a608f13f0b220d92f61fa13e6a4e94736943
+IDENTICAL rust-4-panzoom.cells py-4-panzoom.cells 1f6422f8bf3c5c3c49ccaa2ff572a608f13f0b220d92f61fa13e6a4e94736943
+IDENTICAL rust-5-reset.cells cpp-5-reset.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-5-reset.cells py-5-reset.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+RESULT: all 12 files identical in Rust, C++ and Python

@@ -1,10 +1,7 @@
 $ cargo build -p omni-ffi --release -j 4 --locked
-   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-core)
-   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-scene)
-   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-ffi)
-    Finished `release` profile [optimized + debuginfo] target(s) in 3.38s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.03s
 $ cargo build -p omni-cli --release -j 4 --locked
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.03s
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/pip install -q -e bindings/python
 
 [notice] A new release of pip is available: 24.3.1 -> 26.3
@@ -56,7 +53,7 @@ Traceback (most recent call last):
 AssertionError: False is not true : light 0 off did not change the frame
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.605s
+Ran 33 tests in 0.607s
 
 FAILED (failures=1)
 UNITTEST FAILED (exit 1)
@@ -76,6 +73,39 @@ $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/py
 IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 2918, 'with_object': 2918, 'finite_depth': 2918, 'distinct_fg': 10, 'distinct_bg': 1, 'distinct_objects': 20}
 $ cmp docs/reports/engine-delivery/python/spatial-test/rust-moved.txt docs/reports/engine-delivery/python/spatial-test/moved.txt
 text identical: docs/reports/engine-delivery/python/spatial-test/rust-moved.txt == docs/reports/engine-delivery/python/spatial-test/moved.txt
+$ bindings/python/parity3.sh assets/scenes/spatial-test.json 4 30 docs/reports/engine-delivery/python/spatial-test/parity3 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python
+expected error: OmniIOError OMNI_E_IO (4): /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3/does-not-exist.json: No such file or directory (os error 2)
+loaded assets/scenes/spatial-test.json: 160x90 cells, 0 lights
+tick 60, frames written to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3
+expected error: OMNI_E_NOT_FOUND: unknown object ObjectId(4294967280)
+closed twice; use after close: EngineClosedError: ENGINE_CLOSED: engine is closed
+engine released
+scene assets/scenes/spatial-test.json object 4 steps 30
+IDENTICAL rust-0-start.txt cpp-0-start.txt 2cb461e048ab767aa4a27b6ce0e5dd6cb946a9cc4d2e61096a299a06405aa614
+IDENTICAL rust-0-start.txt py-0-start.txt 2cb461e048ab767aa4a27b6ce0e5dd6cb946a9cc4d2e61096a299a06405aa614
+IDENTICAL rust-1-moved.txt cpp-1-moved.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-1-moved.txt py-1-moved.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-2-lamp-off.txt cpp-2-lamp-off.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-2-lamp-off.txt py-2-lamp-off.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-3-lamp-on.txt cpp-3-lamp-on.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-3-lamp-on.txt py-3-lamp-on.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-4-panzoom.txt cpp-4-panzoom.txt 681f620254f284d0a38b7a98f5f34b0fe31fbd093f7f6d633cb40e841f305319
+IDENTICAL rust-4-panzoom.txt py-4-panzoom.txt 681f620254f284d0a38b7a98f5f34b0fe31fbd093f7f6d633cb40e841f305319
+IDENTICAL rust-5-reset.txt cpp-5-reset.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-5-reset.txt py-5-reset.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
+IDENTICAL rust-0-start.cells cpp-0-start.cells 0aefe0bab92495a4a683777e24ac95d5e35898ecee03215766b14397beed27a2
+IDENTICAL rust-0-start.cells py-0-start.cells 0aefe0bab92495a4a683777e24ac95d5e35898ecee03215766b14397beed27a2
+IDENTICAL rust-1-moved.cells cpp-1-moved.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-1-moved.cells py-1-moved.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-2-lamp-off.cells cpp-2-lamp-off.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-2-lamp-off.cells py-2-lamp-off.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-3-lamp-on.cells cpp-3-lamp-on.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-3-lamp-on.cells py-3-lamp-on.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-4-panzoom.cells cpp-4-panzoom.cells 1f6422f8bf3c5c3c49ccaa2ff572a608f13f0b220d92f61fa13e6a4e94736943
+IDENTICAL rust-4-panzoom.cells py-4-panzoom.cells 1f6422f8bf3c5c3c49ccaa2ff572a608f13f0b220d92f61fa13e6a4e94736943
+IDENTICAL rust-5-reset.cells cpp-5-reset.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+IDENTICAL rust-5-reset.cells py-5-reset.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+RESULT: all 12 files identical in Rust, C++ and Python
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --out docs/reports/engine-delivery/python/lantern --steps 60 --move 1,0,0
 load crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json lights=1 controlled=[]
 render -> moved tick=60 160x90
@@ -93,7 +123,8 @@ wrote 7 frames to docs/reports/engine-delivery/python/lantern
 $ target/release/omni-cli render crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/lantern/rust-moved.json
 $ target/release/omni-cli render crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/lantern/rust-moved.txt
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/lantern/rust-moved.json docs/reports/engine-delivery/python/lantern/moved.cells
-IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 776, 'with_object': 776, 'finite_depth': 776, 'distinct_fg': 2, 'distinct_bg': 1, 'distinct_objects': 2}
+IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 776, 'with_object': 776, 'finite_depth': 776, 'distinct_fg': 4, 'distinct_bg': 2, 'distinct_objects': 2}
 $ cmp docs/reports/engine-delivery/python/lantern/rust-moved.txt docs/reports/engine-delivery/python/lantern/moved.txt
 text identical: docs/reports/engine-delivery/python/lantern/rust-moved.txt == docs/reports/engine-delivery/python/lantern/moved.txt
+parity3 skipped for crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json: no controlled entity (the shared scenario needs one)
 OK

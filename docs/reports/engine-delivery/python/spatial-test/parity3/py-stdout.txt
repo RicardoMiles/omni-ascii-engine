@@ -1,0 +1,6 @@
+expected error: OmniIOError OMNI_E_IO (4): /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3/does-not-exist.json: No such file or directory (os error 2)
+loaded assets/scenes/spatial-test.json: 160x90 cells, 0 lights
+tick 60, frames written to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3
+expected error: OMNI_E_NOT_FOUND: unknown object ObjectId(4294967280)
+closed twice; use after close: EngineClosedError: ENGINE_CLOSED: engine is closed
+engine released

@@ -29,8 +29,8 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     },
     "lamp-off": {
@@ -43,8 +43,8 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     },
     "lamp-on": {
@@ -57,8 +57,8 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     },
     "pan": {
@@ -71,8 +71,8 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     },
     "zoom": {
@@ -85,8 +85,8 @@
       "glyph_non_space": 1748,
       "with_object": 1748,
       "finite_depth": 1748,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     },
     "reset": {
@@ -99,8 +99,8 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     },
     "after-error": {
@@ -113,8 +113,8 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 2,
-      "distinct_bg": 1,
+      "distinct_fg": 4,
+      "distinct_bg": 2,
       "distinct_objects": 2
     }
   },
