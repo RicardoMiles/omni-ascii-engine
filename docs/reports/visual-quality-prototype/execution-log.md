@@ -125,3 +125,15 @@ London; integration continues unattended; no auto-submission; repo stays private
   "all 21 files identical in Rust, C++ and Python".
 - 21:56 — annotated tag `demo-vq-1` on 3c983847cc32c1eaa139057490f38836befee8f9
   (D6). Index and observed gaps: docs/reports/engine-delivery/demo-index.md. Not pushed.
+
+## R3 integration (item it_b3fe362a)
+- 22:06:39 (commit time) — wt/vq-content d687ca5 → 157fdae (lighting/material/camera
+  tuning on R2b frames). 232 Rust tests, release, Python green.
+- 22:13:41 (commit times) — wt/vq-core2 0a7c745, caac25f → 9e7e242, 149af0b (0.1-unit
+  bulb shadows, exp tone curve, warm fg/bg spill, calmer ground; r3 probes).
+  236 Rust tests, release, Python OK; v1 courtyard frame-1 PNG byte-identical to the
+  pre-R2a smoke; golden dir unchanged.
+- 22:15 — viewed lantern-lane frame 120 at 149af0b: much brighter than demo-vq-1,
+  warm spill visible on path/ground around lamps and windows, red-coated walker
+  readable near the door lamp; ground now reads mid-green and bright, so the
+  cold-dark mood of the reference is weaker (content retune pending).
