@@ -1,0 +1,11 @@
+# Supervisor binding acceptance checks (F4–F6)
+
+This is a verification plan, not passing evidence. Source base: ABI v1 freeze 17ac85f / ADR 0006. Run only against implemented/integrated library, not stubs. No performance measurements.
+
+1. Real Rust public-API example, real compiled C++ example and installed Python example each load the same v2 scene including an external asset library, controlled character and point light. Also retain v1 smoke coverage. Record OS/architecture/compiler/interpreter and exact build/library paths.
+2. Same seed/input/ticks/camera/light controls must yield the same full CharacterFrame. Compare text/glyphs AND dimensions, foreground/background channels, object identifiers and depth with appropriate documented float/empty-infinity handling. Text-only equality would miss ABI cell layout or colour/depth errors.
+3. Show that movement, pan/zoom/reset and light enable/disable affect the expected output, then compare identical states across all three languages. Merely load/render unchanged v1 scene is not complete scenario evidence.
+4. Validate ABI version and OmniCell size/field offsets on C++/ctypes side. Check empty/invalid path, invalid JSON/UTF-8, invalid object/light index, non-finite camera/input, too-small output buffer (required size, no unintended buffer writes), error message propagation/recovery. Only test raw pointers satisfying documented validity/alignment; do not manufacture dangling/invalid memory pointers.
+5. C++ RAII move transfers ownership, destructor frees once, moved-from use has defined wrapper error behavior. Python context manager, explicit close twice and use-after-close are defined and tested. Repeat create/render/destroy as correctness check (no RSS sampling); do not call raw destroy twice on the same freed pointer.
+6. No render implementation outside Rust; no panic crosses ABI. All declared functional entry points implemented, no UNIMPLEMENTED/todo stubs reachable in release examples. Document any actual platform/dependency limits; avoid unsupported cross-platform claims.
+7. Save commands/output/result paths in final acceptance; tests passing alone do not prove visual quality or real window input. Supervisor will inspect actual outputs as well as worker reports.

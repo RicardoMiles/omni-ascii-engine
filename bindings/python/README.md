@@ -41,7 +41,7 @@ with Engine.load_path("assets/scenes/spatial-test.json") as eng:
     eng.camera_pan(4, -2); eng.camera_zoom(1.5); eng.camera_reset()
     eng.render()
     w, h = eng.frame_size()
-    text = eng.text()                   # rows joined by "\n", same bytes as Rust to_text
+    text = eng.text()                   # each row ends with "\n"; same bytes as Rust to_text
     cells = eng.cells()                 # ctypes array of OmniCell, len w*h
     raw = bytes(cells)                  # 16-byte records, for numpy/hashing
 ```
