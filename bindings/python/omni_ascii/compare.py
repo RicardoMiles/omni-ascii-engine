@@ -8,6 +8,9 @@ object id and depth (exact f32 bits) are all compared, not just text.
 
 Accepted inputs:
 - ``*.cells`` raw records with a sibling ``*.size`` file holding ``W H``;
+- ``omni-cells v1`` text dumps (bindings/cpp scene_example, ffi_parity.rs):
+  header ``omni-cells v1 W H`` then one line per cell
+  ``glyph fgrrggbb bgrrggbb object depth-bits-hex``;
 - ``omni-cli render --format json`` output (Rust `CharacterFrame` serde;
   `depth: null` means +inf, `object: null` means none).
 
@@ -56,8 +59,36 @@ def from_cli_json(doc: dict) -> CanonicalFrame:
     return CanonicalFrame(size["width"], size["height"], bytes(out))
 
 
+_V1_HEADER = b"omni-cells v1 "
+
+
+def to_cells_v1(frame: CanonicalFrame) -> bytes:
+    """The ``omni-cells v1`` text dump, byte-identical to the C++/Rust writers."""
+    lines = [f"omni-cells v1 {frame.width} {frame.height}\n"]
+    for i in range(0, len(frame.cells), _CELL.size):
+        rec = frame.cells[i : i + _CELL.size]
+        glyph, fg, bg, _, obj, _ = _CELL.unpack(rec)
+        bits = int.from_bytes(rec[12:16], "little")
+        lines.append(f"{glyph} {fg.hex()} {bg.hex()} {obj} {bits:08x}\n")
+    return "".join(lines).encode("ascii")
+
+
+def from_cells_v1(data: bytes) -> CanonicalFrame:
+    head, _, body = data.partition(b"\n")
+    w, h = (int(v) for v in head[len(_V1_HEADER) :].split())
+    out = bytearray()
+    for line in body.splitlines():
+        glyph, fg, bg, obj, bits = line.split()
+        out += struct.pack(
+            "<B3s3sBII", int(glyph), bytes.fromhex(fg.decode()), bytes.fromhex(bg.decode()), 0, int(obj), int(bits, 16)
+        )
+    return CanonicalFrame(w, h, bytes(out))
+
+
 def load(path: str | Path) -> CanonicalFrame:
     p = Path(path)
+    if p.suffix == ".cells" and p.read_bytes()[: len(_V1_HEADER)] == _V1_HEADER:
+        return from_cells_v1(p.read_bytes())
     if p.suffix == ".cells":
         w, h = (int(v) for v in p.with_suffix(".size").read_text().split())
         return CanonicalFrame(w, h, p.read_bytes())
