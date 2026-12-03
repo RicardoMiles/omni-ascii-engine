@@ -41,13 +41,13 @@
  ],
  "camera": {
   "target": [
-   10,
-   8.5,
+   9.8,
+   6.0,
    1.8
   ],
   "yaw_deg": 45,
   "pitch_deg": 35.264,
-  "zoom": 10.5,
+  "zoom": 20.0,
   "char_aspect": 2
  },
  "frame": {
@@ -153,8 +153,8 @@
   }
  ],
  "ambient": {
-  "color": "#4a5a8c",
-  "intensity": 0.32
+  "color": "#5a6ea8",
+  "intensity": 0.62
  },
  "lights": [
   {
@@ -165,8 +165,8 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.1,
-   "radius": 3.2
+   "intensity": 1.8,
+   "radius": 3.6
   },
   {
    "id": "win-right",
@@ -176,8 +176,8 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.1,
-   "radius": 3.2
+   "intensity": 1.8,
+   "radius": 3.6
   },
   {
    "id": "win-side",
@@ -187,31 +187,43 @@
     1.6
    ],
    "color": "#ffa850",
-   "intensity": 1.1,
-   "radius": 3.2
+   "intensity": 1.8,
+   "radius": 3.6
   },
   {
    "id": "lamp-door",
    "pos": [
-    9.6,
-    6.4,
-    2.52
+    9.74,
+    6.260000000000001,
+    2.2
    ],
    "color": "#ffb060",
-   "intensity": 2.6,
-   "radius": 7.5,
+   "intensity": 4.5,
+   "radius": 8.5,
    "enabled": true
   },
   {
    "id": "lamp-lane",
    "pos": [
-    4.4,
-    1.2,
-    2.52
+    5.739999999999999,
+    2.06,
+    2.2
    ],
    "color": "#ffb060",
-   "intensity": 2.6,
-   "radius": 7.5,
+   "intensity": 4.5,
+   "radius": 8.5,
+   "enabled": true
+  },
+  {
+   "id": "lamp-terrace",
+   "pos": [
+    17.04,
+    7.260000000000001,
+    2.2
+   ],
+   "color": "#ffb060",
+   "intensity": 3.6,
+   "radius": 7.0,
    "enabled": true
   }
  ],
@@ -364,13 +376,31 @@
    "id": "lamp-lane",
    "material": "none",
    "min": [
-    4.22,
-    1.02,
+    5.42,
+    2.02,
     0.0
    ],
    "max": [
-    4.58,
-    1.38,
+    5.78,
+    2.38,
+    3.1
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "lamp-post"
+   }
+  },
+  {
+   "id": "lamp-terrace",
+   "material": "none",
+   "min": [
+    16.72,
+    7.22,
+    0.0
+   ],
+   "max": [
+    17.08,
+    7.58,
     3.1
    ],
    "kind": "solid",
@@ -851,12 +881,12 @@
    "material": "none",
    "min": [
     7.75,
-    7.6,
+    7.4,
     0.0
    ],
    "max": [
     8.25,
-    8.1,
+    7.9,
     2.3
    ],
    "kind": "solid",
@@ -869,37 +899,32 @@
     "points": [
      [
       7.75,
-      7.6,
+      7.4,
       0.0
      ],
      [
       7.75,
-      2.15,
+      2.6,
       0.0
      ],
      [
-      15.0,
-      2.15,
+      13.0,
+      2.6,
       0.0
      ],
      [
-      15.0,
-      6.6,
+      13.0,
+      5.4,
       0.0
      ],
      [
-      12.6,
-      6.6,
+      10.4,
+      5.4,
       0.0
      ],
      [
-      12.6,
-      3.6,
-      0.0
-     ],
-     [
-      7.75,
-      3.6,
+      10.4,
+      7.4,
       0.0
      ]
     ],

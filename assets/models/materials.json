@@ -34,7 +34,7 @@
    "id": "roof-slate",
    "ramp": ".,-~=^*#",
    "dark": "#0e0f14",
-   "lit": "#76625a",
+   "lit": "#8e7a70",
    "pattern": {
     "type": "rows",
     "period": 0.3
@@ -98,29 +98,29 @@
   },
   {
    "id": "grass-ground",
-   "ramp": " .,'`\";:",
+   "ramp": " .,:;",
    "dark": "#06100a",
-   "lit": "#4f7d3c",
+   "lit": "#5a8a42",
    "pattern": {
     "type": "strands"
    },
    "feature": 0.35,
-   "variation": 0.85,
+   "variation": 0.35,
    "seed": 21,
    "anchor": "world"
   },
   {
    "id": "path-stone",
-   "ramp": ".,:oO0@",
+   "ramp": ".,:;-=+",
    "dark": "#0e0e10",
-   "lit": "#968c7c",
+   "lit": "#a89c88",
    "pattern": {
     "type": "bricks",
     "width": 0.6,
     "height": 0.4
    },
    "feature": 0.3,
-   "variation": 0.6,
+   "variation": 0.45,
    "seed": 22,
    "anchor": "world"
   },
@@ -252,9 +252,9 @@
   },
   {
    "id": "coat",
-   "ramp": ".:;=+x%",
-   "dark": "#1c0c0a",
-   "lit": "#9a4232",
+   "ramp": ":;=+x%#",
+   "dark": "#2a100c",
+   "lit": "#c4523a",
    "pattern": {
     "type": "rows",
     "period": 0.11
@@ -265,9 +265,9 @@
   },
   {
    "id": "trousers",
-   "ramp": ".:;+",
-   "dark": "#0a0c14",
-   "lit": "#4a5470",
+   "ramp": ":;=+",
+   "dark": "#10141e",
+   "lit": "#6e7ca4",
    "pattern": {
     "type": "rows",
     "period": 0.09
@@ -278,9 +278,9 @@
   },
   {
    "id": "boots",
-   "ramp": ".:oO",
-   "dark": "#0c0806",
-   "lit": "#5a3e2a",
+   "ramp": ":oO0",
+   "dark": "#140c08",
+   "lit": "#80603e",
    "pattern": {
     "type": "noise"
    },
@@ -290,9 +290,9 @@
   },
   {
    "id": "skin",
-   "ramp": ".:oO",
-   "dark": "#2a160c",
-   "lit": "#e0aa84",
+   "ramp": ":oO@",
+   "dark": "#3a2014",
+   "lit": "#f0bc94",
    "pattern": {
     "type": "noise"
    },
@@ -302,9 +302,9 @@
   },
   {
    "id": "hat-felt",
-   "ramp": ".-=#",
-   "dark": "#0c0a08",
-   "lit": "#5e4a36",
+   "ramp": "-=+#",
+   "dark": "#0e140c",
+   "lit": "#8aa868",
    "pattern": {
     "type": "rows",
     "period": 0.07
@@ -315,9 +315,9 @@
   },
   {
    "id": "hat-band",
-   "ramp": ".=#",
-   "dark": "#201408",
-   "lit": "#c8963c",
+   "ramp": ":=#",
+   "dark": "#2a1a08",
+   "lit": "#e8b04c",
    "pattern": {
     "type": "noise"
    },
@@ -327,9 +327,9 @@
   },
   {
    "id": "scarf",
-   "ramp": ".~=%",
-   "dark": "#201a06",
-   "lit": "#d0b050",
+   "ramp": ":~=%",
+   "dark": "#2a2008",
+   "lit": "#ecca5c",
    "pattern": {
     "type": "rows",
     "period": 0.06
@@ -340,9 +340,9 @@
   },
   {
    "id": "canvas",
-   "ramp": ".:=#",
-   "dark": "#100e08",
-   "lit": "#8a7e58",
+   "ramp": ":=#",
+   "dark": "#1a160c",
+   "lit": "#b0a274",
    "pattern": {
     "type": "rows",
     "period": 0.08
@@ -353,9 +353,9 @@
   },
   {
    "id": "staff-wood",
-   "ramp": ".:|!",
-   "dark": "#0e0804",
-   "lit": "#94704a",
+   "ramp": ":|!I",
+   "dark": "#1a1008",
+   "lit": "#c09060",
    "pattern": {
     "type": "noise"
    },

@@ -41,13 +41,13 @@
  ],
  "camera": {
   "target": [
-   9,
-   9,
-   1.4
+   8.0,
+   7.4,
+   1.8
   ],
   "yaw_deg": 45,
   "pitch_deg": 35.264,
-  "zoom": 9.0,
+  "zoom": 18.0,
   "char_aspect": 2
  },
  "frame": {
@@ -111,8 +111,8 @@
   }
  ],
  "ambient": {
-  "color": "#40507e",
-  "intensity": 0.3
+  "color": "#566aa4",
+  "intensity": 0.6
  },
  "lights": [
   {
@@ -123,8 +123,8 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.1,
-   "radius": 3.2
+   "intensity": 1.8,
+   "radius": 3.6
   },
   {
    "id": "a-win-right",
@@ -134,8 +134,8 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.1,
-   "radius": 3.2
+   "intensity": 1.8,
+   "radius": 3.6
   },
   {
    "id": "b-win",
@@ -145,19 +145,19 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.1,
-   "radius": 3.2
+   "intensity": 1.8,
+   "radius": 3.6
   },
   {
    "id": "lamp-square",
    "pos": [
-    5.2,
-    5.0,
-    2.52
+    5.34,
+    4.86,
+    2.2
    ],
    "color": "#ffb060",
    "intensity": 2.8,
-   "radius": 7.5,
+   "radius": 8.5,
    "enabled": true
   }
  ],

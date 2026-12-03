@@ -26,8 +26,11 @@ USES = [
 # Character collision box (asset origin = bottom centre of this box).
 WALKER = (0.5, 0.5, 2.3)
 LAMP = (0.36, 0.36, 3.1)
-# Height of the lamp-post lantern above its base (see models.py lamp_post).
-LANTERN_Z = 2.52
+# Light position relative to a lamp-post base: just under the lantern cage
+# and off the pole. Shadow rays start at lit surfaces and end at the light
+# (light.rs self-shadow rule), so a light inside the solid glass would be
+# blocked by its own housing.
+LANTERN_OFFSET = (0.14, -0.14, 2.2)
 
 
 def scene_base(name, seed, world_min, world_max, camera, ambient, frame=(240, 68)):
@@ -82,14 +85,15 @@ def place(scene, id, asset, centre, size, z0=0.0, yaw=0, kind="solid", motion=No
     scene["entities"].append(e)
 
 
-def lamp(scene, id, centre, intensity=2.6, radius=7.5, enabled=True):
+def lamp(scene, id, centre, intensity=4.5, radius=8.5, enabled=True):
     place(scene, id, "lamp-post", centre, LAMP)
-    scene["lights"].append({"id": id, "pos": [centre[0], centre[1], LANTERN_Z],
+    scene["lights"].append({"id": id, "pos": [centre[0] + LANTERN_OFFSET[0], centre[1] + LANTERN_OFFSET[1],
+                                    LANTERN_OFFSET[2]],
                             "color": "#ffb060", "intensity": intensity, "radius": radius,
                             "enabled": enabled})
 
 
-def window_light(scene, id, pos, intensity=1.1, radius=3.2):
+def window_light(scene, id, pos, intensity=1.8, radius=3.6):
     scene["lights"].append({"id": id, "pos": list(pos), "color": "#ffa850",
                             "intensity": intensity, "radius": radius})
 
@@ -114,9 +118,9 @@ def lantern_lane():
     trees and two lamp posts; the wanderer walks a loop past the lamps."""
     s = scene_base(
         "lantern-lane", 1203, (-4, -4, -1), (26, 24, 12),
-        {"target": [10, 8.5, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 10.5,
+        {"target": [9.8, 6.0, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 20.0,
          "char_aspect": 2},
-        {"color": "#4a5a8c", "intensity": 0.32})
+        {"color": "#5a6ea8", "intensity": 0.62})
     slab(s, "ground", "grass-ground", (11, 10), (14, 13))
     slab(s, "path-door", "path-stone", (8, 6.2), (0.8, 3.6), top=0.02, depth=0.1)
     slab(s, "path-lane", "path-stone", (11.4, 2.4), (6.6, 0.8), top=0.02, depth=0.1)
@@ -129,7 +133,8 @@ def lantern_lane():
     place(s, "terrace", "terrace", (14.4, 9.6), (3.2, 2.2, 1.65))
     place(s, "crates", "crate-stack", (11.8, 9.0), (0.9, 0.9, 1.7))
     lamp(s, "lamp-door", (9.6, 6.4))
-    lamp(s, "lamp-lane", (4.4, 1.2))
+    lamp(s, "lamp-lane", (5.6, 2.2))
+    lamp(s, "lamp-terrace", (16.9, 7.4), intensity=3.6, radius=7.0)
     place(s, "tree-west", "broadleaf-tree", (2.2, 14.6), (0.4, 0.4, 2.2))
     place(s, "tree-east", "broadleaf-tree", (19.0, 13.0), (0.4, 0.4, 2.2))
     place(s, "pine-0", "conifer", (0.6, 7.5), (0.3, 0.3, 1.0))
@@ -143,8 +148,9 @@ def lantern_lane():
     grass(s, "grass-", [(3.0, 4.5), (5.8, 7.6), (10.4, 4.8), (12.6, 6.4), (6.2, 0.4),
                          (2.0, 10.2), (17.8, 4.0), (16.4, 11.6), (1.0, 2.0), (9.6, 0.2),
                          (19.2, 9.6), (12.2, 12.8), (4.0, 16.4), (20.4, 2.6)])
-    walker(s, [(7.75, 7.6), (7.75, 2.15), (15.0, 2.15), (15.0, 6.6), (12.6, 6.6),
-               (12.6, 3.6), (7.75, 3.6)], yaw=-90)
+    # Loop down the door path, along the lane, and back past the door lamp.
+    walker(s, [(7.75, 7.4), (7.75, 2.6), (13.0, 2.6), (13.0, 5.4), (10.4, 5.4),
+               (10.4, 7.4)], yaw=-90)
     return s
 
 
@@ -168,9 +174,9 @@ def hill_corner():
     terrace between them, a pine row and one lamp; a different walk loop."""
     s = scene_base(
         "hill-corner", 4401, (-4, -4, -1), (24, 24, 12),
-        {"target": [9, 9, 1.4], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 9.0,
+        {"target": [8.0, 7.4, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 18.0,
          "char_aspect": 2},
-        {"color": "#40507e", "intensity": 0.3})
+        {"color": "#566aa4", "intensity": 0.6})
     slab(s, "ground", "grass-ground", (10, 10), (13, 13))
     slab(s, "square", "path-stone", (7.5, 6.5), (3.5, 3.0), top=0.02, depth=0.1)
     # House A faces -Y at the back; house B is turned 90° so its front
