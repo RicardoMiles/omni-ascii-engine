@@ -25,7 +25,17 @@ Total acceptance: engine-delivery F1–F8; supervisor log:
 | Commit | Summary |
 |---|---|
 | 7e0ad4e | docs: add engine-delivery spec, roadmap and round-2 steering |
-| (next rows) | recorded by `git log --format='%h %aI %s' 52da712..main` |
+| eae9393 | feat(core,scene): freeze round-2 visual contracts and scene schema v2 |
+| 17ac85f | feat(ffi): add omni-ffi C ABI v1 skeleton |
+| b87c278 | docs(reports): add supervisor log and reference visual-gap audit |
+| 8729d39 | docs(spec): freeze round-2 design, ownership and D1 status |
+| 5c7bcbe | fix(desktop): letterbox character grid instead of cropping; add --dump-sequence (cherry-pick of wt/vq-display bdbccd2; author time 21:24:44) |
+| c1ee7c8 | docs(evidence): add V6 window-fit dumps, OS window capture and 10 s sequence sample (cherry-pick of af85d28) |
+| 266ca1d | feat(core): freeze self-shadow rule for light occlusion |
+
+Display commits were integrated as a stage improvement per the supervisor's
+V6 review; V6 and real input are still not PASS. After integration: fmt,
+clippy -D warnings, 174 tests passed, release build OK (21:30–21:31 UTC).
 
 ## Workers
 | Branch / worktree | Package | Status |

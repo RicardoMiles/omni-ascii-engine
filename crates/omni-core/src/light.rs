@@ -2,7 +2,8 @@
 //!
 //! Light reaching a surface = ambient + Σ enabled point lights with
 //! distance falloff (zero at `radius`), `max(N·L, 0)` facing response and,
-//! when `shadows` is set, [`crate::surface::occluded`] visibility. Falloff
+//! when `shadows` is set, [`crate::surface::occluded`] visibility from the
+//! surface offset by [`SHADOW_EPSILON`] with `ignore = None`. Falloff
 //! is evaluated at the 3D hit point; there is no screen-space glow pass.
 //!
 //! Owner: integrator for the frozen types and validation; the core-visual
