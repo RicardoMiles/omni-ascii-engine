@@ -156,3 +156,8 @@ London; integration continues unattended; no auto-submission; repo stays private
   `cargo build --workspace --release --locked` OK.
 - acceptance: `docs/reports/engine-delivery/acceptance.md` (F1–F8) and
   `docs/reports/visual-quality-prototype/acceptance.md` (V1–V9) committed next.
+- 22:46:10–22:46:20 — main pushed to origin as non-main branch `delivery/demo-vq-2`
+  together with tags demo-vq-1 and demo-vq-2 (exit 0, no force). 22:46:50 ls-remote:
+  delivery/demo-vq-2 at b4c9b79, both tags present, origin main still 52da712.
+  Exact command and output: `docs/reports/engine-delivery/remote-status.md`.
+  Acceptance F8 facts updated; status label unchanged pending the independent review.

@@ -1,0 +1,45 @@
+# Remote status (F8)
+
+Origin: `https://github.com/RicardoMiles/omni-ascii-engine.git` (existing private repo).
+No force push, no new remote, no visibility change, no contest entry.
+
+## Push (2026-12-03, by integrator chat-17)
+Push to `main` is blocked for agents by a Kiro Crew safety rule, so the same commit
+went to a non-main branch, as the conductor instructed.
+
+Local main at push time: `b4c9b79b42d1bbd1346d59972ff457c563e736c3`.
+
+```text
+$ git push origin main:refs/heads/delivery/demo-vq-2 demo-vq-1 demo-vq-2
+start 2026-12-03T22:46:10Z
+To https://github.com/RicardoMiles/omni-ascii-engine.git
+ * [new branch]      main -> delivery/demo-vq-2
+ * [new tag]         demo-vq-1 -> demo-vq-1
+ * [new tag]         demo-vq-2 -> demo-vq-2
+exit 0
+end   2026-12-03T22:46:20Z
+```
+
+## `git ls-remote origin` (read 2026-12-03T22:46:50Z)
+```text
+52da71200a8dc8c248261e37a6267f54fdf821aa	HEAD
+b4c9b79b42d1bbd1346d59972ff457c563e736c3	refs/heads/delivery/demo-vq-2
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/integration
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/main
+c7f87b7d6f65247d6dda679c8cc7a886cf5f7e7e	refs/tags/demo-vq-1
+3c983847cc32c1eaa139057490f38836befee8f9	refs/tags/demo-vq-1^{}
+be40a61520936f81d80101ad2996421330e3dde0	refs/tags/demo-vq-2
+65a8108ab99a2ff6728482c1c427307f024d4dbb	refs/tags/demo-vq-2^{}
+```
+
+## Meaning
+- On origin: both annotated demo tags (`demo-vq-1` → 3c98384, `demo-vq-2` → 65a8108)
+  and branch `delivery/demo-vq-2` at b4c9b79 (main including acceptance.md).
+- Origin `main` and `integration` (and the default HEAD) are still at round-1
+  `52da712`. Later commits on local main (this file onwards) are not on origin.
+- Still owed by a person, if origin `main` should match: from
+  `/Users/puhonghan/Desktop/omni-ascii-engine` run `git push origin main`
+  (fast-forward of the existing private repo's main; agents are blocked from it).
+
+Check from any clone: `git ls-remote origin` and
+`git fetch origin tag demo-vq-2 && git checkout demo-vq-2`.
