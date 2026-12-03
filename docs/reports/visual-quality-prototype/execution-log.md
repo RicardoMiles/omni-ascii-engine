@@ -98,3 +98,17 @@ London; integration continues unattended; no auto-submission; repo stays private
   A v2 parity run on the desktop lantern fixture with object 4 failed with
   UnknownObject: integrator argument error (fixture has no controlled entity).
   Bar run on a v2 character+light scene waits for content + R2b.
+- 21:45:09–21:48:41 (commit times) — wt/py e074214, f1e4830 → dce24f1, 29b41c1;
+  wt/ffi-cpp 22817e2, 8f989c3, 0a7b61c → 326ba32, e5eec1e, f492054. Each batch: fmt,
+  clippy, 218 Rust tests, release green; Python 1 pending lamp failure (pre-R2b).
+- 21:49:09 / 21:50:32 (commit times) — **R2b**: wt/vq-core 7d18d00 → 857478a
+  (irradiance, shadows, `occluded`, `ProcMaterial::shade`); probes 3f19cc4 → e6e1544.
+  Checks green: 227 Rust tests, release OK, Python unittest all OK (lamp test now
+  passes). v1 courtyard `--dump-png` still byte-identical to the pre-R2a smoke.
+- 21:51–21:52 — parity rerun after R2b with `bindings/cpp/parity.sh <scene> <out> 60`:
+  spatial-test (v1) and desktop lantern fixture (v2, `uses` + light) → "RESULT: all
+  frames identical" (Rust vs C++, every cell); lantern lamp-off vs lamp-on now differs
+  (4 cells; the fixture is tiny). `bindings/python/parity3.sh` still calls parity.sh with
+  the old argument order (scene object steps out) and fails: Python-side bug for wt/py.
+  Stray `0/` and `4/` dirs at the repo root were my own earlier wrong-order parity.sh
+  outputs (80 files, all written after 21:49); removed.
