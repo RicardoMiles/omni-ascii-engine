@@ -9,9 +9,11 @@ Skipped when target/release/omni-cli is not built."""
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 from _support import REPO, needs_engine, scenes
 from run_scene import controlled_ids
@@ -19,7 +21,8 @@ from run_scene import controlled_ids
 from omni_ascii import Engine
 from omni_ascii.compare import CanonicalFrame, diff, from_cli_json
 
-CLI = REPO / "target" / "release" / ("omni-cli.exe" if sys.platform == "win32" else "omni-cli")
+TARGET = Path(os.environ["CARGO_TARGET_DIR"]).resolve() if os.environ.get("CARGO_TARGET_DIR") else REPO / "target"
+CLI = TARGET / "release" / ("omni-cli.exe" if sys.platform == "win32" else "omni-cli")
 CASES = [(0, (0.0, 0.0, 0.0)), (60, (1.0, 0.0, 0.0)), (90, (0.0, -1.0, 0.0))]
 
 

@@ -118,7 +118,6 @@ fn missing_uses_library_is_reported_not_a_panic() {
 }
 
 #[test]
-#[ignore = "needs the v2 world builder (omni-scene visual.rs is todo!() until wt/vq-content lands)"]
 fn v2_scene_with_uses_library_renders_headless() {
     let scene = concat!(
         env!("CARGO_MANIFEST_DIR"),

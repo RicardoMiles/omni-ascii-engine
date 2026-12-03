@@ -112,11 +112,17 @@ def _lib_file_name() -> str:
 
 
 def default_library_candidates() -> list[Path]:
-    """Places searched when `OMNI_FFI_LIB` is unset: `target/release` of the
-    nearest enclosing directory that has one (the repo or worktree root)."""
+    """Places searched when `OMNI_FFI_LIB` is unset: `$CARGO_TARGET_DIR/release`
+    first when that variable is set (the build Cargo actually wrote), then
+    `target/release` of the nearest enclosing directory that has one (the repo
+    or worktree root)."""
     name = _lib_file_name()
     here = Path(__file__).resolve().parent
-    return [p / "target" / "release" / name for p in here.parents]
+    found = [p / "target" / "release" / name for p in here.parents]
+    target_dir = os.environ.get("CARGO_TARGET_DIR")
+    if target_dir:
+        found.insert(0, Path(target_dir).resolve() / "release" / name)
+    return found
 
 
 class LibraryNotFoundError(OSError):

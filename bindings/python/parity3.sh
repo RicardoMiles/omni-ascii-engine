@@ -16,6 +16,15 @@ scene="$1" out="$2" steps="${3:-60}" py="${4:-python3}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
+# Python must load the same library the C++ side was built against.
+target="${CARGO_TARGET_DIR:-$repo/target}"
+case "$(uname -s)" in
+    Darwin) lib=libomni_ffi.dylib ;;
+    MINGW* | MSYS* | CYGWIN*) lib=omni_ffi.dll ;;
+    *) lib=libomni_ffi.so ;;
+esac
+export OMNI_FFI_LIB="$target/release/$lib"
+
 "$repo/bindings/cpp/build.sh" > "$out/cpp-build.log" 2>&1
 "$repo/bindings/cpp/parity.sh" "$scene" "$out" "$steps" > "$out/rust-cpp-parity.log" 2>&1
 read -r -a params < "$out/rust/params.txt"
