@@ -119,7 +119,13 @@ pub(crate) const CSG_PROBE: f32 = 1e-4;
 
 /// Span of `origin + t·dir` through the box (world space), clipped to
 /// `[t_min, t_max]` with [`CSG_PROBE`] slack.
-fn line_box(origin: Vec3, dir: Vec3, b: &Aabb, t_min: f32, t_max: f32) -> Option<(f32, f32)> {
+pub(crate) fn line_box(
+    origin: Vec3,
+    dir: Vec3,
+    b: &Aabb,
+    t_min: f32,
+    t_max: f32,
+) -> Option<(f32, f32)> {
     let c = (b.min + b.max) * 0.5;
     let half = (b.max - b.min) * 0.5 + Vec3::splat(CSG_PROBE);
     let s = Shape::Box { half }.intersect(origin - c, dir)?;
@@ -136,7 +142,13 @@ fn box_span(e: &Entity, origin: Vec3, dir: Vec3) -> Option<Span> {
 }
 
 /// Surface of a v1 entity drawn as its box.
-fn box_hit(e: &Entity, origin: Vec3, dir: Vec3, t_min: f32, t_max: f32) -> Option<SurfaceHit> {
+pub(crate) fn box_hit(
+    e: &Entity,
+    origin: Vec3,
+    dir: Vec3,
+    t_min: f32,
+    t_max: f32,
+) -> Option<SurfaceHit> {
     let s = box_span(e, origin, dir)?;
     if s.t_in < t_min || s.t_in > t_max {
         return None;
@@ -298,6 +310,29 @@ impl<'w> Posed<'w> {
                         normal: -s.n_out,
                     },
                 })
+            })
+    }
+
+    /// Every solid part with its posed world-space box (index order). The
+    /// renderer projects these to find thin parts (bars, rails, outlines)
+    /// for coverage sampling.
+    pub(crate) fn solid_part_boxes(&self) -> impl Iterator<Item = (u16, Aabb)> + '_ {
+        self.asset
+            .parts()
+            .iter()
+            .zip(&self.frames)
+            .enumerate()
+            .filter(|(_, (p, _))| p.role == PartRole::Solid)
+            .map(|(i, (p, f))| {
+                let h = p.shape.half_extents();
+                let mut lo = Vec3::splat(f32::INFINITY);
+                let mut hi = Vec3::splat(f32::NEG_INFINITY);
+                for c in (Aabb { min: -h, max: h }).corners() {
+                    let w = f.pos + f.rot * c;
+                    lo = lo.min(w);
+                    hi = hi.max(w);
+                }
+                (i as u16, Aabb { min: lo, max: hi })
             })
     }
 

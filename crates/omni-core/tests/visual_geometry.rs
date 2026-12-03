@@ -453,17 +453,39 @@ fn render_agrees_with_raycast_on_every_cell() {
     let grid = GridSize::new(60, 30);
     let mut f = CharacterFrame::new(grid).unwrap();
     render(&w, &cam, bg(), &mut f);
+    // Every cell shows what raycast sees at its centre or, on edges and
+    // near thin parts (coverage samples), at one of its sub-sample points.
+    let (b, d) = (cam.basis(), cam.desc());
+    let offsets = [-0.375, -0.25, -0.125, 0.0, 0.125, 0.25, 0.375];
+    let mut centre_agrees = 0;
     for r in 0..grid.height {
         for col in 0..grid.width {
-            let ray = cam.cell_ray(col, r, grid);
-            let want = raycast(&w, &ray, f32::NEG_INFINITY, f32::INFINITY);
+            let centre = cam.cell_ray(col, r, grid);
             let cell = f.cell(col, r).unwrap();
-            assert_eq!(cell.object, want.map(|h| h.object), "cell {col},{r}");
-            if let Some(h) = want {
-                assert!((cell.depth - h.t).abs() < 1e-3, "cell {col},{r}");
-            }
+            let seen: Vec<_> = offsets
+                .iter()
+                .flat_map(|&dx| offsets.iter().map(move |&dy| (dx, dy)))
+                .map(|(dx, dy)| Ray {
+                    origin: centre.origin + b.right * (dx / d.zoom)
+                        - b.up * (dy * d.char_aspect / d.zoom),
+                    dir: centre.dir,
+                })
+                .map(|ray| raycast(&w, &ray, f32::NEG_INFINITY, f32::INFINITY))
+                .collect();
+            let ok = seen.iter().any(|h| {
+                h.map(|h| h.object) == cell.object
+                    && h.is_none_or(|h| (cell.depth - h.t).abs() < 1e-3)
+            });
+            assert!(ok, "cell {col},{r}: {:?}", cell.object);
+            let want = raycast(&w, &centre, f32::NEG_INFINITY, f32::INFINITY);
+            centre_agrees += usize::from(want.map(|h| h.object) == cell.object);
         }
     }
+    // Coverage only touches edge cells: nearly every cell matches its centre.
+    assert!(
+        centre_agrees * 100 >= grid.cell_count() * 97,
+        "{centre_agrees}"
+    );
     assert!(f.cells().iter().any(|c| c.object == Some(ground)));
     assert!(
         f.to_text().contains('c'),

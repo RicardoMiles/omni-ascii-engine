@@ -140,11 +140,24 @@ impl ProcMaterial {
     /// sampled at `hit.local` (Object) or `hit.pos` (World), never at screen
     /// cells, so panning moves the texture with the surface.
     pub fn shade(&self, hit: &SurfaceHit, light: Vec3) -> (u8, Rgb, Rgb) {
+        self.shade_filtered(hit, light, 0.0)
+    }
+
+    /// [`ProcMaterial::shade`] with texture detail smaller than about two
+    /// `footprint`s (world size of one cell) faded toward its mean, so
+    /// sub-cell patterns do not alias into a moving moire ("boil") when the
+    /// surface or camera moves by a fraction of a cell. `0` = unfiltered.
+    pub(crate) fn shade_filtered(
+        &self,
+        hit: &SurfaceHit,
+        light: Vec3,
+        footprint: f32,
+    ) -> (u8, Rgb, Rgb) {
         let p = match self.anchor {
             Anchor::Object => hit.local,
             Anchor::World => hit.pos,
         };
-        let (tex, seam) = self.texture(p, hit.normal);
+        let (tex, seam) = self.texture(p, hit.normal, footprint);
         let peak = light.max_element();
         let peak = if peak.is_finite() { peak.max(0.0) } else { 0.0 };
         let tone = tone_map(peak).max(self.emissive);
@@ -184,14 +197,34 @@ impl ProcMaterial {
     }
 
     /// Texture value in `0..=1` and seam strength in `0..=1` at `p`.
-    fn texture(&self, p: Vec3, n: Vec3) -> (f32, f32) {
+    fn texture(&self, p: Vec3, n: Vec3, footprint: f32) -> (f32, f32) {
+        let (tex, seam, detail) = self.texture_raw(p, n, footprint);
+        let (a, s) = (band(detail, footprint), band(detail * 0.4, footprint));
+        (0.5 + (tex - 0.5) * a, seam * s)
+    }
+
+    /// Unfiltered texture value, seam strength and the pattern's smallest
+    /// detail size in world units (for `band`).
+    fn texture_raw(&self, p: Vec3, n: Vec3, footprint: f32) -> (f32, f32, f32) {
         let f = self.feature;
         let seed = self.seed;
         let flat = n.z.abs() > 0.7;
-        // Horizontal tangent coordinate of a vertical face.
-        let across = if n.x.abs() > n.y.abs() { p.y } else { p.x };
+        // Horizontal tangent coordinate of an upright face. Object-anchored
+        // texture uses x + y, which varies along any upright face whatever
+        // the object's yaw, so a turning object never switches axis (the
+        // world normal does not say which local axis a face follows).
+        let across = match self.anchor {
+            Anchor::Object => p.x + p.y,
+            Anchor::World => {
+                if n.x.abs() > n.y.abs() {
+                    p.y
+                } else {
+                    p.x
+                }
+            }
+        };
         match self.pattern {
-            Pattern::Noise => (fbm(p / f, seed), 0.0),
+            Pattern::Noise => (fbm(p / f, seed), 0.0, f),
             Pattern::Rows { period } => {
                 // Courses run horizontally on walls/roofs, along X on floors.
                 let (v, u) = if flat { (p.y, p.x) } else { (p.z, across) };
@@ -201,7 +234,7 @@ impl ProcMaterial {
                 let course = hash01(row as i32, 0, 0, seed);
                 let grain = noise(Vec3::new(u / f, row, 0.0), seed ^ 0x51);
                 let seam = if frac < 0.2 { 1.0 - frac / 0.2 } else { 0.0 };
-                (0.5 * course + 0.5 * grain, seam)
+                (0.5 * course + 0.5 * grain, seam, period.min(f))
             }
             Pattern::Bricks { width, height } => {
                 let (u, v) = if flat { (p.x, p.y) } else { (across, p.z) };
@@ -218,7 +251,11 @@ impl ProcMaterial {
                 // the brick sizes authored for a given view.
                 let seam = if fu < 0.1 || fv < 0.18 { 1.0 } else { 0.0 };
                 let brick = hash01(col as i32, row as i32, 1, seed);
-                (0.65 * brick + 0.35 * fbm(p / f, seed ^ 0xb1), seam)
+                (
+                    0.65 * brick + 0.35 * fbm(p / f, seed ^ 0xb1),
+                    seam,
+                    width.min(height),
+                )
             }
             Pattern::Strands if flat => {
                 // Ground cover: calm patches three features wide, with
@@ -228,7 +265,9 @@ impl ProcMaterial {
                 let q = (p / f).floor();
                 let blade = hash01(q.x as i32, q.y as i32, q.z as i32, seed ^ 0x5a);
                 let blade = if blade > 0.83 { 1.0 } else { 0.0 };
-                (0.75 * patches + 0.25 * blade, 0.0)
+                // Patches are filtered on their own, larger scale.
+                let patches = 0.5 + (patches - 0.5) * band(3.0 * f, footprint);
+                (0.75 * patches + 0.25 * blade, 0.0, f)
             }
             Pattern::Strands => {
                 // Vertical streaks on upright faces (foliage, bark, hair).
@@ -240,7 +279,7 @@ impl ProcMaterial {
                     0,
                     seed ^ 0x5a,
                 );
-                (0.6 * t + 0.4 * tuft, 0.0)
+                (0.6 * t + 0.4 * tuft, 0.0, f)
             }
         }
     }
@@ -277,6 +316,17 @@ fn rgb(c: Rgb) -> Vec3 {
 fn to_rgb(v: Vec3) -> Rgb {
     let q = |x: f32| (x.clamp(0.0, 1.0) * 255.0 + 0.5) as u8;
     Rgb::new(q(v.x), q(v.y), q(v.z))
+}
+
+/// Contrast kept for texture detail of `size` world units seen through
+/// cells of `footprint`: 0 at or below one cell, 1 from 2.5 cells
+/// (smoothstep between). A non-positive footprint keeps full contrast.
+fn band(size: f32, footprint: f32) -> f32 {
+    if footprint <= 0.0 || !footprint.is_finite() {
+        return 1.0;
+    }
+    let x = ((size / footprint - 1.0) / 1.5).clamp(0.0, 1.0);
+    x * x * (3.0 - 2.0 * x)
 }
 
 /// SplitMix64-style hash of a lattice point to `0..=1`.

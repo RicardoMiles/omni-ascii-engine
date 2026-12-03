@@ -442,8 +442,14 @@ fn one_cell_pan_shifts_the_texture_by_exactly_one_cell() {
                     continue;
                 }
                 total += 1;
-                if (before.glyph, before.fg, before.object) == (after.glyph, after.fg, after.object)
-                {
+                // Glyph and object must match exactly; colour within one
+                // 8-bit step (the panned ray origin differs by ~1e-7, which
+                // can round a channel the other way).
+                let near = |a: u8, b: u8| a.abs_diff(b) <= 1;
+                let fg_close = near(before.fg.r, after.fg.r)
+                    && near(before.fg.g, after.fg.g)
+                    && near(before.fg.b, after.fg.b);
+                if (before.glyph, before.object) == (after.glyph, after.object) && fg_close {
                     same += 1;
                 }
             }

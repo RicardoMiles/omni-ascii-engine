@@ -9,7 +9,7 @@ use std::ops::Range;
 use crate::camera::Camera;
 use crate::frame::{Cell, CharacterFrame};
 use crate::light::irradiance_with;
-use crate::surface::{Posed, SurfaceHit};
+use crate::surface::{box_hit, line_box, Posed, SurfaceHit};
 use crate::types::{Aabb, Face, GridSize, Rgb, Vec3};
 use crate::world::{Limits, World};
 
@@ -81,9 +81,19 @@ pub fn render(
     let rays = CellRays::new(camera, grid);
     let palette = world.palette();
     let mut stats = RenderStats::default();
+    let any_visual = world
+        .entities()
+        .iter()
+        .any(|e| world.visual(e.id).is_some());
+    // Part index per cell for the coverage pass (visual worlds only, so a
+    // v1-only render still allocates nothing).
+    let mut parts: Vec<u16> = if any_visual {
+        vec![NO_PART; grid.cell_count()]
+    } else {
+        Vec::new()
+    };
     let cells = frame.cells_mut();
     let mut drawn = 0;
-    let mut any_visual = false;
 
     for entity in world.entities() {
         let Some(material) = world.material(entity.material) else {
@@ -104,12 +114,13 @@ pub fn render(
             break;
         }
         drawn = entity.id.index() + 1;
-        any_visual |= posed.is_some();
         for row in rows {
             for col in cols.clone() {
                 stats.ray_tests += 1;
                 let hit = match &posed {
-                    None => rays.hit(col, row, &entity.aabb).map(|(t, f)| (t, Some(f))),
+                    None => rays
+                        .hit(col, row, &entity.aabb)
+                        .map(|(t, f)| (t, Some(f), NO_PART)),
                     Some(p) => p
                         .hit(
                             rays.origin(col, row),
@@ -117,12 +128,13 @@ pub fn render(
                             f32::NEG_INFINITY,
                             f32::INFINITY,
                         )
-                        .map(|h| (h.t, None)),
+                        .map(|h| (h.t, None, h.part.unwrap_or(NO_PART))),
                 };
-                let Some((t, face)) = hit else {
+                let Some((t, face, part)) = hit else {
                     continue;
                 };
-                let cell = &mut cells[usize::from(row) * width + usize::from(col)];
+                let i = usize::from(row) * width + usize::from(col);
+                let cell = &mut cells[i];
                 let nearer = t < cell.depth - DEPTH_EPSILON;
                 let tie_wins = (t - cell.depth).abs() <= DEPTH_EPSILON
                     && matches!(cell.object, Some(o) if entity.id < o);
@@ -133,57 +145,361 @@ pub fn render(
                     }
                     cell.depth = t;
                     cell.object = Some(entity.id);
+                    if any_visual {
+                        parts[i] = part;
+                    }
                 }
             }
         }
     }
 
     if any_visual {
-        shade_visual_cells(
-            world,
-            camera,
-            &rays,
-            &world.entities()[..drawn],
-            background,
-            frame,
-        );
+        let scene = VisualScene::new(world, camera, &world.entities()[..drawn]);
+        let sampled = coverage_pass(&scene, &rays, &parts, background, frame, &mut stats);
+        shade_visual_cells(&scene, &rays, &sampled, background, frame);
     }
     count_visible(frame.cells(), &mut stats);
     stats
 }
 
-/// Second pass: re-hits each cell a visual entity won (cheap, one entity)
-/// and shades it from the 3D hit, so lights are evaluated once per visible
-/// cell rather than per candidate surface.
-fn shade_visual_cells(
-    world: &World,
-    camera: &Camera,
+/// `parts` entry for a cell showing no visual part.
+const NO_PART: u16 = u16::MAX;
+
+/// Solid parts whose projected box is narrower or shorter than this many
+/// cells are "thin": cells near them get the dense sample grid, and a thin
+/// part hit by any sample wins the cell, so bars and rails do not blink in
+/// and out as they slide between cell centres during zoom or pan.
+const THIN_CELLS: f32 = 3.0;
+
+/// Sub-sample offsets inside a cell (fractions of a cell, column and row),
+/// after the centre sample. Fixed, so results are deterministic. Edge cells
+/// use the first 4 (2×2); cells near a thin part use all 16 (4×4, spacing
+/// a quarter cell, so a part a quarter cell wide is always hit).
+const SUB_SAMPLES: [(f32, f32); 16] = [
+    (-0.25, -0.25),
+    (0.25, -0.25),
+    (-0.25, 0.25),
+    (0.25, 0.25),
+    (-0.375, -0.375),
+    (-0.125, -0.375),
+    (0.125, -0.375),
+    (0.375, -0.375),
+    (-0.375, -0.125),
+    (0.375, -0.125),
+    (-0.375, 0.125),
+    (0.375, 0.125),
+    (-0.375, 0.375),
+    (-0.125, 0.375),
+    (0.125, 0.375),
+    (0.375, 0.375),
+];
+/// Sub-samples used for an edge cell.
+const EDGE_SAMPLES: usize = 4;
+
+/// Most entity tests the coverage pass may spend in one frame. Past it the
+/// remaining cells keep their single centre sample (the frame is still
+/// complete; `truncated` is not set). Bounds a hostile scene's extra cost.
+pub const MAX_COVERAGE_TESTS: u64 = 4_000_000;
+
+/// Per-frame data for the visual passes: entities drawn, their posed
+/// visuals and visual bounds.
+struct VisualScene<'w> {
+    world: &'w World,
+    camera: &'w Camera,
+    entities: &'w [crate::world::Entity],
+    posed: Vec<Option<Posed<'w>>>,
+    bounds: Vec<Option<Aabb>>,
+}
+
+impl<'w> VisualScene<'w> {
+    fn new(world: &'w World, camera: &'w Camera, entities: &'w [crate::world::Entity]) -> Self {
+        Self {
+            world,
+            camera,
+            entities,
+            posed: entities.iter().map(|e| Posed::new(world, e)).collect(),
+            bounds: world
+                .entities()
+                .iter()
+                .map(|e| world.visual_bounds(e.id))
+                .collect(),
+        }
+    }
+
+    /// Nearest surface along one sub-sample ray over every drawn entity,
+    /// with the same tie rule as [`crate::surface::raycast`]. Adds the
+    /// entities tested to `tests`.
+    fn nearest(&self, origin: Vec3, dir: Vec3, tests: &mut u64) -> Option<SurfaceHit> {
+        let mut best: Option<SurfaceHit> = None;
+        for (e, posed) in self.entities.iter().zip(&self.posed) {
+            let Some(b) = self.bounds[e.id.index()] else {
+                continue;
+            };
+            *tests += 1;
+            if line_box(origin, dir, &b, f32::NEG_INFINITY, f32::INFINITY).is_none() {
+                continue;
+            }
+            let hit = match posed {
+                Some(p) => p.hit(origin, dir, f32::NEG_INFINITY, f32::INFINITY),
+                None => box_hit(e, origin, dir, f32::NEG_INFINITY, f32::INFINITY),
+            };
+            if let Some(h) = hit {
+                if best.is_none_or(|b| h.t < b.t - DEPTH_EPSILON) {
+                    best = Some(h);
+                }
+            }
+        }
+        best
+    }
+
+    /// Glyph and colours for `hit`: v1 boxes by face material, visuals by
+    /// light and procedural material (texture band-limited to the cell).
+    fn shade(&self, hit: &SurfaceHit, background: Cell) -> (u8, Rgb, Rgb) {
+        let world = self.world;
+        if hit.part.is_none() {
+            let Some(m) = world
+                .entity(hit.object)
+                .and_then(|e| world.material(e.material))
+            else {
+                return (b'?', background.fg, background.bg);
+            };
+            return m.shade(
+                face_of(hit.normal),
+                world.palette(),
+                (background.fg, background.bg),
+            );
+        }
+        let Some(mat) = hit.material.and_then(|m| world.surface_material(m)) else {
+            return (b'?', background.fg, background.bg);
+        };
+        let light = irradiance_with(
+            world,
+            |e| self.bounds.get(e.id.index()).copied().flatten(),
+            hit,
+        );
+        mat.shade_filtered(hit, light, cell_footprint(self.camera))
+    }
+}
+
+/// World size of one cell (its taller side): the smallest texture detail a
+/// cell can show.
+fn cell_footprint(camera: &Camera) -> f32 {
+    let d = camera.desc();
+    d.char_aspect.max(1.0) / d.zoom
+}
+
+/// Box face for a world normal (v1 boxes are axis aligned).
+fn face_of(n: Vec3) -> Face {
+    if n.z > 0.5 {
+        Face::Top
+    } else if n.z < -0.5 {
+        Face::Bottom
+    } else if n.x.abs() >= n.y.abs() {
+        Face::SideX
+    } else {
+        Face::SideY
+    }
+}
+
+/// Coverage pass (visual worlds only): cells on a silhouette or part
+/// boundary (a 4-neighbour shows a different object or part) and cells near
+/// a thin part get [`SUB_SAMPLES`] extra rays. The winner is a thin part if
+/// any sample hits one (most samples, then nearest), otherwise the surface
+/// most samples see (ties keep the centre). The winning surface is shaded
+/// once into the cell; nothing larger than the cell's own samples is kept.
+/// Returns the cells it shaded.
+fn coverage_pass(
+    scene: &VisualScene<'_>,
     rays: &CellRays,
-    entities: &[crate::world::Entity],
+    parts: &[u16],
+    background: Cell,
+    frame: &mut CharacterFrame,
+    stats: &mut RenderStats,
+) -> Vec<bool> {
+    let grid = frame.size();
+    let (w, h) = (usize::from(grid.width), usize::from(grid.height));
+    // 0 = centre only, EDGE_SAMPLES, or SUB_SAMPLES.len() near thin parts.
+    let mut want = vec![0usize; w * h];
+    // Thin parts by projected size; bit i of thin[e] = part i of entity e.
+    let mut thin = vec![0u64; scene.posed.len()];
+    for (slot, posed) in thin.iter_mut().zip(&scene.posed) {
+        let Some(posed) = posed else { continue };
+        for (i, b) in posed.solid_part_boxes() {
+            let (lo, hi) = projected(scene.camera, &b, grid);
+            let size = hi - lo;
+            if size.x.min(size.y) >= THIN_CELLS {
+                continue;
+            }
+            *slot |= 1 << i;
+            if let Some((cols, rows)) = covered_cells(scene.camera, &b, grid) {
+                let r0 = usize::from(rows.start).saturating_sub(1);
+                let r1 = (usize::from(rows.end) + 1).min(h);
+                let c0 = usize::from(cols.start).saturating_sub(1);
+                let c1 = (usize::from(cols.end) + 1).min(w);
+                for r in r0..r1 {
+                    want[r * w + c0..r * w + c1].fill(SUB_SAMPLES.len());
+                }
+            }
+        }
+    }
+    // Silhouettes and part boundaries. Keys live on a grid one cell larger
+    // on every side; the ring outside the frame is filled by casting those
+    // cells' centre rays, so the choice of sampled cells depends only on
+    // the world and the cell, never on where the frame border falls (a
+    // one-cell pan still shifts the frame by exactly one cell).
+    let mut tests = 0u64;
+    let (ew, eh) = (w + 2, h + 2);
+    let mut keys = vec![(None, NO_PART); ew * eh];
+    {
+        let cells = frame.cells();
+        for r in 0..h {
+            for c in 0..w {
+                keys[(r + 1) * ew + c + 1] = (cells[r * w + c].object, parts[r * w + c]);
+            }
+        }
+    }
+    for er in 0..eh {
+        for ec in 0..ew {
+            if er != 0 && er != eh - 1 && ec != 0 && ec != ew - 1 {
+                continue;
+            }
+            let (c, dx) = match ec {
+                0 => (0, -1.0),
+                _ if ec == ew - 1 => (w - 1, 1.0),
+                _ => (ec - 1, 0.0),
+            };
+            let (r, dy) = match er {
+                0 => (0, -1.0),
+                _ if er == eh - 1 => (h - 1, 1.0),
+                _ => (er - 1, 0.0),
+            };
+            let origin = rays.origin_at(c as u16, r as u16, dx, dy);
+            keys[er * ew + ec] = scene
+                .nearest(origin, rays.dir, &mut tests)
+                .map_or((None, NO_PART), |h| {
+                    (Some(h.object), h.part.unwrap_or(NO_PART))
+                });
+        }
+    }
+    for r in 0..h {
+        for c in 0..w {
+            let e = (r + 1) * ew + c + 1;
+            let k = keys[e];
+            if keys[e - 1] != k || keys[e + 1] != k || keys[e - ew] != k || keys[e + ew] != k {
+                let n = &mut want[r * w + c];
+                *n = (*n).max(EDGE_SAMPLES);
+            }
+        }
+    }
+
+    let mut done = vec![false; w * h];
+    let is_thin = |hit: &SurfaceHit| {
+        hit.part.is_some_and(|p| {
+            p < 64
+                && thin
+                    .get(hit.object.index())
+                    .is_some_and(|m| m & (1 << p) != 0)
+        })
+    };
+    let cells = frame.cells_mut();
+    for i in (0..w * h).filter(|&i| want[i] > 0) {
+        if tests > MAX_COVERAGE_TESTS {
+            break;
+        }
+        let (col, row) = ((i % w) as u16, (i / w) as u16);
+        let centre = scene.nearest(rays.origin(col, row), rays.dir, &mut tests);
+        let mut buf: [Option<SurfaceHit>; 1 + SUB_SAMPLES.len()] = [None; 1 + SUB_SAMPLES.len()];
+        buf[0] = centre;
+        for (slot, &(dx, dy)) in buf[1..].iter_mut().zip(&SUB_SAMPLES[..want[i]]) {
+            *slot = scene.nearest(rays.origin_at(col, row, dx, dy), rays.dir, &mut tests);
+        }
+        let samples = &buf[..1 + want[i]];
+        let key = |s: &Option<SurfaceHit>| s.map(|h| (h.object, h.part));
+        let votes = |k: Option<(crate::types::ObjectId, Option<u16>)>| {
+            samples.iter().filter(|s| key(s) == k).count()
+        };
+        // Thin parts first: most samples, then nearest.
+        let thin_winner = samples
+            .iter()
+            .flatten()
+            .filter(|s| is_thin(s))
+            .max_by(|a, b| {
+                votes(Some((a.object, a.part)))
+                    .cmp(&votes(Some((b.object, b.part))))
+                    .then(b.t.total_cmp(&a.t))
+            })
+            .copied();
+        let winner = match thin_winner {
+            Some(t) => Some(t),
+            None => {
+                let mut best = &samples[0];
+                for s in &samples[1..] {
+                    if votes(key(s)) > votes(key(best)) {
+                        best = s;
+                    }
+                }
+                *best
+            }
+        };
+        // Representative hit: the winner's sample nearest the cell centre
+        // (sample order: centre first).
+        let rep = winner.and_then(|wn| {
+            samples
+                .iter()
+                .flatten()
+                .find(|s| (s.object, s.part) == (wn.object, wn.part))
+                .copied()
+        });
+        let cell = &mut cells[i];
+        match rep {
+            None => {
+                *cell = Cell {
+                    depth: f32::INFINITY,
+                    object: None,
+                    ..background
+                };
+            }
+            Some(hit) => {
+                let same_v1 = hit.part.is_none() && cell.object == Some(hit.object);
+                if !same_v1 {
+                    (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background);
+                }
+                cell.depth = hit.t;
+                cell.object = Some(hit.object);
+            }
+        }
+        done[i] = true;
+    }
+    stats.ray_tests += tests;
+    done
+}
+
+/// Shades every visual cell the coverage pass left alone from its centre
+/// hit, so lights are evaluated once per visible cell.
+fn shade_visual_cells(
+    scene: &VisualScene<'_>,
+    rays: &CellRays,
+    done: &[bool],
     background: Cell,
     frame: &mut CharacterFrame,
 ) {
     let grid = frame.size();
     let width = usize::from(grid.width);
-    let bounds: Vec<Option<Aabb>> = world
-        .entities()
-        .iter()
-        .map(|e| world.visual_bounds(e.id))
-        .collect();
     let cells = frame.cells_mut();
-    for entity in entities {
-        let Some(posed) = Posed::new(world, entity) else {
+    for (entity, posed) in scene.entities.iter().zip(&scene.posed) {
+        let Some(posed) = posed else {
             continue;
         };
         let Some((cols, rows)) =
-            bounds[entity.id.index()].and_then(|b| covered_cells(camera, &b, grid))
+            scene.bounds[entity.id.index()].and_then(|b| covered_cells(scene.camera, &b, grid))
         else {
             continue;
         };
         for row in rows {
             for col in cols.clone() {
-                let cell = &mut cells[usize::from(row) * width + usize::from(col)];
-                if cell.object != Some(entity.id) {
+                let i = usize::from(row) * width + usize::from(col);
+                let cell = &mut cells[i];
+                if done[i] || cell.object != Some(entity.id) {
                     continue;
                 }
                 let origin = rays.origin(col, row);
@@ -191,25 +507,10 @@ fn shade_visual_cells(
                 else {
                     continue;
                 };
-                (cell.glyph, cell.fg, cell.bg) = shade_hit(world, &bounds, &hit, background);
+                (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background);
             }
         }
     }
-}
-
-/// Glyph and colours for a visual surface hit: light arriving at the 3D
-/// point, then the part's procedural material.
-fn shade_hit(
-    world: &World,
-    bounds: &[Option<Aabb>],
-    hit: &SurfaceHit,
-    background: Cell,
-) -> (u8, Rgb, Rgb) {
-    let Some(mat) = hit.material.and_then(|m| world.surface_material(m)) else {
-        return (b'?', background.fg, background.bg);
-    };
-    let light = irradiance_with(world, |e| bounds.get(e.id.index()).copied().flatten(), hit);
-    mat.shade(hit, light)
 }
 
 /// Words in the visible-object bitset: one bit per possible entity.
@@ -236,6 +537,16 @@ fn count_visible(cells: &[Cell], stats: &mut RenderStats) {
 /// centre lies inside the projected hull (plus a margin); the slab test
 /// decides the actual hit.
 fn covered_cells(camera: &Camera, aabb: &Aabb, grid: GridSize) -> Option<(Range<u16>, Range<u16>)> {
+    let (lo, hi) = projected(camera, aabb, grid);
+    // `as` saturates; coordinates are finite because World validates them.
+    let clamp = |v: f32, max: u16| (v as i64).clamp(0, i64::from(max)) as u16;
+    let cols = clamp(lo.x.floor(), grid.width)..clamp(hi.x.floor() + 1.0, grid.width);
+    let rows = clamp(lo.y.floor(), grid.height)..clamp(hi.y.floor() + 1.0, grid.height);
+    (!cols.is_empty() && !rows.is_empty()).then_some((cols, rows))
+}
+
+/// Fractional (col, row, depth) bounds of the box's 8 projected corners.
+fn projected(camera: &Camera, aabb: &Aabb, grid: GridSize) -> (Vec3, Vec3) {
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = Vec3::splat(f32::NEG_INFINITY);
     for corner in aabb.corners() {
@@ -243,11 +554,7 @@ fn covered_cells(camera: &Camera, aabb: &Aabb, grid: GridSize) -> Option<(Range<
         lo = lo.min(p);
         hi = hi.max(p);
     }
-    // `as` saturates; coordinates are finite because World validates them.
-    let clamp = |v: f32, max: u16| (v as i64).clamp(0, i64::from(max)) as u16;
-    let cols = clamp(lo.x.floor(), grid.width)..clamp(hi.x.floor() + 1.0, grid.width);
-    let rows = clamp(lo.y.floor(), grid.height)..clamp(hi.y.floor() + 1.0, grid.height);
-    (!cols.is_empty() && !rows.is_empty()).then_some((cols, rows))
+    (lo, hi)
 }
 
 /// The camera's cell rays with the basis computed once per frame.
@@ -286,6 +593,14 @@ impl CellRays {
         // Same expression order as `Camera::cell_ray`, so origins are bit-identical.
         let sx = (f32::from(col) + 0.5 - self.half_width) / self.zoom;
         let sy = -(f32::from(row) + 0.5 - self.half_height) * self.char_aspect / self.zoom;
+        self.target + self.right * sx + self.up * sy
+    }
+
+    /// Origin of a sub-sample ray at (`dx`, `dy`) cells from the centre of
+    /// cell (`col`, `row`), `dy` positive = down.
+    fn origin_at(&self, col: u16, row: u16, dx: f32, dy: f32) -> Vec3 {
+        let sx = (f32::from(col) + 0.5 + dx - self.half_width) / self.zoom;
+        let sy = -(f32::from(row) + 0.5 + dy - self.half_height) * self.char_aspect / self.zoom;
         self.target + self.right * sx + self.up * sy
     }
 
