@@ -1,14 +1,165 @@
-# Design — implementation starting point
+# Design — visual quality prototype (frozen T1 contracts)
 
-主集成者结合源码补充精确类型和文件所有权，随后立即实现，不停留在规划。
+Frozen 2026-12-03 ~21:30 UTC by the main integrator (chat-17-1796323802).
+Total acceptance is engine-delivery F1–F8; V1–V9 is a milestone. Performance
+is NOT MEASURED by user decision. ADRs: 0005 (visual geometry), 0006 (C ABI
+facade v1; supersedes 0004's status).
 
-Scene/visual assets → three-dimensional hit per character cell → surface/material/light evaluation → CharacterFrame → glyph display. 不建立传统三维颜色帧。
+## 1. Pipeline
+Scene/asset JSON → `omni_scene::load_path` → `World` (collision boxes + visual
+instances + surfaces + lights) → `Simulation::step` (fixed 1/60 s; walk
+distance → `Pose`) → `render`: per entity, covered cells from
+`World::visual_bounds`; per cell ray → `SurfaceHit` (nearest, carve parts
+subtracted) → `irradiance` (ambient + point lights, falloff, N·L, shadow
+segment via `occluded`) → `ProcMaterial::shade` → glyph + RGB in
+`CharacterFrame` → desktop / CLI / FFI. No 3D colour framebuffer, no
+screen-space pass over frame colours (ADR 0005 rules).
 
-1. 视觉资产与碰撞代理分离；扩展核心支持斜屋顶或其它非 AABB 轮廓。解析形状、复合形状或局部稀疏体素由实施者选最简合适方案，不全面重写，不测候选成本。
-2. SurfaceHit 提供位置、朝向、对象／材质标识。材质在物体／世界坐标生成确定纹理，再选合法 ASCII glyph 和有限颜色。
-3. 局部光用简单距离衰减和朝向响应；必要遮挡查询在几何／字符层完成。可用静态缓存，不引入复杂 PBR／路径追踪。
-4. 角色用可复用三维部件／资产，固定步长驱动腿／臂／衣摆等可读姿态变化。保留未来自由相机语义。
-5. 显示按实际窗口、DPI、字形比例适配，不顶部对齐后裁掉底部；相机缩放不改世界坐标。
-6. 场景格式版本化，兼容旧数据或明确迁移。先冻结资产、材质、光源、查询和 schema 接口，再独立 worktree／文件所有权并行；共享类型与 Cargo 清单由主集成者维护。
+## 2. Visual shapes vs collision (`omni-core/src/shape.rs`)
+- `Entity.aabb` stays the collision/occupancy proxy. `World::attach_visual(id,
+  VisualInstance { asset, offset, yaw })` draws a `VisualAsset` instead of the box.
+- Anchor: asset origin = bottom centre of the collision box + `offset`,
+  rotated by `yaw` about +Z (`World::visual_anchor`).
+- `VisualAsset::new(parts, walk)`: 1..=64 `Part { shape, material:
+  SurfaceMaterialId, offset, rotation: Quat, role: Solid|Carve }`, at least
+  one solid part. Shapes: `Box{half}`, `Wedge{half}` (gable, ridge along local
+  X, apex at +z), `Ellipsoid{radii}`, `Cylinder{radius, half_height}` (Z),
+  `Cone{radius, half_height}` (apex +z). `Shape::intersect(origin, dir) ->
+  Option<Span{t_in,n_in,t_out,n_out}>` in part-local space (core-visual).
+- Carve parts subtract from the asset's solid union; the exposed cavity wall
+  uses the carve part's material.
+- `World::visual_bounds(id)`: posed visual bounds in world space, or the
+  collision box when no visual. The renderer MUST use it for covered cells.
+- Limits: `MAX_PARTS` 64, `MAX_VISUALS` 1024, `MAX_SURFACE_MATERIALS` 256.
 
-首个里程碑立即查看三项能力输出并修复。按 V1–V9 验收；本轮不测成本／性能、不做性能研究分支。实质架构选择续写新 ADR。
+Reference dimensions expressible with original assets (no copied designs):
+| Need | Expression |
+|---|---|
+| Steep pitched roof | `Wedge` with tall `half.z`, rotated for ridge direction; overhang beyond the collision box is allowed |
+| Arched warm window/door | wall `Box` + `Carve` box + `Carve` cylinder (rotated about X) for the arch top; emissive `Box`/`Cylinder` glass inset with `emissive > 0` plus a `PointLight` inside for spill |
+| Thin railings / posts | thin `Cylinder`/`Box` parts in one asset (one entity, many parts) |
+| Grass, plants, crowns | clustered `Ellipsoid`/`Cone` parts, `Pattern::Strands`, carve notches |
+| Character | parts: boots, legs, torso (`Cone`/`Ellipsoid`, `Rows` folds), arms, head, hat brim (flat `Cylinder`) + crown, held prop (thin `Box`/`Cylinder`) listed in the arm joint's `parts` |
+
+## 3. SurfaceHit (`omni-core/src/surface.rs`)
+`SurfaceHit { t, pos, normal (world, unit), object, part: Option<u16>,
+material: Option<SurfaceMaterialId>, local (asset-local position) }`. `None`
+part/material = round-1 box. `raycast(world, ray, t_min, t_max)`: nearest
+hit; ties within `DEPTH_EPSILON` → lower `ObjectId`, then lower part.
+`occluded(world, from, to, ignore)`: solid geometry blocks the open segment;
+only entities whose visual bounds meet the segment are tested.
+
+## 4. Procedural material (`omni-core/src/shading.rs`)
+`ProcMaterial { ramp (1..=16 printable ASCII, dark→bright), dark, lit, bg,
+pattern: Noise|Rows{period}|Bricks{width,height}|Strands, feature (world
+units), variation 0..=1, seed, anchor: Object|World, emissive 0..=1 }`.
+`shade(&hit, light: Vec3 linear RGB) -> (glyph, fg, bg)`: glyph from ramp
+by lit brightness + anchored texture (+ normal for directional marks), fg =
+lerp(dark, lit) × light colour; deterministic, no randomness beyond `seed`.
+Texture is anchored in `hit.local` (Object) or `hit.pos` (World), never in
+screen cells. `Cell.fg/bg` are RGB, so lit colours are written directly;
+the u8 `Palette` remains for v1 face materials only.
+
+## 5. Light (`omni-core/src/light.rs`)
+`PointLight { pos, color, intensity 0..=16, radius > 0, shadows, enabled }`,
+`Ambient { color, intensity }` (default white 1.0), `MAX_LIGHTS` 8.
+`World::{add_light, set_light, lights, set_ambient, ambient}`,
+`Simulation::set_light` (runtime toggle for FFI/desktop).
+`irradiance(world, hit)`: ambient + Σ enabled lights × falloff(distance,
+radius → 0 at radius) × max(N·L, 0) × (shadows ? !occluded : 1). Emissive
+surfaces glow themselves but light nothing; spill needs a `PointLight`.
+
+## 6. Rig (`omni-core/src/rig.rs`)
+`WalkCycle { joints: Vec<Joint{parts: Vec<u16>, pivot, axis, amplitude rad,
+phase cycles}>, stride (units per cycle), bob }` lives on the `VisualAsset`.
+`WalkCycle::pose(distance) -> Pose { rotations per joint, lift }`: rest at 0,
+periodic in `stride`. The simulation accumulates walked distance on fixed
+steps for entities with a rigged visual and calls `World::set_pose(id, pose,
+yaw)` (pub(crate); yaw faces the move direction). Never wall time or frame count.
+
+## 7. Scene schema v2 (`omni-scene`)
+- `version` 1 or 2 (`MIN_SCHEMA_VERSION..=SCHEMA_VERSION`). A v1 file using
+  any v2 field → `SceneError::NeedsV2(field)`.
+- v2 top-level adds `uses` (asset library paths relative to the scene),
+  `surfaces`, `assets`, `lights`, `ambient`; entities add `visual {asset,
+  offset, yaw_deg}`. Asset libraries: `{ "schema": "omni-assets", "version":
+  1, "surfaces": [...], "assets": [...] }` under `assets/models/`. Part
+  names are referenced by `walk.joints[].parts`; parts take `rotation_deg`
+  XYZ Euler and `role: "solid"|"carve"`.
+- Entry points: `load_path(path) -> LoadedScene { desc, world }` (front ends
+  use this), `build_world_with_assets(scene, libs)`, `load_assets(text)`.
+  `load`/`build_world` keep their signatures.
+- Rule: a scene without v2 content builds exactly the round-1 world, so v1
+  scenes render byte-identical. `crates/omni-scene/tests/golden/` is never
+  re-blessed; v2 goldens go in a new `tests/golden_v2/`. The spatial-test
+  bridge occlusion test stays required.
+
+## 8. External facade / C ABI v1 (`crates/omni-ffi`, ADR 0006)
+One opaque `OmniEngine*` (scene + simulation + camera + last frame). Symbols:
+`omni_abi_version`, `omni_status_name`, `omni_last_error_message`,
+`omni_engine_load_scene_path`, `omni_engine_load_scene_json`,
+`omni_engine_destroy`, `omni_engine_step`, `omni_engine_tick`,
+`omni_engine_set_input`, `omni_engine_camera_{pan,zoom,reset}`,
+`omni_engine_light_count`, `omni_engine_light_set`, `omni_engine_render`,
+`omni_engine_frame_size`, `omni_engine_frame_read_cells` (`OmniCell`, 16
+bytes), `omni_engine_frame_read_text` (same bytes as `CharacterFrame::to_text`).
+Status codes 0 OK, 1 NULL, 2 INVALID_ARG, 3 SCENE, 4 IO, 5
+BUFFER_TOO_SMALL, 6 NOT_FOUND, 7 PANIC, 99 UNIMPLEMENTED (skeleton only).
+Thread-local last error; checked lengths; `catch_unwind` at every entry; no
+unwinding into C++; destroy is null-safe. The facade calls `load_path`,
+`Simulation`, `Camera`, `render` — never a second renderer. C++ =
+header + move-only RAII; Python = ctypes package with context manager.
+Parity (F6): same scene/seed/input/steps → identical `frame_read_text` in
+Rust, C++ and Python.
+
+## 9. Ownership (four parallel packages + display + integrator)
+Each worker creates its own worktree: `git worktree add .worktrees/<dir>
+-b <branch> main` from the T1 commit (display keeps its existing one).
+No two workers edit one file; no shared index; workers never push or
+commit to main. A worker that needs a frozen signature changed reports a
+`question`; it does not edit integrator files.
+
+| Package / branch / worktree | Owns (edit) | Must not edit |
+|---|---|---|
+| Integrator (main) | `Cargo.toml`, `Cargo.lock`, `crates/*/Cargo.toml`, `omni-core/src/{lib,error,types,world}.rs`, `omni-scene/src/{lib,schema,error}.rs`, `omni-core/tests/api_shape*.rs`, `omni-scene/tests/api_shape.rs`, `docs/adr/**`, specs design/tasks, `docs/reports/**` acceptance/logs, `README.md` | — |
+| core-visual · `wt/vq-core` · `.worktrees/vq-core` | `omni-core/src/{shape,surface,light,shading,render,material,camera}.rs` (bodies + private helpers), new `omni-core/tests/visual_*.rs`, `examples/visual_probes.rs` (Rust-API probe renders), probe evidence under `docs/reports/visual-quality-prototype/probes/` | `rig.rs`, `simulation.rs`, `world.rs`, scene/CLI/desktop/assets |
+| content + rig · `wt/vq-content` · `.worktrees/vq-content` | `omni-core/src/rig.rs` (`pose`), `omni-core/src/simulation.rs` (walk distance, facing, `set_pose` calls only; existing collision behaviour unchanged), `omni-scene/src/{load,visual}.rs`, `omni-scene/tests/**` except `api_shape.rs` and `golden/`, `assets/**` (original models, v2 scenes, lamp on/off/blocked variants, second layout), `crates/omni-cli/**` (v2 via `load_path`, frame-sequence export), `examples/render_scene.rs`, evidence under `docs/reports/visual-quality-prototype/frames/` | core-visual files, `world.rs`, `tests/golden/` |
+| display · `wt/vq-display` · `.worktrees/vq-display` (already running) | `crates/omni-desktop/**` (fit/DPI, letterbox, whole-cell pan, `--dump-seq`; switch loading to `omni_scene::load_path` so v2 `uses` resolve) | everything else |
+| FFI + C++ · `wt/ffi-cpp` · `.worktrees/ffi-cpp` | `crates/omni-ffi/src/**`, `crates/omni-ffi/tests/**`, `bindings/cpp/**` (C header, RAII `omni.hpp`, example, build script, tests) | Cargo manifests (ask integrator), core/scene |
+| Python · `wt/py` · `.worktrees/py` | `bindings/python/**` (ctypes package, context manager, errors, example, tests, README) | everything else; works against the frozen §8 symbols, runs for real after `wt/ffi-cpp` merges |
+
+## 10. Integration order and checkpoints
+1. R2a checkpoint (core-visual, first): `Shape::intersect` for all five
+   primitives + carve, `raycast`, `render` using `visual_bounds` and a flat
+   per-part shade, v1 goldens unchanged. Integrator merges to main at once.
+2. Content works immediately on loader/validation/rig/simulation/asset JSON
+   (all compile against the frozen stubs), rebases on R2a, then tunes looks
+   with real frames.
+3. FFI/C++ merges whenever green (works on v1 scenes now). Python merges
+   after it, with real runs against the built library.
+4. Core-visual R2b: `irradiance`, `occluded`, `shade`. Display merges when
+   its V6 checks are recorded. Integrator merges serially, real-time commits,
+   records each in the execution log; first usable improved build gets a
+   non-moving tag per engine-delivery D6.
+5. A runnable entry point comes first: `cargo run --release -p omni-desktop
+   -- assets/scenes/<scene>.json` must keep working at every merge (the
+   supervisor checks real keyboard/mouse through the UI).
+
+## 11. Plan-review responses (`.local/review/vq-plan-review.md`)
+Reviewer algorithms and caps are suggestions; the bar is steering + requirements.
+| Point | Response |
+|---|---|
+| P1 content waits on core | Adopted: R2a checkpoint (§10.1). |
+| P2 owners of loader/rig/simulation/CLI | Adopted with change: CLI goes to content (display brief is desktop-only); table §9. |
+| P3 rig location | Adopted: `omni-core/src/rig.rs`, pose from walked distance (§6). |
+| P4 visual bounds | Adopted: `World::visual_bounds`, test in `api_shape_v2.rs`; render must use it. |
+| P5 v1 goldens | Adopted: byte-identical, never re-blessed, v2 goldens separate (§7). |
+| P6 light bound | Adopted: `MAX_LIGHTS` 8, radius, bounded shadow candidates; sample scenes must render `truncated == false`. |
+| P7 texture swim | Adopted in part: world-unit `feature`, whole-cell desktop pan (display), one-cell-pan shift test (core-visual); zoom judged by viewing. |
+| P8 native rules | Adopted: in ADR 0005. |
+| P9 desktop vs headless aspect | Adopted: scene `char_aspect` is the one source; desktop fits/letterboxes without clipping. |
+| P10 lamp toggle | Adopted: data variants (on/off/blocked scenes, content) plus runtime `Simulation::set_light` for FFI/desktop. |
+| P11 continuous evidence / real input | Adopted: CLI and desktop sequence export; supervisor (Codex) does real keyboard/mouse via the UI; scripted input reported separately. |
+| P12 reference access | Superseded: supervisor viewed the reference (`docs/reports/engine-delivery/visual-gap.md`). F2 needs a new-build comparison. |
+| P13 history/V9 | Adopted: prep docs committed first (7e0ad4e); reports/ADR owned by integrator. |
+| P14 palette vs RGB; parts not entities | Adopted (§4, ADR 0005). |

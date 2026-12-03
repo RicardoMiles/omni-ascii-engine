@@ -4,6 +4,7 @@ Status: ACTIVE. Supervisor Go Mode created 2026-12-03 21:16 UTC; no token budget
 
 - [x] D0 Activate expanded supervisor goal; update AGENTS/steering/current entry/roadmap and remove stage-only stop rules.
 - [ ] D1 Resume existing Kiro workers and persist plan-review report; freeze visual and external facade contracts/ownership. Approval timeouts observed, not code failures.
+  Freeze part done 2026-12-03 ~21:35 UTC (integrator chat-17, main): visual contracts + schema v2 + C ABI v1 skeleton (`crates/omni-ffi`), ADR 0005/0006 (0006 supersedes 0004 status), ownership table `.kiro/specs/visual-quality-prototype/design.md` §9 for wt/vq-core, wt/vq-content, wt/ffi-cpp, wt/py (+ wt/vq-display). Plan review persisted at `.local/review/vq-plan-review.md` (ignored dir; answers in design §11). Remaining: dispatch the four packages.
 - [ ] D2 Integrate V1–V9 visual work with actual viewed full/close/continuous evidence, including material variation, light/occlusion, non-box assets and readable animated character.
 - [ ] D3 Run FFI/C++ package, real scene example and errors/lifetime checks.
 - [ ] D4 Run Python package, same-core scene example and errors/close checks.
