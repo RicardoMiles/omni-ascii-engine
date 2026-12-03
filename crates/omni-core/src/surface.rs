@@ -72,6 +72,10 @@ pub fn raycast(world: &World, ray: &Ray, t_min: f32, t_max: f32) -> Option<Surfa
 /// so a composite asset can shadow itself. `ignore` is for callers such as
 /// a lamp housing that would otherwise block its own light. Only entities
 /// whose visual bounds meet the segment are tested.
+///
+/// Solid parts with an emissive material (`emissive > 0`: lamp glass, lit
+/// windows) do not block, so a light placed inside its glass shines out
+/// while the opaque housing (post, cap) still casts shadows.
 pub fn occluded(world: &World, from: Vec3, to: Vec3, ignore: Option<ObjectId>) -> bool {
     occluded_with(world, |e| world.visual_bounds(e.id), from, to, ignore)
 }
@@ -165,6 +169,9 @@ pub(crate) struct Posed<'w> {
     asset: &'w VisualAsset,
     object: ObjectId,
     frames: [PartFrame; MAX_PARTS],
+    /// Bit `i` set when part `i` is a solid with an emissive material
+    /// (lamp glass, lit window): it is drawn but does not block light.
+    glass: u64,
 }
 
 /// A boundary along the line where the CSG volume may begin.
@@ -190,6 +197,7 @@ impl<'w> Posed<'w> {
             pos: Vec3::ZERO,
         };
         let mut frames = [ident; MAX_PARTS];
+        let mut glass = 0u64;
         for (i, (part, slot)) in asset.parts().iter().zip(frames.iter_mut()).enumerate() {
             let (mut off, mut rot) = (part.offset, part.rotation);
             if let Some((walk, pose)) = rig {
@@ -209,6 +217,12 @@ impl<'w> Posed<'w> {
                     off.z += pose.lift;
                 }
             }
+            let emissive = world
+                .surface_material(part.material)
+                .is_some_and(|m| m.emissive > 0.0);
+            if part.role == PartRole::Solid && emissive {
+                glass |= 1 << i;
+            }
             let rot = (yaw * rot).normalize();
             *slot = PartFrame {
                 rot,
@@ -220,6 +234,7 @@ impl<'w> Posed<'w> {
             asset,
             object: e.id,
             frames,
+            glass,
         })
     }
 
@@ -238,10 +253,14 @@ impl<'w> Posed<'w> {
 
     /// Whether the volume is solid at parameter `t`: inside a solid span
     /// (closed) and inside no carve span (open).
-    fn solid_at(&self, spans: &[Option<Span>; MAX_PARTS], t: f32) -> bool {
+    /// Parts whose bit is set in `skip` count as empty.
+    fn solid_at(&self, spans: &[Option<Span>; MAX_PARTS], t: f32, skip: u64) -> bool {
         let mut solid = false;
-        for (part, s) in self.asset.parts().iter().zip(spans) {
+        for (i, (part, s)) in self.asset.parts().iter().zip(spans).enumerate() {
             let Some(s) = s else { continue };
+            if skip & (1 << i) != 0 {
+                continue;
+            }
             match part.role {
                 PartRole::Solid => solid |= s.t_in <= t && t <= s.t_out,
                 PartRole::Carve => {
@@ -295,7 +314,7 @@ impl<'w> Posed<'w> {
         self.spans(origin, dir, &mut spans);
         let mut best: Option<Candidate> = None;
         for c in self.candidates(&spans) {
-            if c.t < t_min || c.t > t_max || !self.solid_at(&spans, c.t + CSG_PROBE) {
+            if c.t < t_min || c.t > t_max || !self.solid_at(&spans, c.t + CSG_PROBE, 0) {
                 continue;
             }
             let better = best.is_none_or(|b| {
@@ -322,14 +341,16 @@ impl<'w> Posed<'w> {
         })
     }
 
-    /// Whether any solid volume lies in the open interval `(a, b)`.
+    /// Whether any light-blocking volume lies in the open interval `(a, b)`.
+    /// Emissive solid parts are skipped: a lamp's light sits inside its
+    /// glass, and glowing windows let their light out.
     fn blocks(&self, origin: Vec3, dir: Vec3, a: f32, b: f32) -> bool {
         let mut spans = [None; MAX_PARTS];
         self.spans(origin, dir, &mut spans);
         let blocked = std::iter::once(a)
             .chain(self.candidates(&spans).map(|c| c.t))
             .filter(|&t| t >= a && t < b)
-            .any(|t| self.solid_at(&spans, t + CSG_PROBE));
+            .any(|t| self.solid_at(&spans, t + CSG_PROBE, self.glass));
         blocked
     }
 }

@@ -10,7 +10,7 @@
 //! worker (wt/vq-core) owns `irradiance`.
 
 use crate::error::CoreError;
-use crate::surface::SurfaceHit;
+use crate::surface::{occluded_with, SurfaceHit};
 use crate::types::{check_scalar, check_vec3, Rgb, Vec3};
 use crate::world::World;
 
@@ -97,7 +97,59 @@ impl Ambient {
 
 /// Linear RGB light arriving at `hit` (ambient + point lights, falloff,
 /// N·L, shadows). Deterministic; never reads the character frame.
+///
+/// Per enabled light at distance `d`: `colour × intensity × falloff(d) ×
+/// max(N·L, 0)`, with `falloff(d) = (1 − (d/radius)²)²` (1 at the light,
+/// smoothly 0 at `radius`). Shadowed lights test the segment from
+/// `hit.pos + hit.normal * SHADOW_EPSILON` to the light with
+/// `occluded(.., None)`, so other parts of the same asset cast shadows too.
+/// A light buried inside solid geometry is therefore fully blocked: place
+/// lamp lights in open air (e.g. just in front of the glass).
 pub fn irradiance(world: &World, hit: &SurfaceHit) -> Vec3 {
-    let _ = (world, hit);
-    todo!("core-visual worker (wt/vq-core): ambient + point light sum")
+    irradiance_with(world, |e| world.visual_bounds(e.id), hit)
+}
+
+/// [`irradiance`] with visual bounds supplied by the caller (the renderer
+/// computes them once per frame).
+pub(crate) fn irradiance_with(
+    world: &World,
+    bounds: impl Fn(&crate::world::Entity) -> Option<crate::types::Aabb> + Copy,
+    hit: &SurfaceHit,
+) -> Vec3 {
+    let amb = world.ambient();
+    let mut total = rgb(amb.color) * amb.intensity;
+    for light in world.lights().iter().filter(|l| l.enabled) {
+        let to = light.pos - hit.pos;
+        let d = to.length();
+        if d >= light.radius {
+            continue;
+        }
+        let ndotl = if d > 1e-6 {
+            hit.normal.dot(to / d)
+        } else {
+            1.0
+        };
+        if ndotl <= 0.0 {
+            continue;
+        }
+        let x = d / light.radius;
+        let falloff = (1.0 - x * x) * (1.0 - x * x);
+        let amount = light.intensity * falloff * ndotl;
+        if amount <= 0.0 {
+            continue;
+        }
+        if light.shadows {
+            let start = hit.pos + hit.normal * SHADOW_EPSILON;
+            if occluded_with(world, bounds, start, light.pos, None) {
+                continue;
+            }
+        }
+        total += rgb(light.color) * amount;
+    }
+    total
+}
+
+/// Colour as linear `0..=1` per channel.
+fn rgb(c: Rgb) -> Vec3 {
+    Vec3::new(f32::from(c.r), f32::from(c.g), f32::from(c.b)) / 255.0
 }

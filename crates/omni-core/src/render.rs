@@ -8,6 +8,7 @@ use std::ops::Range;
 
 use crate::camera::Camera;
 use crate::frame::{Cell, CharacterFrame};
+use crate::light::irradiance_with;
 use crate::surface::{Posed, SurfaceHit};
 use crate::types::{Aabb, Face, GridSize, Rgb, Vec3};
 use crate::world::{Limits, World};
@@ -196,19 +197,19 @@ fn shade_visual_cells(
     }
 }
 
-/// Glyph and colours for a visual surface hit.
+/// Glyph and colours for a visual surface hit: light arriving at the 3D
+/// point, then the part's procedural material.
 fn shade_hit(
     world: &World,
-    _bounds: &[Option<Aabb>],
+    bounds: &[Option<Aabb>],
     hit: &SurfaceHit,
     background: Cell,
 ) -> (u8, Rgb, Rgb) {
     let Some(mat) = hit.material.and_then(|m| world.surface_material(m)) else {
         return (b'?', background.fg, background.bg);
     };
-    // R2a: flat per-part shade (densest ramp glyph, fully lit colour).
-    let glyph = mat.ramp.last().copied().unwrap_or(b'?');
-    (glyph, mat.lit, mat.bg)
+    let light = irradiance_with(world, |e| bounds.get(e.id.index()).copied().flatten(), hit);
+    mat.shade(hit, light)
 }
 
 /// Words in the visible-object bitset: one bit per possible entity.
