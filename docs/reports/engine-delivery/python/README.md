@@ -30,6 +30,20 @@ No performance measured.
 Compare any two frames: `python -m omni_ascii.compare A B` (`.cells` or
 omni-cli JSON; exit 0 = identical in every byte).
 
+## Current status (see `commands.log` for the run this describes)
+
+- `spatial-test` (v1, controlled character): full-cell and text parity with
+  Rust: IDENTICAL. Movement, pan, zoom, reset, error and close checks pass.
+- `lantern` (v2 fixture from `crates/omni-desktop/tests/fixtures/v2-uses`,
+  external `uses` asset library + one point light, no controlled entity):
+  loads through `uses`; full-cell and text parity with Rust: IDENTICAL.
+  **Lamp off/on gives identical frames**: the renderer on this base does
+  not use lights yet (`omni-core/src/render.rs` has no light term), so
+  `test_light_toggle_changes_frame` FAILS. This is the honest gate; it
+  should pass once the core lighting work is integrated.
+- A v2 scene in `assets/scenes` with a character and lamp does not exist on
+  this base yet; rerun `run_evidence.sh` when it does.
+
 ## Limits
 
 - The Rust reference is `omni-cli`, which has no camera or light flags, so

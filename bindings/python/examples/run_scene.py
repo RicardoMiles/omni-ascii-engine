@@ -4,7 +4,8 @@ Scenario (mirror it exactly in Rust/C++ for F6 parity):
   1. load the scene file (its own `seed`; the ABI has no seed override)
   2. set_input(id, MOVE) for every controlled entity, step STEPS, render -> "moved"
   3. if the scene has lights: light_set(0, off, INTENSITY), render -> "lamp-off";
-     light_set(0, on, INTENSITY), render -> "lamp-on"
+     light_set(0, on, INTENSITY), render -> "lamp-on" (INTENSITY defaults to
+     the scene's light 0 intensity, so "lamp-on" should equal "moved")
   4. camera_pan(PAN), render -> "pan"; camera_zoom(ZOOM), render -> "zoom";
      camera_reset(), render -> "reset"
   5. error case: set_input(unknown id) must raise NotFoundError; the engine
@@ -42,6 +43,13 @@ def controlled_ids(scene_path: Path) -> list[int]:
     ]
 
 
+def light0_intensity(scene_path: Path) -> float | None:
+    """Scene intensity of light 0, used to switch it back on unchanged.
+    shortcut: read from the scene JSON because ABI v1 has no light getter."""
+    lights = json.loads(scene_path.read_text(encoding="utf-8")).get("lights") or []
+    return float(lights[0].get("intensity", 1.0)) if lights else None
+
+
 def floats(s: str) -> list[float]:
     return [float(v) for v in s.split(",")]
 
@@ -54,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--move", type=floats, default=[1.0, 0.0, 0.0], help="X,Y,Z")
     ap.add_argument("--pan", type=floats, default=[4.0, -2.0], help="DX,DY cells")
     ap.add_argument("--zoom", type=float, default=1.5)
-    ap.add_argument("--intensity", type=float, default=1.0)
+    ap.add_argument("--intensity", type=float, default=None, help="default: scene light 0")
     args = ap.parse_args(argv)
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -72,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         log.append(f"render -> {name} tick={eng.tick()} {w}x{h}")
 
     ids = controlled_ids(args.scene)
+    if args.intensity is None:
+        args.intensity = light0_intensity(args.scene)
     eng = Engine.load_path(args.scene)
     with eng:
         log.append(f"load {args.scene} lights={eng.light_count()} controlled={ids}")
@@ -85,6 +95,9 @@ def main(argv: list[str] | None = None) -> int:
             snap(eng, "lamp-off")
             eng.light_set(0, True, args.intensity)
             snap(eng, "lamp-on")
+            cells = {k: (args.out / f"{k}.cells").read_bytes() for k in ("moved", "lamp-off", "lamp-on")}
+            log.append(f"lamp-off differs from lamp-on: {cells['lamp-off'] != cells['lamp-on']}")
+            log.append(f"lamp-on equals moved (light restored): {cells['lamp-on'] == cells['moved']}")
 
         eng.camera_pan(*args.pan)
         snap(eng, "pan")

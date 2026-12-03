@@ -10,8 +10,8 @@ import math
 import unittest
 from ctypes import byref, c_size_t
 
-from _support import V1_SCENE, needs_engine, scenes
-from run_scene import controlled_ids
+from _support import V1_SCENE, V2_MISSING_LIB_SCENE, V2_USES_SCENE, needs_engine, scenes
+from run_scene import controlled_ids, light0_intensity
 
 import omni_ascii
 from omni_ascii import Engine
@@ -53,11 +53,22 @@ class LoadErrorTests(unittest.TestCase):
         e = self.assert_error(omni_ascii.OmniError, lambda: Engine.load_json(b"\xff\xfe{}"))
         self.assertIn(type(e), (omni_ascii.InvalidArgumentError, omni_ascii.SceneError))
 
+    @unittest.skipUnless(V2_MISSING_LIB_SCENE.is_file(), "v2 fixture missing")
+    def test_v2_missing_asset_library(self):
+        e = self.assert_error(omni_ascii.OmniError, lambda: Engine.load_path(V2_MISSING_LIB_SCENE))
+        self.assertIn(type(e), (omni_ascii.OmniIOError, omni_ascii.SceneError))
+        self.assertIn("missing-lib.json", e.message)
+
+    @unittest.skipUnless(V2_USES_SCENE.is_file(), "v2 fixture missing")
+    def test_v2_uses_not_resolved_from_json(self):
+        # load_json does not resolve `uses`, so the asset reference fails.
+        self.assert_error(omni_ascii.SceneError, lambda: Engine.load_json(V2_USES_SCENE.read_text()))
+
     def test_load_json_matches_load_path_for_v1(self):
         with Engine.load_path(V1_SCENE) as a, Engine.load_json(V1_SCENE.read_text()) as b:
             a.render()
             b.render()
-            self.assertEqual(a.cells_bytes(), b.cells_bytes())
+            self.assertTrue(a.cells_bytes() == b.cells_bytes(), "frames differ")
 
 
 @needs_engine
@@ -230,7 +241,7 @@ class DeterminismAndControlTests(unittest.TestCase):
             with self.subTest(scene=scene.name), run(scene, 45) as a, run(scene, 45) as b:
                 self.assertEqual(a.tick(), 45)
                 self.assertEqual(a.frame_size(), b.frame_size())
-                self.assertEqual(a.cells_bytes(), b.cells_bytes())
+                self.assertTrue(a.cells_bytes() == b.cells_bytes(), "frames differ")
                 self.assertEqual(a.text(), b.text())
 
     def test_movement_changes_frame(self):
@@ -238,7 +249,7 @@ class DeterminismAndControlTests(unittest.TestCase):
             if not controlled_ids(scene):
                 continue
             with self.subTest(scene=scene.name), run(scene, 0) as still, run(scene, 60) as moved:
-                self.assertNotEqual(still.cells_bytes(), moved.cells_bytes())
+                self.assertTrue(still.cells_bytes() != moved.cells_bytes(), "movement did not change the frame")
 
     def test_camera_pan_zoom_reset(self):
         for scene in scenes():
@@ -252,9 +263,9 @@ class DeterminismAndControlTests(unittest.TestCase):
                 zoomed = eng.cells_bytes()
                 eng.camera_reset()
                 eng.render()
-                self.assertNotEqual(base, panned)
-                self.assertNotEqual(panned, zoomed)
-                self.assertEqual(base, eng.cells_bytes())
+                self.assertTrue(base != panned, "pan did not change the frame")
+                self.assertTrue(panned != zoomed, "zoom did not change the frame")
+                self.assertTrue(base == eng.cells_bytes(), "reset did not restore the frame")
 
     def test_light_toggle_changes_frame(self):
         lit = [s for s in scenes() if self._lights(s)]
@@ -263,12 +274,13 @@ class DeterminismAndControlTests(unittest.TestCase):
         for scene in lit:
             with self.subTest(scene=scene.name), run(scene, 0) as eng:
                 on = eng.cells_bytes()
-                eng.light_set(0, False, 1.0)
+                eng.light_set(0, False, light0_intensity(scene))
                 eng.render()
                 off = eng.cells_bytes()
-                eng.light_set(0, True, 1.0)
+                eng.light_set(0, True, light0_intensity(scene))
                 eng.render()
-                self.assertNotEqual(on, off)
+                self.assertTrue(on != off, "light 0 off did not change the frame")
+                self.assertTrue(on == eng.cells_bytes(), "light 0 back on did not restore the frame")
 
     @staticmethod
     def _lights(scene) -> int:

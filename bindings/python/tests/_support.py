@@ -12,6 +12,11 @@ PY_ROOT = Path(__file__).resolve().parents[1]
 REPO = PY_ROOT.parents[1]
 SCENES = REPO / "assets" / "scenes"
 V1_SCENE = SCENES / "spatial-test.json"
+# v2 fixture with an external `uses` asset library and one point light
+# (owned by omni-desktop tests; read only here).
+V2_FIXTURES = REPO / "crates" / "omni-desktop" / "tests" / "fixtures" / "v2-uses" / "scenes"
+V2_USES_SCENE = V2_FIXTURES / "lantern.json"
+V2_MISSING_LIB_SCENE = V2_FIXTURES / "missing-lib.json"
 
 sys.path.insert(0, str(PY_ROOT))
 sys.path.insert(0, str(PY_ROOT / "examples"))
@@ -57,4 +62,6 @@ def v2_scenes() -> list[Path]:
 
 
 def scenes() -> list[Path]:
-    return [V1_SCENE, *v2_scenes()]
+    """v1 smoke scene, every v2 scene in assets/scenes, and the v2 `uses` fixture."""
+    extra = [V2_USES_SCENE] if V2_USES_SCENE.is_file() else []
+    return [V1_SCENE, *v2_scenes(), *extra]

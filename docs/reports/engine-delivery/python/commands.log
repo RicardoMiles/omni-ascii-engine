@@ -1,0 +1,99 @@
+$ cargo build -p omni-ffi --release -j 4 --locked
+   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-core)
+   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-scene)
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-ffi)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.38s
+$ cargo build -p omni-cli --release -j 4 --locked
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/pip install -q -e bindings/python
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3
+[notice] To update, run: python3.12 -m pip install --upgrade pip
+$ sh -c cd /tmp && '/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python' -c 'import omni_ascii as o; print(o.__file__, "abi", o.abi_version(), o.library_path())'
+/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/bindings/python/omni_ascii/__init__.py abi 1 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/target/release/libomni_ffi.dylib
+$ sh -c cd bindings/python && '/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python' -m unittest discover -s tests -v
+test_null_out_pointers_are_errors (test_engine.BufferTests.test_null_out_pointers_are_errors) ... ok
+test_raw_too_small_buffers_report_size_and_write_nothing (test_engine.BufferTests.test_raw_too_small_buffers_report_size_and_write_nothing) ... ok
+test_sizes_and_text_matches_cells (test_engine.BufferTests.test_sizes_and_text_matches_cells) ... ok
+test_failed_call_does_not_change_tick (test_engine.CallErrorTests.test_failed_call_does_not_change_tick) ... ok
+test_non_finite_camera_and_input (test_engine.CallErrorTests.test_non_finite_camera_and_input) ... ok
+test_out_of_range_ints_rejected_in_python (test_engine.CallErrorTests.test_out_of_range_ints_rejected_in_python) ... ok
+test_unknown_object_and_light (test_engine.CallErrorTests.test_unknown_object_and_light) ... ok
+test_camera_pan_zoom_reset (test_engine.DeterminismAndControlTests.test_camera_pan_zoom_reset) ... ok
+test_light_toggle_changes_frame (test_engine.DeterminismAndControlTests.test_light_toggle_changes_frame) ... 
+  test_light_toggle_changes_frame (test_engine.DeterminismAndControlTests.test_light_toggle_changes_frame) (scene='lantern.json') ... FAIL
+test_movement_changes_frame (test_engine.DeterminismAndControlTests.test_movement_changes_frame) ... ok
+test_same_ops_same_frame (test_engine.DeterminismAndControlTests.test_same_ops_same_frame) ... ok
+test_close_twice_and_use_after_close (test_engine.LifetimeTests.test_close_twice_and_use_after_close) ... ok
+test_context_manager_closes_once_even_on_error (test_engine.LifetimeTests.test_context_manager_closes_once_even_on_error) ... ok
+test_repeated_create_render_destroy (test_engine.LifetimeTests.test_repeated_create_render_destroy) ... ok
+test_unclosed_engine_is_finalized (test_engine.LifetimeTests.test_unclosed_engine_is_finalized) ... ok
+test_empty_path (test_engine.LoadErrorTests.test_empty_path) ... ok
+test_invalid_json (test_engine.LoadErrorTests.test_invalid_json) ... ok
+test_invalid_scene (test_engine.LoadErrorTests.test_invalid_scene) ... ok
+test_invalid_utf8 (test_engine.LoadErrorTests.test_invalid_utf8) ... ok
+test_load_json_matches_load_path_for_v1 (test_engine.LoadErrorTests.test_load_json_matches_load_path_for_v1) ... ok
+test_missing_file (test_engine.LoadErrorTests.test_missing_file) ... ok
+test_v2_missing_asset_library (test_engine.LoadErrorTests.test_v2_missing_asset_library) ... ok
+test_v2_uses_not_resolved_from_json (test_engine.LoadErrorTests.test_v2_uses_not_resolved_from_json) ... ok
+test_each_status_maps_to_its_exception (test_native.ErrorMappingTests.test_each_status_maps_to_its_exception) ... ok
+test_stdlib_bases (test_native.ErrorMappingTests.test_stdlib_bases) ... ok
+test_unknown_status_is_base_error (test_native.ErrorMappingTests.test_unknown_status_is_base_error) ... ok
+test_cell_layout_matches_abi (test_native.LayoutTests.test_cell_layout_matches_abi) ... ok
+test_declares_exactly_the_v1_symbols (test_native.LayoutTests.test_declares_exactly_the_v1_symbols) ... ok
+test_abi_version (test_native.LibraryTests.test_abi_version) ... ok
+test_engine_cannot_be_constructed_directly (test_native.LibraryTests.test_engine_cannot_be_constructed_directly) ... ok
+test_nul_in_path_rejected_before_call (test_native.LibraryTests.test_nul_in_path_rejected_before_call) ... ok
+test_status_names (test_native.LibraryTests.test_status_names) ... ok
+test_full_frame_matches_rust (test_parity.RustCliParityTests.test_full_frame_matches_rust) ... ok
+
+======================================================================
+FAIL: test_light_toggle_changes_frame (test_engine.DeterminismAndControlTests.test_light_toggle_changes_frame) (scene='lantern.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/bindings/python/tests/test_engine.py", line 282, in test_light_toggle_changes_frame
+    self.assertTrue(on != off, "light 0 off did not change the frame")
+AssertionError: False is not true : light 0 off did not change the frame
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.605s
+
+FAILED (failures=1)
+UNITTEST FAILED (exit 1)
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/spatial-test.json --out docs/reports/engine-delivery/python/spatial-test --steps 60 --move 1,0,0
+load assets/scenes/spatial-test.json lights=0 controlled=[4]
+render -> moved tick=60 160x90
+render -> pan tick=60 160x90
+render -> zoom tick=60 160x90
+render -> reset tick=60 160x90
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 160x90
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 5 frames to docs/reports/engine-delivery/python/spatial-test
+$ target/release/omni-cli render assets/scenes/spatial-test.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/spatial-test/rust-moved.json
+$ target/release/omni-cli render assets/scenes/spatial-test.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/spatial-test/rust-moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/spatial-test/rust-moved.json docs/reports/engine-delivery/python/spatial-test/moved.cells
+IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 2918, 'with_object': 2918, 'finite_depth': 2918, 'distinct_fg': 10, 'distinct_bg': 1, 'distinct_objects': 20}
+$ cmp docs/reports/engine-delivery/python/spatial-test/rust-moved.txt docs/reports/engine-delivery/python/spatial-test/moved.txt
+text identical: docs/reports/engine-delivery/python/spatial-test/rust-moved.txt == docs/reports/engine-delivery/python/spatial-test/moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --out docs/reports/engine-delivery/python/lantern --steps 60 --move 1,0,0
+load crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json lights=1 controlled=[]
+render -> moved tick=60 160x90
+render -> lamp-off tick=60 160x90
+render -> lamp-on tick=60 160x90
+lamp-off differs from lamp-on: False
+lamp-on equals moved (light restored): True
+render -> pan tick=60 160x90
+render -> zoom tick=60 160x90
+render -> reset tick=60 160x90
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 160x90
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to docs/reports/engine-delivery/python/lantern
+$ target/release/omni-cli render crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/lantern/rust-moved.json
+$ target/release/omni-cli render crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/lantern/rust-moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/lantern/rust-moved.json docs/reports/engine-delivery/python/lantern/moved.cells
+IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 776, 'with_object': 776, 'finite_depth': 776, 'distinct_fg': 2, 'distinct_bg': 1, 'distinct_objects': 2}
+$ cmp docs/reports/engine-delivery/python/lantern/rust-moved.txt docs/reports/engine-delivery/python/lantern/moved.txt
+text identical: docs/reports/engine-delivery/python/lantern/rust-moved.txt == docs/reports/engine-delivery/python/lantern/moved.txt
+OK

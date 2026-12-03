@@ -1,0 +1,136 @@
+{
+  "scene": "crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json",
+  "library": "/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/target/release/libomni_ffi.dylib",
+  "python": "3.12.8",
+  "platform": "Darwin 25.6.0 arm64",
+  "params": {
+    "steps": 60,
+    "move": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "controlled_ids": [],
+    "pan": [
+      4.0,
+      -2.0
+    ],
+    "zoom": 1.5,
+    "intensity": 3.0
+  },
+  "frames": {
+    "moved": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 776,
+      "with_object": 776,
+      "finite_depth": 776,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    },
+    "lamp-off": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 776,
+      "with_object": 776,
+      "finite_depth": 776,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    },
+    "lamp-on": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 776,
+      "with_object": 776,
+      "finite_depth": 776,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    },
+    "pan": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 776,
+      "with_object": 776,
+      "finite_depth": 776,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    },
+    "zoom": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 1748,
+      "with_object": 1748,
+      "finite_depth": 1748,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    },
+    "reset": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 776,
+      "with_object": 776,
+      "finite_depth": 776,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    },
+    "after-error": {
+      "tick": 60,
+      "size": [
+        160,
+        90
+      ],
+      "cells": 14400,
+      "glyph_non_space": 776,
+      "with_object": 776,
+      "finite_depth": 776,
+      "distinct_fg": 2,
+      "distinct_bg": 1,
+      "distinct_objects": 2
+    }
+  },
+  "after_error_equals_reset": true,
+  "log": [
+    "load crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json lights=1 controlled=[]",
+    "render -> moved tick=60 160x90",
+    "render -> lamp-off tick=60 160x90",
+    "render -> lamp-on tick=60 160x90",
+    "lamp-off differs from lamp-on: False",
+    "lamp-on equals moved (light restored): True",
+    "render -> pan tick=60 160x90",
+    "render -> zoom tick=60 160x90",
+    "render -> reset tick=60 160x90",
+    "error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)",
+    "render -> after-error tick=60 160x90",
+    "use after close: EngineClosedError ENGINE_CLOSED: engine is closed"
+  ]
+}

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Reproduce the Python binding evidence (F5/F6) from a clean checkout.
 # Usage: bindings/python/run_evidence.sh [scene.json ...]
-# Default scenes: assets/scenes/spatial-test.json plus every "version": 2 scene.
+# Default scenes: assets/scenes/spatial-test.json, every "version": 2 scene there,
+# and the v2 `uses` + light fixture from omni-desktop tests.
 # Writes docs/reports/engine-delivery/python/; needs cargo and python3 only
 # (pip fetches setuptools once for the editable install).
 set -euo pipefail
@@ -22,6 +23,8 @@ for p in sorted(glob.glob("assets/scenes/*.json")):
     try:
         if json.load(open(p)).get("version") == 2: print(p)
     except Exception: pass')
+  FIX=crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json
+  [ -f "$FIX" ] && SCENES+=("$FIX")
 fi
 
 {
@@ -41,7 +44,8 @@ run "$VENV/bin/pip" install -q -e bindings/python
 PY="$VENV/bin/python"
 # Import from outside the source tree to prove the installed package resolves.
 run sh -c "cd /tmp && '$PY' -c 'import omni_ascii as o; print(o.__file__, \"abi\", o.abi_version(), o.library_path())'"
-run sh -c "cd bindings/python && '$PY' -m unittest discover -s tests -v"
+# Test failures are recorded, not fatal, so the scenario evidence still runs.
+run sh -c "cd bindings/python && '$PY' -m unittest discover -s tests -v" || echo "UNITTEST FAILED (exit $?)" | tee -a "$LOG"
 
 for scene in "${SCENES[@]}"; do
   name="$(basename "$scene" .json)"
