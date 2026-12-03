@@ -99,8 +99,8 @@
   {
    "id": "grass-ground",
    "ramp": " .,:;",
-   "dark": "#06100a",
-   "lit": "#5a8a42",
+   "dark": "#050a08",
+   "lit": "#40603c",
    "pattern": {
     "type": "strands"
    },

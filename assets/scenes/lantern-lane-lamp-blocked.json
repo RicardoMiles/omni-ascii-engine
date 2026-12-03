@@ -129,32 +129,11 @@
      ]
     }
    ]
-  },
-  {
-   "id": "yard",
-   "parts": [
-    {
-     "shape": {
-      "type": "box",
-      "half": [
-       2.4,
-       1.4,
-       0.05
-      ]
-     },
-     "surface": "dirt",
-     "offset": [
-      0,
-      0,
-      0.05
-     ]
-    }
-   ]
   }
  ],
  "ambient": {
-  "color": "#5a6ea8",
-  "intensity": 0.62
+  "color": "#4e66b4",
+  "intensity": 0.22
  },
  "lights": [
   {
@@ -165,8 +144,8 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.8,
-   "radius": 3.6
+   "intensity": 1.0,
+   "radius": 3.0
   },
   {
    "id": "win-right",
@@ -176,8 +155,8 @@
     1.55
    ],
    "color": "#ffa850",
-   "intensity": 1.8,
-   "radius": 3.6
+   "intensity": 1.0,
+   "radius": 3.0
   },
   {
    "id": "win-side",
@@ -187,8 +166,8 @@
     1.6
    ],
    "color": "#ffa850",
-   "intensity": 1.8,
-   "radius": 3.6
+   "intensity": 1.0,
+   "radius": 3.0
   },
   {
    "id": "lamp-door",
@@ -198,8 +177,8 @@
     2.2
    ],
    "color": "#ffb060",
-   "intensity": 4.5,
-   "radius": 8.5,
+   "intensity": 1.8,
+   "radius": 6.5,
    "enabled": true
   },
   {
@@ -210,8 +189,8 @@
     2.2
    ],
    "color": "#ffb060",
-   "intensity": 4.5,
-   "radius": 8.5,
+   "intensity": 1.8,
+   "radius": 6.5,
    "enabled": true
   },
   {
@@ -222,8 +201,8 @@
     2.2
    ],
    "color": "#ffb060",
-   "intensity": 3.6,
-   "radius": 7.0,
+   "intensity": 1.4,
+   "radius": 5.5,
    "enabled": true
   }
  ],
@@ -280,24 +259,6 @@
    "kind": "decor",
    "visual": {
     "asset": "path-lane"
-   }
-  },
-  {
-   "id": "yard",
-   "material": "none",
-   "min": [
-    13.1,
-    4.6,
-    -0.09000000000000001
-   ],
-   "max": [
-    17.9,
-    7.4,
-    0.01
-   ],
-   "kind": "decor",
-   "visual": {
-    "asset": "yard"
    }
   },
   {

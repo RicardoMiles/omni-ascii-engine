@@ -111,7 +111,7 @@ SURFACES = [
     surface("chimney-brick", ".:=+#", "#120c0c", "#8a4e40", bricks(0.3, 0.15),
             feature=0.2, variation=0.5, seed=17),
     # Ground and nature
-    surface("grass-ground", " .,:;", "#06100a", "#5a8a42", STRANDS,
+    surface("grass-ground", " .,:;", "#050a08", "#40603c", STRANDS,
             feature=0.35, variation=0.35, seed=21, anchor="world"),
     surface("path-stone", ".,:;-=+", "#0e0e10", "#a89c88", bricks(0.6, 0.4),
             feature=0.3, variation=0.45, seed=22, anchor="world"),

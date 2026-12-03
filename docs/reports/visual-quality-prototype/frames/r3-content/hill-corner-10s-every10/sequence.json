@@ -1,0 +1,990 @@
+{
+  "build": "release",
+  "camera": {
+    "char_aspect": 2.0,
+    "pitch_deg": 35.263999938964844,
+    "target": [
+      8.0,
+      7.400000095367432,
+      1.7999999523162842
+    ],
+    "yaw_deg": 45.0,
+    "zoom": 18.0
+  },
+  "every": 10,
+  "fixed_dt": 0.01666666753590107,
+  "follow": null,
+  "frames": 600,
+  "grid": {
+    "height": 68,
+    "width": 240
+  },
+  "scene": "hill-corner",
+  "scene_path": "assets/scenes/hill-corner.json",
+  "schema": "omni-sequence",
+  "seed": 4401,
+  "steps_per_frame": 1,
+  "version": 1,
+  "written": [
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000001.txt",
+      "frame": 1,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 1
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000011.txt",
+      "frame": 11,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 11
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000021.txt",
+      "frame": 21,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 21
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000031.txt",
+      "frame": 31,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 31
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000041.txt",
+      "frame": 41,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 41
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000051.txt",
+      "frame": 51,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 51
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000061.txt",
+      "frame": 61,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 61
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000071.txt",
+      "frame": 71,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 71
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000081.txt",
+      "frame": 81,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 81
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000091.txt",
+      "frame": 91,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 91
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000101.txt",
+      "frame": 101,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 101
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000111.txt",
+      "frame": 111,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 111
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000121.txt",
+      "frame": 121,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 121
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000131.txt",
+      "frame": 131,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 131
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000141.txt",
+      "frame": 141,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 141
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000151.txt",
+      "frame": 151,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 151
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000161.txt",
+      "frame": 161,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 161
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000171.txt",
+      "frame": 171,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 171
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000181.txt",
+      "frame": 181,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 181
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000191.txt",
+      "frame": 191,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 191
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000201.txt",
+      "frame": 201,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 201
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000211.txt",
+      "frame": 211,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 211
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000221.txt",
+      "frame": 221,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 221
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000231.txt",
+      "frame": 231,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 231
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000241.txt",
+      "frame": 241,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 241
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000251.txt",
+      "frame": 251,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 251
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000261.txt",
+      "frame": 261,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 261
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000271.txt",
+      "frame": 271,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 271
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000281.txt",
+      "frame": 281,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 281
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000291.txt",
+      "frame": 291,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 291
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000301.txt",
+      "frame": 301,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 301
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000311.txt",
+      "frame": 311,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 311
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000321.txt",
+      "frame": 321,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 321
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000331.txt",
+      "frame": 331,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 331
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000341.txt",
+      "frame": 341,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56602,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 341
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000351.txt",
+      "frame": 351,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56602,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 351
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000361.txt",
+      "frame": 361,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 361
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000371.txt",
+      "frame": 371,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 371
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000381.txt",
+      "frame": 381,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 381
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000391.txt",
+      "frame": 391,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 391
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000401.txt",
+      "frame": 401,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 401
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000411.txt",
+      "frame": 411,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 411
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000421.txt",
+      "frame": 421,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 421
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000431.txt",
+      "frame": 431,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 431
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000441.txt",
+      "frame": 441,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 441
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000451.txt",
+      "frame": 451,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 451
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000461.txt",
+      "frame": 461,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 461
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000471.txt",
+      "frame": 471,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 471
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000481.txt",
+      "frame": 481,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 481
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000491.txt",
+      "frame": 491,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 491
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000501.txt",
+      "frame": 501,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 501
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000511.txt",
+      "frame": 511,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 511
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000521.txt",
+      "frame": 521,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 521
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000531.txt",
+      "frame": 531,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 531
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000541.txt",
+      "frame": 541,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 541
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000551.txt",
+      "frame": 551,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 551
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000561.txt",
+      "frame": 561,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 561
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000571.txt",
+      "frame": 571,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 571
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000581.txt",
+      "frame": 581,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 581
+    },
+    {
+      "camera_target": [
+        8.0,
+        7.400000095367432,
+        1.7999999523162842
+      ],
+      "file": "frame_000591.txt",
+      "frame": 591,
+      "stats": {
+        "cells_hit": 16320,
+        "ray_tests": 56738,
+        "truncated": false,
+        "visible_objects": 16
+      },
+      "tick": 591
+    }
+  ]
+}

@@ -85,7 +85,7 @@ def place(scene, id, asset, centre, size, z0=0.0, yaw=0, kind="solid", motion=No
     scene["entities"].append(e)
 
 
-def lamp(scene, id, centre, intensity=4.5, radius=8.5, enabled=True):
+def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True):
     place(scene, id, "lamp-post", centre, LAMP)
     scene["lights"].append({"id": id, "pos": [centre[0] + LANTERN_OFFSET[0], centre[1] + LANTERN_OFFSET[1],
                                     LANTERN_OFFSET[2]],
@@ -93,7 +93,7 @@ def lamp(scene, id, centre, intensity=4.5, radius=8.5, enabled=True):
                             "enabled": enabled})
 
 
-def window_light(scene, id, pos, intensity=1.8, radius=3.6):
+def window_light(scene, id, pos, intensity=1.0, radius=3.0):
     scene["lights"].append({"id": id, "pos": list(pos), "color": "#ffa850",
                             "intensity": intensity, "radius": radius})
 
@@ -120,11 +120,10 @@ def lantern_lane():
         "lantern-lane", 1203, (-4, -4, -1), (26, 24, 12),
         {"target": [9.8, 6.0, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 20.0,
          "char_aspect": 2},
-        {"color": "#5a6ea8", "intensity": 0.62})
+        {"color": "#4e66b4", "intensity": 0.22})
     slab(s, "ground", "grass-ground", (11, 10), (14, 13))
     slab(s, "path-door", "path-stone", (8, 6.2), (0.8, 3.6), top=0.02, depth=0.1)
     slab(s, "path-lane", "path-stone", (11.4, 2.4), (6.6, 0.8), top=0.02, depth=0.1)
-    slab(s, "yard", "dirt", (15.5, 6.0), (2.4, 1.4), top=0.01, depth=0.1)
     # House front (-Y face) at y = 10; footprint 6 × 4.8.
     place(s, "house", "steep-house", (8, 12.4), (6.0, 4.8, 3.4))
     window_light(s, "win-left", (6.25, 9.45, 1.55))
@@ -134,7 +133,7 @@ def lantern_lane():
     place(s, "crates", "crate-stack", (11.8, 9.0), (0.9, 0.9, 1.7))
     lamp(s, "lamp-door", (9.6, 6.4))
     lamp(s, "lamp-lane", (5.6, 2.2))
-    lamp(s, "lamp-terrace", (16.9, 7.4), intensity=3.6, radius=7.0)
+    lamp(s, "lamp-terrace", (16.9, 7.4), intensity=1.4, radius=5.5)
     place(s, "tree-west", "broadleaf-tree", (2.2, 14.6), (0.4, 0.4, 2.2))
     place(s, "tree-east", "broadleaf-tree", (19.0, 13.0), (0.4, 0.4, 2.2))
     place(s, "pine-0", "conifer", (0.6, 7.5), (0.3, 0.3, 1.0))
@@ -176,7 +175,7 @@ def hill_corner():
         "hill-corner", 4401, (-4, -4, -1), (24, 24, 12),
         {"target": [8.0, 7.4, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 18.0,
          "char_aspect": 2},
-        {"color": "#566aa4", "intensity": 0.6})
+        {"color": "#4e66b4", "intensity": 0.22})
     slab(s, "ground", "grass-ground", (10, 10), (13, 13))
     slab(s, "square", "path-stone", (7.5, 6.5), (3.5, 3.0), top=0.02, depth=0.1)
     # House A faces -Y at the back; house B is turned 90° so its front
@@ -187,7 +186,7 @@ def hill_corner():
     place(s, "house-b", "steep-house", (15.6, 6.0), (4.8, 6.0, 3.4), yaw=-90)
     window_light(s, "b-win", (13.65, 4.25, 1.55))
     place(s, "terrace", "terrace", (4.0, 11.2), (3.2, 2.2, 1.65))
-    lamp(s, "lamp-square", (5.2, 5.0), intensity=2.8)
+    lamp(s, "lamp-square", (5.2, 5.0), intensity=2.0)
     for i, x in enumerate((0.5, 2.0, 3.5)):
         place(s, f"pine-{i}", "conifer", (x, 2.0 + i * 0.4), (0.3, 0.3, 1.0))
     place(s, "tree", "broadleaf-tree", (18.5, 13.5), (0.4, 0.4, 2.2))
