@@ -8,6 +8,6 @@
 | `p3-lamp-off.txt` / `.ansi` | lamp off (ambient only) | (-0.50, -2.50, 1.00) | 9 | 120x60 | 5099 cells hit, 6 objects |
 | `p3-lamp-blocked.txt` / `.ansi` | lamp on, solid crate between lamp and the wall/ground to its right | (-0.50, -2.50, 1.00) | 9 | 120x60 | 5099 cells hit, 7 objects |
 
-Lamp comparison (same camera, same grid): on vs off: 1303 of 7200 cells differ in glyph or colour, mean fg brightness on 81.8 / off 71.1; on vs blocked: 72 cells differ (crate body plus its shadow).
+Lamp comparison (same camera, same grid): on vs off: 1677 of 7200 cells differ in glyph or colour, mean fg brightness on 132.2 / off 123.0; on vs blocked: 74 cells differ (crate body plus its shadow).
 
 | `p4-self-shadow.txt` / `.ansi` | light above and in front: the eave shadows the top of its own wall; the lower wall is lit | (0.00, 0.00, 1.50) | 10 | 120x60 | 4020 cells hit, 2 objects |
