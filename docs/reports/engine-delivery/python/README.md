@@ -39,22 +39,32 @@ Compare any two frames: `python -m omni_ascii.compare A B` (raw `.cells`
 with `.size`, or omni-cli JSON, optionally `.gz`; exit 0 = identical in
 every byte).
 
-## Current status (see `commands.log` for the run this describes)
+## Current status (main 4581635, run 2026-12-03 22:18 UTC; see `commands.log`)
 
-- Unit tests: 33 run, 0 failed, 0 skipped (`commands.log`).
-- `spatial-test` (v1, controlled character id 4, no lights): Python vs
-  `omni-cli`: full cells and text IDENTICAL. Three-language scenario
-  (moved, pan, zoom, reset, after-error): 15/15 files identical.
-- `lantern` (v2 fixture `crates/omni-desktop/tests/fixtures/v2-uses`,
-  external `uses` asset library + one point light, no controlled entity):
-  loads through `uses`; Python vs `omni-cli` IDENTICAL; three-language
-  scenario (adds lamp-off, lamp-on at the scene's intensity 3): 21/21
-  files identical. Lamp off changes 4 cells' colours only: `lamp-off.txt`
-  and `lamp-on.txt` are the same bytes while their `.cells` differ, which
-  is why the parity compares every cell, not only text.
-- Not yet run: a v2 scene in `assets/scenes` with both a walking character
-  and a lamp (none exists on this base). Rerun `run_evidence.sh` when one
-  lands; it picks up every `"version": 2` scene there.
+- Unit tests: 33 run, 0 failed, 0 skipped. The scene loops now include
+  every v2 scene in `assets/scenes`.
+- Three-language parity (Rust public API, C++ example, Python), every
+  `.txt`/`.size`/`.cells` byte-identical:
+
+| Scene | Grid | Files identical | Notes |
+|---|---|---|---|
+| `lantern-lane` (v2, 5 `uses` libraries, 6 lights, `wanderer` on waypoints) | 240x68 | 21/21 | walker: 1900 cells change start -> moved (60 steps); lamp 0 off: 2561 cells change, on again restores; pan/zoom change all 16320 cells; reset restores |
+| `lantern-lane-lamp-off` | 240x68 | 21/21 | variant |
+| `lantern-lane-lamp-blocked` | 240x68 | 21/21 | variant |
+| `hill-corner` (v2) | 240x68 | 21/21 | |
+| `lantern` (v2 test fixture, `uses` + 1 light) | 160x90 | 21/21 | lamp changes 4 cells' colours; text unchanged |
+| `spatial-test` (v1, controlled id 4) | 160x90 | 15/15 | no lights |
+
+  Change counts are from `<scene>/parity3/rust/effects.txt`.
+- Python vs `omni-cli` (no FFI), full cells and text: IDENTICAL for all six.
+- Error and lifetime, per scene in `<scene>/parity3/py-stdout.txt`:
+  `NotFoundError` (status 6) for an unknown id. After it the tick is
+  unchanged and the `after-error` frame equals `reset`. A double `close()`
+  is a no-op, and use after close raises `EngineClosedError`.
+  C++ (`cpp-stdout.txt`): `OMNI_E_IO` for a missing file, `OMNI_E_NOT_FOUND`,
+  moved-from handle invalid, use after release `OMNI_E_NULL`.
+- `lantern-lane` has no controlled entity. Its character walks by scene
+  waypoints, so `set_input` movement is shown on `spatial-test` only.
 
 ## Limits
 

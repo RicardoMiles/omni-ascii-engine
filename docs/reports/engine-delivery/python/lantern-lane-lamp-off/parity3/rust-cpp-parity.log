@@ -1,0 +1,56 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/ffi_parity.rs (target/debug/deps/ffi_parity-d4f473cfb05a0193)
+
+running 1 test
+scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/lantern-lane-lamp-off.json
+steps 60 move [1.0, 0.0, 0.0] pan [4.0, -2.0] zoom 1.5 ids [] light0 intensity Some(1.8)
+changed cells start -> moved: 733
+changed cells moved -> lamp-off: 2745
+changed cells lamp-off -> lamp-on: 2745
+changed cells lamp-on -> pan: 16320
+changed cells pan -> zoom: 16320
+changed cells lamp-on -> reset: 0
+changed cells reset -> after-error: 0
+test rust_api_and_c_abi_give_identical_frames ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.22s
+
++ scene_example /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/lantern-lane-lamp-off.json /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-off/parity3/cpp --steps 60 --intensity 1.8
+omni ABI header 1, library 1
+error case: OMNI_E_IO (4): /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-off/parity3/cpp/does-not-exist.json: No such file or directory (os error 2)
+load /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/lantern-lane-lamp-off.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: OMNI_E_NOT_FOUND (6): unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+moved: new owner valid=1, moved-from valid=0
+use after release: OMNI_E_NULL: engine is null
+engine released
+scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/lantern-lane-lamp-off.json
+params --steps 60 --intensity 1.8
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 238a1d9d0fa54432dcdc1110c96c33a31a0ec3e65a80f8e52c4eef9f521f658b
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 ecee8e10cfc574660bb0fbd6fa646d0a9b36d7ef68cfa979add8f1aa3aadae33
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 fb1527ae39a3273d7f3971e70db07270664f09ae54a3e3ca1024200ddb6ffa0f
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size cpp/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size cpp/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size cpp/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 df6265d5b91bdef69f3f2215febeec2379c16280d129f09bc62d9458da96f062
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 2142d834d5a7260083499f274aecb2ee20d49bc26a169bd556da0271a6161190
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 3183a36f6d6040152bc5b80f08069bd0a5bd075140c85767d64500f40dc82912
+RESULT: all frames identical

@@ -1,7 +1,8 @@
 $ cargo build -p omni-ffi --release -j 4 --locked
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.07s
+   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-core)
+   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-scene)
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-ffi)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.95s
 $ cargo build -p omni-cli --release -j 4 --locked
     Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/pip install -q -e bindings/python
@@ -46,7 +47,7 @@ test_status_names (test_native.LibraryTests.test_status_names) ... ok
 test_full_frame_matches_rust (test_parity.RustCliParityTests.test_full_frame_matches_rust) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.637s
+Ran 33 tests in 13.544s
 
 OK
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/spatial-test.json --out docs/reports/engine-delivery/python/spatial-test --steps 60 --move 1,0,0
@@ -109,6 +110,326 @@ IDENTICAL rust/reset.cells py/reset.cells sha256 b9572eae94ade9fb59586964dd5b0db
 IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 036b53ed3109c0e3c659b54d98b9b4000e0f54beb77b9876d8b6ca6330f427da
 IDENTICAL rust/zoom.cells py/zoom.cells sha256 036b53ed3109c0e3c659b54d98b9b4000e0f54beb77b9876d8b6ca6330f427da
 RESULT: all 15 files identical in Rust, C++ and Python
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/hill-corner.json --out docs/reports/engine-delivery/python/hill-corner --steps 60 --move 1,0,0
+load assets/scenes/hill-corner.json lights=4 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to docs/reports/engine-delivery/python/hill-corner
+$ target/release/omni-cli render assets/scenes/hill-corner.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/hill-corner/rust-moved.json
+$ target/release/omni-cli render assets/scenes/hill-corner.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/hill-corner/rust-moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/hill-corner/rust-moved.json docs/reports/engine-delivery/python/hill-corner/moved.cells
+IDENTICAL 240x68 261120 bytes {'cells': 16320, 'glyph_non_space': 16320, 'with_object': 16320, 'finite_depth': 16320, 'distinct_fg': 6981, 'distinct_bg': 372, 'distinct_objects': 16}
+$ cmp docs/reports/engine-delivery/python/hill-corner/rust-moved.txt docs/reports/engine-delivery/python/hill-corner/moved.txt
+text identical: docs/reports/engine-delivery/python/hill-corner/rust-moved.txt == docs/reports/engine-delivery/python/hill-corner/moved.txt
+$ bindings/python/parity3.sh assets/scenes/hill-corner.json docs/reports/engine-delivery/python/hill-corner/parity3 60 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python
++ run_scene.py assets/scenes/hill-corner.json --out /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/hill-corner/parity3/py --steps 60 --intensity 1.8
+load assets/scenes/hill-corner.json lights=4 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/hill-corner/parity3/py
+scene assets/scenes/hill-corner.json
+params --steps 60 --intensity 1.8
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/after-error.txt py/after-error.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 a83ead901cc6c75a70cbba48d8f20489ffe4f40c2559e480ba701c9593de29f1
+IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 a83ead901cc6c75a70cbba48d8f20489ffe4f40c2559e480ba701c9593de29f1
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/moved.txt py/moved.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 239dea1d112e2b9a39b3533abf024c3d11965c3a75ed804acd8a54c8e50f427f
+IDENTICAL rust/pan.txt py/pan.txt sha256 239dea1d112e2b9a39b3533abf024c3d11965c3a75ed804acd8a54c8e50f427f
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/reset.txt py/reset.txt sha256 0ecb7e0e65b03f1ac74aa348eee550852aae7b5c4a04d49b40b2c7d60845f3f7
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 a3761316bba85058795b7faba41f6a4b7ca57a30e8b6609a0c4e0edea4f12445
+IDENTICAL rust/zoom.txt py/zoom.txt sha256 a3761316bba85058795b7faba41f6a4b7ca57a30e8b6609a0c4e0edea4f12445
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.size py/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size py/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size py/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size cpp/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size py/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size cpp/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size py/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size cpp/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size py/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size py/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/after-error.cells py/after-error.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 5335585ab93f9799555f85e8651f10eb11f38d9d0e07cba0b082b79e63ae7b65
+IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 5335585ab93f9799555f85e8651f10eb11f38d9d0e07cba0b082b79e63ae7b65
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/moved.cells py/moved.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 da8f90ec6eaa940d109384095b67c84a9c66758bad489ece73f4fa26f6a24082
+IDENTICAL rust/pan.cells py/pan.cells sha256 da8f90ec6eaa940d109384095b67c84a9c66758bad489ece73f4fa26f6a24082
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/reset.cells py/reset.cells sha256 22f6da32a379683191e835475d79adb3c25f4ed639abcf2379f778dfa59df820
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 43a91d710f58b27b6b44ee5f92336531dfc28449425f3b9c554aed2e632a9b97
+IDENTICAL rust/zoom.cells py/zoom.cells sha256 43a91d710f58b27b6b44ee5f92336531dfc28449425f3b9c554aed2e632a9b97
+RESULT: all 21 files identical in Rust, C++ and Python
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/lantern-lane-lamp-blocked.json --out docs/reports/engine-delivery/python/lantern-lane-lamp-blocked --steps 60 --move 1,0,0
+load assets/scenes/lantern-lane-lamp-blocked.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to docs/reports/engine-delivery/python/lantern-lane-lamp-blocked
+$ target/release/omni-cli render assets/scenes/lantern-lane-lamp-blocked.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/rust-moved.json
+$ target/release/omni-cli render assets/scenes/lantern-lane-lamp-blocked.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/rust-moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/rust-moved.json docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/moved.cells
+IDENTICAL 240x68 261120 bytes {'cells': 16320, 'glyph_non_space': 16320, 'with_object': 16320, 'finite_depth': 16320, 'distinct_fg': 6404, 'distinct_bg': 593, 'distinct_objects': 19}
+$ cmp docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/rust-moved.txt docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/moved.txt
+text identical: docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/rust-moved.txt == docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/moved.txt
+$ bindings/python/parity3.sh assets/scenes/lantern-lane-lamp-blocked.json docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/parity3 60 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python
++ run_scene.py assets/scenes/lantern-lane-lamp-blocked.json --out /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/parity3/py --steps 60 --intensity 1.8
+load assets/scenes/lantern-lane-lamp-blocked.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/parity3/py
+scene assets/scenes/lantern-lane-lamp-blocked.json
+params --steps 60 --intensity 1.8
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/after-error.txt py/after-error.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 20ba7ddbe77570ec21f2df2755a3d69d7341366bf87cab72154cff7e3a538a78
+IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 20ba7ddbe77570ec21f2df2755a3d69d7341366bf87cab72154cff7e3a538a78
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/moved.txt py/moved.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 4bbd2475b8fd54fd602cfe771914cf6bf23eea36c90c203b65e1f627195f8478
+IDENTICAL rust/pan.txt py/pan.txt sha256 4bbd2475b8fd54fd602cfe771914cf6bf23eea36c90c203b65e1f627195f8478
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/reset.txt py/reset.txt sha256 08405276de01f8a9ec4a99f7cd79e64aa8eb6aac4071aa2f821793fd408b0059
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 78a05f8817ec5c6489301ade0e3df20a647e7db9adaa3e0dc8ee2c5faf283b97
+IDENTICAL rust/zoom.txt py/zoom.txt sha256 78a05f8817ec5c6489301ade0e3df20a647e7db9adaa3e0dc8ee2c5faf283b97
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.size py/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size py/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size py/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size cpp/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size py/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size cpp/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size py/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size cpp/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size py/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size py/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/after-error.cells py/after-error.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 6f96ef867e530198d4984ae7de58744063e2dc08d108b84fddad824781e4ff98
+IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 6f96ef867e530198d4984ae7de58744063e2dc08d108b84fddad824781e4ff98
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/moved.cells py/moved.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 5e99adc3b175fb647aa290506b36c0609ca6ae55ccda4a231194f37f4d23efb8
+IDENTICAL rust/pan.cells py/pan.cells sha256 5e99adc3b175fb647aa290506b36c0609ca6ae55ccda4a231194f37f4d23efb8
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/reset.cells py/reset.cells sha256 edecb43d90baab84b84af5341ee8850863483682ccfaa862ce2ffd90352ecca8
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 a599aeb3b2b7456ceff0c2afdb29cb408aef4a4f8046e1fbb72c2f27d756209b
+IDENTICAL rust/zoom.cells py/zoom.cells sha256 a599aeb3b2b7456ceff0c2afdb29cb408aef4a4f8046e1fbb72c2f27d756209b
+RESULT: all 21 files identical in Rust, C++ and Python
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/lantern-lane-lamp-off.json --out docs/reports/engine-delivery/python/lantern-lane-lamp-off --steps 60 --move 1,0,0
+load assets/scenes/lantern-lane-lamp-off.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to docs/reports/engine-delivery/python/lantern-lane-lamp-off
+$ target/release/omni-cli render assets/scenes/lantern-lane-lamp-off.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/lantern-lane-lamp-off/rust-moved.json
+$ target/release/omni-cli render assets/scenes/lantern-lane-lamp-off.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/lantern-lane-lamp-off/rust-moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/lantern-lane-lamp-off/rust-moved.json docs/reports/engine-delivery/python/lantern-lane-lamp-off/moved.cells
+IDENTICAL 240x68 261120 bytes {'cells': 16320, 'glyph_non_space': 16320, 'with_object': 16320, 'finite_depth': 16320, 'distinct_fg': 6722, 'distinct_bg': 537, 'distinct_objects': 18}
+$ cmp docs/reports/engine-delivery/python/lantern-lane-lamp-off/rust-moved.txt docs/reports/engine-delivery/python/lantern-lane-lamp-off/moved.txt
+text identical: docs/reports/engine-delivery/python/lantern-lane-lamp-off/rust-moved.txt == docs/reports/engine-delivery/python/lantern-lane-lamp-off/moved.txt
+$ bindings/python/parity3.sh assets/scenes/lantern-lane-lamp-off.json docs/reports/engine-delivery/python/lantern-lane-lamp-off/parity3 60 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python
++ run_scene.py assets/scenes/lantern-lane-lamp-off.json --out /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-off/parity3/py --steps 60 --intensity 1.8
+load assets/scenes/lantern-lane-lamp-off.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-off/parity3/py
+scene assets/scenes/lantern-lane-lamp-off.json
+params --steps 60 --intensity 1.8
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/after-error.txt py/after-error.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 238a1d9d0fa54432dcdc1110c96c33a31a0ec3e65a80f8e52c4eef9f521f658b
+IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 238a1d9d0fa54432dcdc1110c96c33a31a0ec3e65a80f8e52c4eef9f521f658b
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/moved.txt py/moved.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 ecee8e10cfc574660bb0fbd6fa646d0a9b36d7ef68cfa979add8f1aa3aadae33
+IDENTICAL rust/pan.txt py/pan.txt sha256 ecee8e10cfc574660bb0fbd6fa646d0a9b36d7ef68cfa979add8f1aa3aadae33
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/reset.txt py/reset.txt sha256 2b1845773af990ec672929ea72162ec3824d0d75d5a28bfd14ba4a70915a6578
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 fb1527ae39a3273d7f3971e70db07270664f09ae54a3e3ca1024200ddb6ffa0f
+IDENTICAL rust/zoom.txt py/zoom.txt sha256 fb1527ae39a3273d7f3971e70db07270664f09ae54a3e3ca1024200ddb6ffa0f
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.size py/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size py/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size py/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size cpp/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size py/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size cpp/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size py/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size cpp/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size py/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size py/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/after-error.cells py/after-error.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 df6265d5b91bdef69f3f2215febeec2379c16280d129f09bc62d9458da96f062
+IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 df6265d5b91bdef69f3f2215febeec2379c16280d129f09bc62d9458da96f062
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/moved.cells py/moved.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 2142d834d5a7260083499f274aecb2ee20d49bc26a169bd556da0271a6161190
+IDENTICAL rust/pan.cells py/pan.cells sha256 2142d834d5a7260083499f274aecb2ee20d49bc26a169bd556da0271a6161190
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/reset.cells py/reset.cells sha256 59ce2853cb1de8270235b981d1797c43e758ea00938312741e70f0ede1ca4ec9
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 3183a36f6d6040152bc5b80f08069bd0a5bd075140c85767d64500f40dc82912
+IDENTICAL rust/zoom.cells py/zoom.cells sha256 3183a36f6d6040152bc5b80f08069bd0a5bd075140c85767d64500f40dc82912
+RESULT: all 21 files identical in Rust, C++ and Python
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py assets/scenes/lantern-lane.json --out docs/reports/engine-delivery/python/lantern-lane --steps 60 --move 1,0,0
+load assets/scenes/lantern-lane.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to docs/reports/engine-delivery/python/lantern-lane
+$ target/release/omni-cli render assets/scenes/lantern-lane.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/lantern-lane/rust-moved.json
+$ target/release/omni-cli render assets/scenes/lantern-lane.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/lantern-lane/rust-moved.txt
+$ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/lantern-lane/rust-moved.json docs/reports/engine-delivery/python/lantern-lane/moved.cells
+IDENTICAL 240x68 261120 bytes {'cells': 16320, 'glyph_non_space': 16320, 'with_object': 16320, 'finite_depth': 16320, 'distinct_fg': 5973, 'distinct_bg': 570, 'distinct_objects': 18}
+$ cmp docs/reports/engine-delivery/python/lantern-lane/rust-moved.txt docs/reports/engine-delivery/python/lantern-lane/moved.txt
+text identical: docs/reports/engine-delivery/python/lantern-lane/rust-moved.txt == docs/reports/engine-delivery/python/lantern-lane/moved.txt
+$ bindings/python/parity3.sh assets/scenes/lantern-lane.json docs/reports/engine-delivery/python/lantern-lane/parity3 60 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python
++ run_scene.py assets/scenes/lantern-lane.json --out /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane/parity3/py --steps 60 --intensity 1.8
+load assets/scenes/lantern-lane.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane/parity3/py
+scene assets/scenes/lantern-lane.json
+params --steps 60 --intensity 1.8
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/after-error.txt py/after-error.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 80fee85865467f8765c9428b4fa97c1d9c91be5aeb6c4659aca480ad4aafb404
+IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 80fee85865467f8765c9428b4fa97c1d9c91be5aeb6c4659aca480ad4aafb404
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/moved.txt py/moved.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 9112bb8bee06c99469dd3e0005197190d74582cfeab5216f46e160efc2c4642c
+IDENTICAL rust/pan.txt py/pan.txt sha256 9112bb8bee06c99469dd3e0005197190d74582cfeab5216f46e160efc2c4642c
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/reset.txt py/reset.txt sha256 0f7bcd4c328958dafc627779f6cd3f5bafb29f2cfa2876cb43963f95dbbf241a
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 76d15b0d5de5246c7fe84dcccd5b84049031332c72a5cc23ccb389177346aaee
+IDENTICAL rust/zoom.txt py/zoom.txt sha256 76d15b0d5de5246c7fe84dcccd5b84049031332c72a5cc23ccb389177346aaee
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.size py/after-error.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-off.size py/lamp-off.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/lamp-on.size py/lamp-on.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size cpp/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/moved.size py/moved.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size cpp/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/pan.size py/pan.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size cpp/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/reset.size py/reset.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/zoom.size py/zoom.size sha256 e491bc11c4e3b5f022bece4d02cd1a0aad13c4bc7befec7b6f73ee8a2ca83b11
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/after-error.cells py/after-error.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 82fef2510e392e19c6a8f91e24fda5dd015844e116a54182aff221a753bea226
+IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 82fef2510e392e19c6a8f91e24fda5dd015844e116a54182aff221a753bea226
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/moved.cells py/moved.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 7c7e1104b049add033fe1e89bb78570988be5d901eeef47f031c8dfcacf869e8
+IDENTICAL rust/pan.cells py/pan.cells sha256 7c7e1104b049add033fe1e89bb78570988be5d901eeef47f031c8dfcacf869e8
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/reset.cells py/reset.cells sha256 66db8a519a09909be6cc64b8fba5397b99ec5fc2a08c972afff574a33dbf319f
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 39e61a31ddeeb6846d2b3d447e2d72c74fb0b5cacdfb68bd4707d8e5ac5ff577
+IDENTICAL rust/zoom.cells py/zoom.cells sha256 39e61a31ddeeb6846d2b3d447e2d72c74fb0b5cacdfb68bd4707d8e5ac5ff577
+RESULT: all 21 files identical in Rust, C++ and Python
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python bindings/python/examples/run_scene.py crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --out docs/reports/engine-delivery/python/lantern --steps 60 --move 1,0,0
 load crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json lights=1 controlled=[]
 render -> moved tick=60 160x90
@@ -126,7 +447,7 @@ wrote 7 frames to docs/reports/engine-delivery/python/lantern
 $ target/release/omni-cli render crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --steps 60 --move 1,0,0 --format json --out docs/reports/engine-delivery/python/lantern/rust-moved.json
 $ target/release/omni-cli render crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json --steps 60 --move 1,0,0 --format text --out docs/reports/engine-delivery/python/lantern/rust-moved.txt
 $ /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python -m omni_ascii.compare docs/reports/engine-delivery/python/lantern/rust-moved.json docs/reports/engine-delivery/python/lantern/moved.cells
-IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 776, 'with_object': 776, 'finite_depth': 776, 'distinct_fg': 12, 'distinct_bg': 2, 'distinct_objects': 2}
+IDENTICAL 160x90 230400 bytes {'cells': 14400, 'glyph_non_space': 776, 'with_object': 776, 'finite_depth': 776, 'distinct_fg': 12, 'distinct_bg': 5, 'distinct_objects': 2}
 $ cmp docs/reports/engine-delivery/python/lantern/rust-moved.txt docs/reports/engine-delivery/python/lantern/moved.txt
 text identical: docs/reports/engine-delivery/python/lantern/rust-moved.txt == docs/reports/engine-delivery/python/lantern/moved.txt
 $ bindings/python/parity3.sh crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json docs/reports/engine-delivery/python/lantern/parity3 60 /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/.local/py-venv/bin/python
@@ -146,20 +467,20 @@ use after close: EngineClosedError ENGINE_CLOSED: engine is closed
 wrote 7 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern/parity3/py
 scene crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json
 params --steps 60 --intensity 3
-IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/after-error.txt py/after-error.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/moved.txt cpp/moved.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/moved.txt py/moved.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/pan.txt cpp/pan.txt sha256 88ca27f97bd8d902658d25c4674a1cffa189f12921bbacd1e8e9f6c07b61b8a5
-IDENTICAL rust/pan.txt py/pan.txt sha256 88ca27f97bd8d902658d25c4674a1cffa189f12921bbacd1e8e9f6c07b61b8a5
-IDENTICAL rust/reset.txt cpp/reset.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/reset.txt py/reset.txt sha256 7b46613307c429b1f5a9a55c7cf32836df3a88ecc70063cb779788100ec1e8ba
-IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 0872d860d0744163dcc096ed0e8c0f48bed613673011c5ec3e92f059f9595764
-IDENTICAL rust/zoom.txt py/zoom.txt sha256 0872d860d0744163dcc096ed0e8c0f48bed613673011c5ec3e92f059f9595764
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/after-error.txt py/after-error.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/moved.txt py/moved.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 3b984b5b3067b6c68662167ad2df53fcc503d95d32d19a394cc883620e4cc723
+IDENTICAL rust/pan.txt py/pan.txt sha256 3b984b5b3067b6c68662167ad2df53fcc503d95d32d19a394cc883620e4cc723
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/reset.txt py/reset.txt sha256 239803c73f46a505079c645e686ee8339abaaa0e4edba15f33569c86d0653585
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 29fccd9a5b6dd99a33ebe7fdebb3f9f5a84aec7d4756950f1ec60fee37c12dd4
+IDENTICAL rust/zoom.txt py/zoom.txt sha256 29fccd9a5b6dd99a33ebe7fdebb3f9f5a84aec7d4756950f1ec60fee37c12dd4
 IDENTICAL rust/after-error.size cpp/after-error.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
 IDENTICAL rust/after-error.size py/after-error.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
 IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
@@ -174,19 +495,19 @@ IDENTICAL rust/reset.size cpp/reset.size sha256 be7491408234b74fa051d9d6089bc5fb
 IDENTICAL rust/reset.size py/reset.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
 IDENTICAL rust/zoom.size cpp/zoom.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
 IDENTICAL rust/zoom.size py/zoom.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
-IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/after-error.cells py/after-error.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 72467407ccad95426c04279601883652550eb8c5b618ca79e16211d6af7ec0a6
-IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 72467407ccad95426c04279601883652550eb8c5b618ca79e16211d6af7ec0a6
-IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/moved.cells cpp/moved.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/moved.cells py/moved.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/pan.cells cpp/pan.cells sha256 7adb8b96165e5a62152ee5ad3d8a8117463b7b62bc0af96ad03bb1b8e7847e40
-IDENTICAL rust/pan.cells py/pan.cells sha256 7adb8b96165e5a62152ee5ad3d8a8117463b7b62bc0af96ad03bb1b8e7847e40
-IDENTICAL rust/reset.cells cpp/reset.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/reset.cells py/reset.cells sha256 99dfc67f04c90537ea3268b5cf989cf2d130a7b5803d16b7e6b6df55b0b296d3
-IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 719c59c61cea92305252aafef5d8f7508601aa1c0b61688c433130ba624f2da3
-IDENTICAL rust/zoom.cells py/zoom.cells sha256 719c59c61cea92305252aafef5d8f7508601aa1c0b61688c433130ba624f2da3
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/after-error.cells py/after-error.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 900b740397cbb527cef009d09c400d90dec2cd3e1ac277502b97415c0a72a058
+IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 900b740397cbb527cef009d09c400d90dec2cd3e1ac277502b97415c0a72a058
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/moved.cells py/moved.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 b4086c46ee3fd88fbc81fe3a0524cb02f1a96167b89232bd981614eb5895b0b9
+IDENTICAL rust/pan.cells py/pan.cells sha256 b4086c46ee3fd88fbc81fe3a0524cb02f1a96167b89232bd981614eb5895b0b9
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/reset.cells py/reset.cells sha256 784f3cb8e2a827949761edb40e9c319102d7dd30b3d4c94b94fd8d4c33b61ed0
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 e1c461df02ab63c19010c310c87290774b02e7c5f04c33a033a602e5b0876a45
+IDENTICAL rust/zoom.cells py/zoom.cells sha256 e1c461df02ab63c19010c310c87290774b02e7c5f04c33a033a602e5b0876a45
 RESULT: all 21 files identical in Rust, C++ and Python
 OK

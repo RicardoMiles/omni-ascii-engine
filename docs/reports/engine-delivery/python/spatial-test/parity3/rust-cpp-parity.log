@@ -1,4 +1,7 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-core)
+   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-scene)
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.73s
      Running tests/ffi_parity.rs (target/debug/deps/ffi_parity-d4f473cfb05a0193)
 
 running 1 test

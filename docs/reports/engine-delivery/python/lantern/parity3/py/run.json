@@ -30,7 +30,7 @@
       "with_object": 776,
       "finite_depth": 776,
       "distinct_fg": 12,
-      "distinct_bg": 2,
+      "distinct_bg": 5,
       "distinct_objects": 2
     },
     "lamp-off": {
@@ -44,7 +44,7 @@
       "with_object": 776,
       "finite_depth": 776,
       "distinct_fg": 10,
-      "distinct_bg": 2,
+      "distinct_bg": 3,
       "distinct_objects": 2
     },
     "lamp-on": {
@@ -58,7 +58,7 @@
       "with_object": 776,
       "finite_depth": 776,
       "distinct_fg": 12,
-      "distinct_bg": 2,
+      "distinct_bg": 5,
       "distinct_objects": 2
     },
     "pan": {
@@ -72,7 +72,7 @@
       "with_object": 776,
       "finite_depth": 776,
       "distinct_fg": 12,
-      "distinct_bg": 2,
+      "distinct_bg": 5,
       "distinct_objects": 2
     },
     "zoom": {
@@ -86,7 +86,7 @@
       "with_object": 1748,
       "finite_depth": 1748,
       "distinct_fg": 19,
-      "distinct_bg": 2,
+      "distinct_bg": 7,
       "distinct_objects": 2
     },
     "reset": {
@@ -100,7 +100,7 @@
       "with_object": 776,
       "finite_depth": 776,
       "distinct_fg": 12,
-      "distinct_bg": 2,
+      "distinct_bg": 5,
       "distinct_objects": 2
     },
     "after-error": {
@@ -114,7 +114,7 @@
       "with_object": 776,
       "finite_depth": 776,
       "distinct_fg": 12,
-      "distinct_bg": 2,
+      "distinct_bg": 5,
       "distinct_objects": 2
     }
   },

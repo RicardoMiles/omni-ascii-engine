@@ -1,0 +1,1 @@
+--steps 60 --intensity 1.8
