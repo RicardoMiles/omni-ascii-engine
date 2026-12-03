@@ -5,7 +5,8 @@
 
 use crate::collision::overlaps;
 use crate::error::CoreError;
-use crate::types::{Aabb, ObjectId, Vec3};
+use crate::light::PointLight;
+use crate::types::{Aabb, LightId, ObjectId, Vec3};
 use crate::world::{Entity, EntityKind, Motion, Occupancy, World};
 
 /// The only simulation step length, in seconds (1/60). Ticks are integers.
@@ -195,6 +196,14 @@ impl Simulation {
         }
         self.state[id.index()].input = input.move_dir.normalize_or_zero();
         Ok(())
+    }
+
+    /// Replaces light `id` in the simulated world (switch, dim, move).
+    ///
+    /// # Errors
+    /// As [`World::set_light`].
+    pub fn set_light(&mut self, id: LightId, light: PointLight) -> Result<(), CoreError> {
+        self.world.set_light(id, light)
     }
 
     /// The world being simulated.

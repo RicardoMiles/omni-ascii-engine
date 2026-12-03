@@ -47,6 +47,27 @@ pub enum SceneError {
     /// A name is empty or longer than 64 bytes.
     #[error("bad name {0:?}")]
     BadName(String),
+    /// A v1 scene uses a v2-only field.
+    #[error("field {0:?} needs scene version 2")]
+    NeedsV2(&'static str),
+    /// A reference (surface, asset, part name) does not resolve.
+    #[error("{context}: unknown {what} {name:?}")]
+    UnknownRef {
+        /// Where, e.g. `assets[2] "house" parts[0]`.
+        context: String,
+        /// Kind of name.
+        what: &'static str,
+        /// The name.
+        name: String,
+    },
+    /// A scene or asset library file could not be read.
+    #[error("{path}: {message}")]
+    Io {
+        /// File path.
+        path: String,
+        /// OS error text.
+        message: String,
+    },
     /// The core rejected a value; `context` says where.
     #[error("{context}: {source}")]
     Core {

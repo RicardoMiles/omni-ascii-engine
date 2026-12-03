@@ -18,3 +18,7 @@ serde = { workspace = true, optional = true }
 
 [lints]
 workspace = true
+
+[[example]]
+name = "visual_probes"
+path = "../../examples/visual_probes.rs"

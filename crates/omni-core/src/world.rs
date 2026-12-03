@@ -7,7 +7,26 @@
 
 use crate::error::CoreError;
 use crate::material::{Material, Palette, MAX_PALETTE};
-use crate::types::{check_scalar, check_vec3, Aabb, MaterialId, ObjectId, Vec3};
+use glam::Quat;
+
+use crate::light::{Ambient, PointLight, MAX_LIGHTS};
+use crate::rig::Pose;
+use crate::shading::ProcMaterial;
+use crate::shape::{VisualAsset, VisualInstance, MAX_VISUALS};
+use crate::types::{
+    check_scalar, check_vec3, Aabb, LightId, MaterialId, ObjectId, SurfaceMaterialId, Vec3,
+    VisualId,
+};
+
+/// Most procedural surface materials one world may hold.
+pub const MAX_SURFACE_MATERIALS: usize = 256;
+
+/// Visual attached to one entity plus its current pose.
+#[derive(Debug, Clone, PartialEq)]
+struct Attached {
+    instance: VisualInstance,
+    pose: Pose,
+}
 
 /// Longest entity label in bytes.
 pub const MAX_LABEL_BYTES: usize = 64;
@@ -166,6 +185,12 @@ pub struct World {
     materials: Vec<Material>,
     entities: Vec<Entity>,
     revision: u64,
+    surface_materials: Vec<ProcMaterial>,
+    visuals: Vec<VisualAsset>,
+    /// Index-aligned with `entities`.
+    attached: Vec<Option<Attached>>,
+    lights: Vec<PointLight>,
+    ambient: Ambient,
 }
 
 impl World {
@@ -194,6 +219,11 @@ impl World {
             materials: Vec::new(),
             entities: Vec::new(),
             revision: 0,
+            surface_materials: Vec::new(),
+            visuals: Vec::new(),
+            attached: Vec::new(),
+            lights: Vec::new(),
+            ambient: Ambient::default(),
         })
     }
 
@@ -280,8 +310,229 @@ impl World {
             kind: desc.kind,
             label: desc.label,
         });
+        self.attached.push(None);
         self.revision += 1;
         Ok(id)
+    }
+
+    /// Adds a procedural surface material.
+    ///
+    /// # Errors
+    /// [`CoreError::LimitExceeded`] or a [`ProcMaterial::validate`] error.
+    pub fn add_surface_material(
+        &mut self,
+        material: ProcMaterial,
+    ) -> Result<SurfaceMaterialId, CoreError> {
+        if self.surface_materials.len() >= MAX_SURFACE_MATERIALS {
+            return Err(CoreError::LimitExceeded {
+                what: "surface materials",
+                limit: MAX_SURFACE_MATERIALS,
+            });
+        }
+        material.validate()?;
+        let id = SurfaceMaterialId(self.surface_materials.len() as u16);
+        self.surface_materials.push(material);
+        self.revision += 1;
+        Ok(id)
+    }
+
+    /// Adds a visual asset whose part materials exist.
+    ///
+    /// # Errors
+    /// [`CoreError::LimitExceeded`] or [`CoreError::UnknownSurfaceMaterial`].
+    pub fn add_visual(&mut self, asset: VisualAsset) -> Result<VisualId, CoreError> {
+        if self.visuals.len() >= MAX_VISUALS {
+            return Err(CoreError::LimitExceeded {
+                what: "visual assets",
+                limit: MAX_VISUALS,
+            });
+        }
+        for p in asset.parts() {
+            if self.surface_material(p.material).is_none() {
+                return Err(CoreError::UnknownSurfaceMaterial(p.material));
+            }
+        }
+        let id = VisualId(self.visuals.len() as u16);
+        self.visuals.push(asset);
+        self.revision += 1;
+        Ok(id)
+    }
+
+    /// Attaches (or replaces) the visual drawn for entity `id` instead of
+    /// its collision box. Collision keeps using the box.
+    ///
+    /// # Errors
+    /// [`CoreError::UnknownObject`], [`CoreError::UnknownVisual`],
+    /// [`CoreError::NonFinite`], [`CoreError::OutOfRange`].
+    pub fn attach_visual(
+        &mut self,
+        id: ObjectId,
+        instance: VisualInstance,
+    ) -> Result<(), CoreError> {
+        if self.entity(id).is_none() {
+            return Err(CoreError::UnknownObject(id));
+        }
+        let asset = self
+            .visual_asset(instance.asset)
+            .ok_or(CoreError::UnknownVisual(instance.asset))?;
+        check_vec3("visual.offset", instance.offset)?;
+        check_scalar("visual.yaw", instance.yaw)?;
+        let joints = asset.walk().map_or(0, |w| w.joints.len());
+        self.attached[id.index()] = Some(Attached {
+            instance,
+            pose: Pose::rest(joints),
+        });
+        self.revision += 1;
+        Ok(())
+    }
+
+    /// Adds a point light, at most [`MAX_LIGHTS`].
+    ///
+    /// # Errors
+    /// [`CoreError::LimitExceeded`] or a [`PointLight::validate`] error.
+    pub fn add_light(&mut self, light: PointLight) -> Result<LightId, CoreError> {
+        if self.lights.len() >= MAX_LIGHTS {
+            return Err(CoreError::LimitExceeded {
+                what: "lights",
+                limit: MAX_LIGHTS,
+            });
+        }
+        light.validate()?;
+        let id = LightId(self.lights.len() as u16);
+        self.lights.push(light);
+        self.revision += 1;
+        Ok(id)
+    }
+
+    /// Replaces light `id` (switch, dim, move).
+    ///
+    /// # Errors
+    /// [`CoreError::UnknownLight`] or a [`PointLight::validate`] error.
+    pub fn set_light(&mut self, id: LightId, light: PointLight) -> Result<(), CoreError> {
+        light.validate()?;
+        let slot = self
+            .lights
+            .get_mut(usize::from(id.0))
+            .ok_or(CoreError::UnknownLight(id))?;
+        *slot = light;
+        self.revision += 1;
+        Ok(())
+    }
+
+    /// Sets the ambient light.
+    ///
+    /// # Errors
+    /// An [`Ambient::validate`] error.
+    pub fn set_ambient(&mut self, ambient: Ambient) -> Result<(), CoreError> {
+        ambient.validate()?;
+        self.ambient = ambient;
+        self.revision += 1;
+        Ok(())
+    }
+
+    /// Surface materials in id order.
+    pub fn surface_materials(&self) -> &[ProcMaterial] {
+        &self.surface_materials
+    }
+
+    /// Surface material by id.
+    pub fn surface_material(&self, id: SurfaceMaterialId) -> Option<&ProcMaterial> {
+        self.surface_materials.get(usize::from(id.0))
+    }
+
+    /// Visual assets in id order.
+    pub fn visuals(&self) -> &[VisualAsset] {
+        &self.visuals
+    }
+
+    /// Visual asset by id.
+    pub fn visual_asset(&self, id: VisualId) -> Option<&VisualAsset> {
+        self.visuals.get(usize::from(id.0))
+    }
+
+    /// Visual attached to entity `id`, if any (otherwise it draws as its box).
+    pub fn visual(&self, id: ObjectId) -> Option<&VisualInstance> {
+        self.attached.get(id.index())?.as_ref().map(|a| &a.instance)
+    }
+
+    /// Current pose of entity `id`'s visual, if it has one.
+    pub fn pose(&self, id: ObjectId) -> Option<&Pose> {
+        self.attached.get(id.index())?.as_ref().map(|a| &a.pose)
+    }
+
+    /// Point lights in id order.
+    pub fn lights(&self) -> &[PointLight] {
+        &self.lights
+    }
+
+    /// Ambient light.
+    pub fn ambient(&self) -> Ambient {
+        self.ambient
+    }
+
+    /// World point where entity `id`'s visual asset origin sits: bottom
+    /// centre of its collision box plus the instance offset.
+    pub fn visual_anchor(&self, id: ObjectId) -> Option<Vec3> {
+        let e = self.entity(id)?;
+        let inst = self.visual(id)?;
+        let base = Vec3::new(
+            (e.aabb.min.x + e.aabb.max.x) * 0.5,
+            (e.aabb.min.y + e.aabb.max.y) * 0.5,
+            e.aabb.min.z,
+        );
+        Some(base + inst.offset)
+    }
+
+    /// World-space box that holds everything drawn for entity `id`: the
+    /// posed visual if attached, otherwise the collision box. The renderer
+    /// uses this, never the collision box, to pick covered cells, so
+    /// overhangs and swinging limbs are not clipped.
+    ///
+    /// shortcut: a rigged asset gets a conservative cube of half-size 3R
+    /// (R = farthest rest-bounds corner from the asset origin), which covers
+    /// any joint rotation with pivots inside the rest bounds; tighten to the
+    /// posed union if covered-cell counts ever matter.
+    pub fn visual_bounds(&self, id: ObjectId) -> Option<Aabb> {
+        let e = self.entity(id)?;
+        let Some(inst) = self.visual(id) else {
+            return Some(e.aabb);
+        };
+        let asset = self.visual_asset(inst.asset)?;
+        let anchor = self.visual_anchor(id)?;
+        let local = asset.local_bounds();
+        if asset.walk().is_some() {
+            let r = local
+                .corners()
+                .iter()
+                .map(|c| c.length())
+                .fold(0.0_f32, f32::max);
+            let h = Vec3::splat(3.0 * r);
+            return Some(Aabb {
+                min: anchor - h,
+                max: anchor + h,
+            });
+        }
+        let yaw = Quat::from_rotation_z(inst.yaw);
+        let mut lo = Vec3::splat(f32::INFINITY);
+        let mut hi = Vec3::splat(f32::NEG_INFINITY);
+        for c in local.corners() {
+            let p = anchor + yaw * c;
+            lo = lo.min(p);
+            hi = hi.max(p);
+        }
+        Some(Aabb { min: lo, max: hi })
+    }
+
+    /// Updates the pose and facing of entity `id`'s visual (simulation use).
+    /// Ignored when the entity has no visual.
+    // Caller (walk phase in simulation.rs) lands with the content worker.
+    #[allow(dead_code)]
+    pub(crate) fn set_pose(&mut self, id: ObjectId, pose: Pose, yaw: f32) {
+        if let Some(Some(a)) = self.attached.get_mut(id.index()) {
+            a.pose = pose;
+            a.instance.yaw = yaw;
+            self.revision += 1;
+        }
     }
 
     /// World bounds.

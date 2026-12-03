@@ -6,6 +6,7 @@
 //! numbers, bounds and limits.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use omni_core::material::is_printable_ascii;
 use omni_core::{
@@ -15,8 +16,8 @@ use omni_core::{
 
 use crate::error::SceneError;
 use crate::schema::{
-    EntitySpec, FaceStyleDesc, KindSpec, MotionSpec, SceneDesc, MAX_SCENE_BYTES, SCHEMA_NAME,
-    SCHEMA_VERSION,
+    AssetLibrary, EntitySpec, FaceStyleDesc, KindSpec, MotionSpec, SceneDesc, ASSETS_SCHEMA_NAME,
+    ASSETS_SCHEMA_VERSION, MAX_SCENE_BYTES, MIN_SCHEMA_VERSION, SCHEMA_NAME, SCHEMA_VERSION,
 };
 
 /// Longest scene, material or entity name in bytes.
@@ -58,6 +59,101 @@ pub fn load(text: &str) -> Result<SceneDesc, SceneError> {
 /// Name/reference errors from this crate, [`SceneError::Core`] for values
 /// the core rejects.
 pub fn build_world(scene: &SceneDesc) -> Result<World, SceneError> {
+    build_world_with_assets(scene, &[])
+}
+
+/// [`build_world`] plus v2 content: surfaces and assets from `libraries`
+/// and the scene itself, entity visuals, lights and ambient. A v1 scene
+/// (or a v2 scene without visual content) builds exactly as [`build_world`]
+/// did in round 1.
+///
+/// # Errors
+/// As [`build_world`], plus [`SceneError::UnknownRef`] and
+/// [`SceneError::DuplicateId`] for v2 names.
+pub fn build_world_with_assets(
+    scene: &SceneDesc,
+    libraries: &[AssetLibrary],
+) -> Result<World, SceneError> {
+    let mut world = build_v1_world(scene)?;
+    crate::visual::build_visuals(scene, libraries, &mut world)?;
+    Ok(world)
+}
+
+/// Parses an asset library file and checks its schema and version.
+///
+/// # Errors
+/// [`SceneError::TooLarge`], [`SceneError::Json`], [`SceneError::Schema`],
+/// [`SceneError::Version`].
+pub fn load_assets(text: &str) -> Result<AssetLibrary, SceneError> {
+    if text.len() > MAX_SCENE_BYTES {
+        return Err(SceneError::TooLarge {
+            len: text.len(),
+            limit: MAX_SCENE_BYTES,
+        });
+    }
+    let lib: AssetLibrary =
+        serde_json::from_str(text).map_err(|e| SceneError::Json(e.to_string()))?;
+    if lib.schema != ASSETS_SCHEMA_NAME {
+        return Err(SceneError::Schema(lib.schema));
+    }
+    if lib.version != ASSETS_SCHEMA_VERSION {
+        return Err(SceneError::Version(lib.version));
+    }
+    Ok(lib)
+}
+
+/// A scene read from disk with its asset libraries, ready to simulate.
+#[derive(Debug, Clone)]
+pub struct LoadedScene {
+    /// Parsed scene.
+    pub desc: SceneDesc,
+    /// Built world.
+    pub world: World,
+}
+
+/// Reads a scene file, its `uses` libraries (relative to the scene's
+/// directory) and builds the world. The one loading entry point for front
+/// ends (desktop, CLI, FFI).
+///
+/// # Errors
+/// [`SceneError::Io`] and every [`load`] / [`load_assets`] /
+/// [`build_world_with_assets`] error.
+pub fn load_path(path: &Path) -> Result<LoadedScene, SceneError> {
+    let desc = load(&read_text(path)?)?;
+    let dir = path.parent().unwrap_or(Path::new("."));
+    let libraries = desc
+        .uses
+        .iter()
+        .map(|rel| {
+            let p = dir.join(rel);
+            load_assets(&read_text(&p)?).map_err(|e| match e {
+                SceneError::Json(m) => SceneError::Json(format!("{}: {m}", p.display())),
+                other => other,
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let world = build_world_with_assets(&desc, &libraries)?;
+    Ok(LoadedScene { desc, world })
+}
+
+/// Reads at most `MAX_SCENE_BYTES` of UTF-8 text.
+fn read_text(path: &Path) -> Result<String, SceneError> {
+    let io = |e: std::io::Error| SceneError::Io {
+        path: path.display().to_string(),
+        message: e.to_string(),
+    };
+    let len = std::fs::metadata(path).map_err(io)?.len();
+    if len > MAX_SCENE_BYTES as u64 {
+        return Err(SceneError::TooLarge {
+            len: usize::try_from(len).unwrap_or(usize::MAX),
+            limit: MAX_SCENE_BYTES,
+        });
+    }
+    std::fs::read_to_string(path).map_err(io)
+}
+
+/// Round-1 world construction: palette, face materials, box entities.
+fn build_v1_world(scene: &SceneDesc) -> Result<World, SceneError> {
     let resolved = resolve(scene)?;
 
     let bounds = Aabb::new(vec3(scene.world.min), vec3(scene.world.max))
@@ -176,8 +272,24 @@ fn resolve(scene: &SceneDesc) -> Result<Resolved, SceneError> {
     if scene.schema != SCHEMA_NAME {
         return Err(SceneError::Schema(scene.schema.clone()));
     }
-    if scene.version != SCHEMA_VERSION {
+    if !(MIN_SCHEMA_VERSION..=SCHEMA_VERSION).contains(&scene.version) {
         return Err(SceneError::Version(scene.version));
+    }
+    if scene.version < 2 {
+        let v2_fields = [
+            ("uses", !scene.uses.is_empty()),
+            ("surfaces", !scene.surfaces.is_empty()),
+            ("assets", !scene.assets.is_empty()),
+            ("lights", !scene.lights.is_empty()),
+            ("ambient", scene.ambient.is_some()),
+            (
+                "entities[].visual",
+                scene.entities.iter().any(|e| e.visual.is_some()),
+            ),
+        ];
+        if let Some((field, _)) = v2_fields.iter().find(|(_, used)| *used) {
+            return Err(SceneError::NeedsV2(field));
+        }
     }
     check_name(&scene.name)?;
 

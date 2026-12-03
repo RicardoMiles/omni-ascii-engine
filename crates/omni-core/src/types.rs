@@ -38,6 +38,22 @@ impl MaterialId {
     }
 }
 
+/// Identifier of a visual asset: its index in [`crate::World::visuals`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub struct VisualId(pub u16);
+
+/// Identifier of a procedural surface material: its index in
+/// [`crate::World::surface_materials`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub struct SurfaceMaterialId(pub u16);
+
+/// Identifier of a point light: its index in [`crate::World::lights`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub struct LightId(pub u16);
+
 /// 24-bit colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]

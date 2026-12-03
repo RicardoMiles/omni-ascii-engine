@@ -94,8 +94,20 @@ fn wrong_schema_or_version_is_rejected() {
         SceneError::Schema("other".into())
     );
     assert_eq!(
-        error_with(|v| v["version"] = json!(2)),
-        SceneError::Version(2)
+        error_with(|v| v["version"] = json!(3)),
+        SceneError::Version(3)
+    );
+    assert_eq!(
+        error_with(|v| v["version"] = json!(0)),
+        SceneError::Version(0)
+    );
+    // v2-only fields are refused in a v1 file, so v1 output cannot drift.
+    assert_eq!(
+        error_with(|v| {
+            v["lights"] =
+                json!([{ "pos": [0, 0, 1], "color": "#ffb060", "intensity": 1, "radius": 4 }])
+        }),
+        SceneError::NeedsV2("lights")
     );
     for bad in [json!(-1), json!("1"), json!(1.5), json!(5_000_000_000u64)] {
         assert!(matches!(
