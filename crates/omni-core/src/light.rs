@@ -16,6 +16,13 @@ use crate::world::World;
 /// Most point lights one world may hold (bounds shadow-query work).
 pub const MAX_LIGHTS: usize = 8;
 
+/// Shadow rays start at `hit.pos + hit.normal * SHADOW_EPSILON` (world
+/// units, ~1/250 of a cell at default zoom) and call
+/// [`crate::surface::occluded`] with `ignore = None`, so other parts of the
+/// same asset (eaves, recess walls, limbs) still shadow the lit surface
+/// while the surface does not shadow itself.
+pub const SHADOW_EPSILON: f32 = 1e-3;
+
 /// A local light source.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PointLight {

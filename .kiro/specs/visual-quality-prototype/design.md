@@ -11,7 +11,7 @@ instances + surfaces + lights) → `Simulation::step` (fixed 1/60 s; walk
 distance → `Pose`) → `render`: per entity, covered cells from
 `World::visual_bounds`; per cell ray → `SurfaceHit` (nearest, carve parts
 subtracted) → `irradiance` (ambient + point lights, falloff, N·L, shadow
-segment via `occluded`) → `ProcMaterial::shade` → glyph + RGB in
+segment via `occluded`, see §5 self-shadow rule) → `ProcMaterial::shade` → glyph + RGB in
 `CharacterFrame` → desktop / CLI / FFI. No 3D colour framebuffer, no
 screen-space pass over frame colours (ADR 0005 rules).
 
@@ -68,6 +68,15 @@ the u8 `Palette` remains for v1 face materials only.
 `irradiance(world, hit)`: ambient + Σ enabled lights × falloff(distance,
 radius → 0 at radius) × max(N·L, 0) × (shadows ? !occluded : 1). Emissive
 surfaces glow themselves but light nothing; spill needs a `PointLight`.
+
+Self-shadow rule (supervisor interface review, frozen): the shadow segment
+starts at `hit.pos + hit.normal * SHADOW_EPSILON` (`light::SHADOW_EPSILON` =
+1e-3 world units) and ends at the light; `irradiance` calls `occluded(world,
+start, light.pos, None)`, never `Some(hit.object)`, so eaves, recess walls
+and limbs of the same asset shadow it. Required core-visual test: one
+composite asset (roof overhang over its own wall) leaves a wall point
+unlit by a light above the roof, while an unoccluded control point on the
+same wall (or with the overhang removed) is lit.
 
 ## 6. Rig (`omni-core/src/rig.rs`)
 `WalkCycle { joints: Vec<Joint{parts: Vec<u16>, pivot, axis, amplitude rad,

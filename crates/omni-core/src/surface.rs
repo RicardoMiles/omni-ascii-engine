@@ -39,8 +39,11 @@ pub fn raycast(world: &World, ray: &Ray, t_min: f32, t_max: f32) -> Option<Surfa
 }
 
 /// True when solid geometry blocks the open segment `from → to`.
-/// `ignore` skips one entity (the surface being lit, or the lamp's own
-/// housing). Only entities whose visual bounds meet the segment are tested.
+/// `ignore` skips one whole entity; lighting must pass `None` and start at
+/// the surface offset by [`crate::light::SHADOW_EPSILON`] along the normal,
+/// so a composite asset can shadow itself. `ignore` is for callers such as
+/// a lamp housing that would otherwise block its own light. Only entities
+/// whose visual bounds meet the segment are tested.
 pub fn occluded(world: &World, from: Vec3, to: Vec3, ignore: Option<ObjectId>) -> bool {
     let _ = (world, from, to, ignore);
     todo!("core-visual worker (wt/vq-core): shadow segment test")
