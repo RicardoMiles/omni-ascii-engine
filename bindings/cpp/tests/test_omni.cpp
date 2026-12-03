@@ -84,25 +84,22 @@ void test_load_errors(const std::string &scene) {
     CHECK(omni_engine_load_scene_json(nullptr, 0, &raw) == OMNI_E_NULL);
     CHECK(omni::last_error_message() == "json is null");
 
-    // A v2 scene with a light: loads once the v2 builder exists; until then
-    // the core's todo!() panics and must come back as OMNI_E_PANIC, never
-    // as an unwind or abort in this process.
+    // A v2 scene with an inline light loads through JSON; the light is
+    // addressable and a bad intensity is rejected without breaking it.
     const char *v2 = R"({"schema":"omni-scene","version":2,"name":"lamp","world":{"min":[0,0,-1],"max":[8,8,4]},
         "palette":["#000000","#ffffff"],"materials":[{"id":"m","top":{"glyph":"#","fg":1,"bg":0},
             "side_x":{"glyph":"|","fg":1,"bg":0},"side_y":{"glyph":"=","fg":1,"bg":0}}],
         "entities":[{"id":"floor","material":"m","min":[0,0,-1],"max":[8,8,0]}],
         "lights":[{"pos":[4,4,3],"color":"#ffcc88","intensity":2,"radius":6}]})";
-    try {
-        omni::Engine lamp = omni::Engine::load_json(v2);
-        CHECK(lamp.light_count() == 1);
-        lamp.set_light(0, false, 1.0f);
-        lamp.render();
-        std::printf("v2 lamp scene: loaded, 1 light\n");
-    } catch (const omni::Error &e) {
-        std::printf("v2 lamp scene: %s\n", e.what());
-        CHECK(e.status() == OMNI_E_PANIC);
-        CHECK(e.message().rfind("panic in omni-ffi: ", 0) == 0);
-    }
+    omni::Engine lamp = omni::Engine::load_json(v2);
+    CHECK(lamp.light_count() == 1);
+    lamp.set_light(0, false, 2.0f);
+    CHECK(status_of([&] { lamp.set_light(0, true, 99.0f); }) == OMNI_E_INVALID_ARG);
+    CHECK(status_of([&] { lamp.set_light(0, true, std::nanf("")); }) == OMNI_E_INVALID_ARG);
+    CHECK(status_of([&] { lamp.set_light(1, true, 1.0f); }) == OMNI_E_NOT_FOUND);
+    lamp.set_light(0, true, 2.0f);
+    lamp.render();
+    CHECK(!lamp.text().empty());
 }
 
 void test_bad_arguments_and_recovery(const std::string &scene) {

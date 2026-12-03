@@ -8,11 +8,12 @@ renderer. Contract: `docs/adr/0006-c-abi-facade-v1.md`.
 |---|---|
 | `include/omni.h` | C header, the single source of truth for every foreign caller (C++, Python ctypes). `OMNI_ABI_VERSION` macro. |
 | `include/omni.hpp` | C++17 header-only RAII wrapper: `omni::Engine`, `omni::Frame`, `omni::Error`. |
-| `examples/scene_example.cpp` | Loads a scene, steps, drives a controlled entity, toggles light 0 when the scene has one, pans/zooms/resets, writes every frame (text and cells). Shows an error case and explicit release. |
+| `examples/scene_example.cpp` | Runs the shared binding scenario (same stages as the Python example): input + steps, light 0 off/on, pan, zoom, reset, an unknown-id error, explicit release. Writes every frame as `.txt`, `.size` and raw `.cells`. |
 | `tests/test_omni.cpp` | ABI version, `OmniCell` layout, errors, too-small buffers, move semantics, destruction, determinism, panic containment. |
 | `tests/c_smoke.c` | The header compiled as C11: load, step, render, read text, destroy. |
 | `build.sh` | Builds the library (release), the C++ programs with `clang++` and the C smoke test with `clang`, runs both tests. |
-| `parity.sh` | Runs one scenario through the Rust API and the C++ example and compares every frame byte for byte. |
+| `parity.sh` | Runs the scenario through the Rust API (`crates/omni-ffi/tests/ffi_parity.rs`) and the C++ example and byte-compares text, size and every cell. |
+| `run_evidence.sh` | Rebuilds everything and regenerates `docs/reports/engine-delivery/ffi-cpp/` (also runs the Python example on the same library). |
 
 ## Build and run
 
@@ -20,13 +21,18 @@ From the repository root (macOS, Rust from `rust-toolchain.toml`, Apple clang):
 
 ```sh
 bindings/cpp/build.sh
-target/cpp/scene_example assets/scenes/spatial-test.json 4 30 /tmp/omni-frames
-bindings/cpp/parity.sh assets/scenes/spatial-test.json 4 30 /tmp/omni-parity
+mkdir -p /tmp/omni-frames
+target/cpp/scene_example assets/scenes/spatial-test.json /tmp/omni-frames --ids 4 --steps 60
+bindings/cpp/parity.sh crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json /tmp/omni-parity
+bindings/cpp/run_evidence.sh
 ```
 
-`4` is the controlled entity's id (its index in the scene's `entities`
-array; `player-on-deck` in `spatial-test.json`), `30` the steps per move
-phase.
+`--ids 4` is the controlled entity (its index in the scene's `entities`
+array; `player-on-deck` in `spatial-test.json`). ABI v1 can list neither
+entities nor light values, so the caller passes the controlled ids and,
+with `--intensity`, the value light 0 is switched back on at; `parity.sh`
+takes both from the Rust run. Defaults: `--steps 60 --move 1,0,0
+--pan 4,-2 --zoom 1.5`, the same as the Python example.
 
 ## Linking your own program
 
@@ -105,7 +111,9 @@ Verified (see `docs/reports/engine-delivery/ffi-cpp/`): macOS 26 on Apple
 M-series arm64, Apple clang 21, Rust 1.95.0, shared-library link, the
 example, the C++ tests, the C11 smoke test and the Rust/C++ parity run.
 
-Not verified: Windows, Linux, other compilers (GCC, MSVC), static linking,
-and
-scenes with lights or v2 assets until the v2 scene builder lands (at base
-`8729d39` loading one returns `OMNI_E_PANIC` from the core's placeholder).
+Not verified: Windows, Linux, other compilers (GCC, MSVC), static linking
+and big-endian targets (the `.cells` dump writes `OmniCell` memory as is).
+Lamp on/off gives identical frames on this base because the core renderer
+does not apply lights yet (`omni-core/src/light.rs` `irradiance` is still a
+placeholder and is not called); the C ABI switches the light, but its visible effect is
+unverified until core lighting is integrated.

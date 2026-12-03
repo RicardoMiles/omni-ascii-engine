@@ -1,15 +1,17 @@
-//! F6 parity: one fixed scenario run through the public Rust API
+//! F6 parity: the shared binding scenario (stages of
+//! `bindings/cpp/examples/scene_example.cpp` and
+//! `bindings/python/examples/run_scene.py`) run through the public Rust API
 //! (omni_scene + omni_core, no FFI) and through the C ABI must give the
 //! same frame size, text and every cell (glyph, fg, bg, object, depth bits)
-//! at every stage. The stages are the ones of
-//! `bindings/cpp/examples/scene_example.cpp`.
+//! at every stage.
 //!
 //! Environment (all optional):
-//! - `OMNI_PARITY_SCENE`  scene path (default `assets/scenes/spatial-test.json`)
-//! - `OMNI_PARITY_OBJECT` controlled entity id (default 4)
-//! - `OMNI_PARITY_STEPS`  steps per move phase (default 30)
-//! - `OMNI_PARITY_DIR`    if set, writes `rust-<stage>.{txt,cells}` there in
-//!   the same format as the C++ example, for byte comparison.
+//! - `OMNI_PARITY_SCENE` scene path (default: both `assets/scenes/spatial-test.json`
+//!   and the v2 `uses` + light fixture `crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json`)
+//! - `OMNI_PARITY_STEPS` steps (default 60)
+//! - `OMNI_PARITY_DIR`   if set (with one scene), writes the Rust frames as
+//!   `NAME.{txt,cells,size}` there, plus `params.txt` (arguments for the C++
+//!   example: controlled ids and light 0 intensity) and `effects.txt`.
 #![allow(unsafe_code)]
 
 use std::ffi::CString;
@@ -18,23 +20,19 @@ use std::path::{Path, PathBuf};
 use std::ptr::null_mut;
 
 use omni_core::{
-    render, Camera, Cell, CharacterFrame, Input, LightId, ObjectId, PointLight, SimConfig,
+    render, Camera, Cell, CharacterFrame, Input, LightId, Motion, ObjectId, PointLight, SimConfig,
     Simulation, Vec3,
 };
 use omni_ffi::*;
 
-const STAGES: [&str; 6] = [
-    "0-start",
-    "1-moved",
-    "2-lamp-off",
-    "3-lamp-on",
-    "4-panzoom",
-    "5-reset",
-];
+const MOVE: [f32; 3] = [1.0, 0.0, 0.0];
+const PAN: [f32; 2] = [4.0, -2.0];
+const ZOOM: f32 = 1.5;
 
 /// A frame reduced to what the C ABI exposes.
 #[derive(Debug, Clone, PartialEq)]
 struct Snap {
+    name: &'static str,
     width: u16,
     height: u16,
     text: String,
@@ -42,9 +40,10 @@ struct Snap {
 }
 
 impl Snap {
-    fn of(frame: &CharacterFrame) -> Self {
+    fn of(name: &'static str, frame: &CharacterFrame) -> Self {
         let size = frame.size();
         Self {
+            name,
             width: size.width,
             height: size.height,
             text: frame.to_text(),
@@ -64,50 +63,56 @@ impl Snap {
         }
     }
 
-    /// Same bytes as `write_frame` in scene_example.cpp.
-    fn cells_dump(&self) -> String {
-        let mut s = format!("omni-cells v1 {} {}\n", self.width, self.height);
+    /// Canonical record bytes (little-endian, 16 per cell), the format of
+    /// the C++ and Python `.cells` files.
+    fn cell_bytes(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity(self.cells.len() * 16);
         for c in &self.cells {
-            let _ = writeln!(
-                s,
-                "{} {:02x}{:02x}{:02x} {:02x}{:02x}{:02x} {} {:08x}",
-                c.glyph,
-                c.fg[0],
-                c.fg[1],
-                c.fg[2],
-                c.bg[0],
-                c.bg[1],
-                c.bg[2],
-                c.object,
-                c.depth.to_bits()
-            );
+            out.push(c.glyph);
+            out.extend_from_slice(&c.fg);
+            out.extend_from_slice(&c.bg);
+            out.push(c.reserved);
+            out.extend_from_slice(&c.object.to_le_bytes());
+            out.extend_from_slice(&c.depth.to_bits().to_le_bytes());
         }
-        s
+        out
     }
 }
 
-struct Params {
+struct Scenario {
     scene: PathBuf,
-    object: u32,
     steps: u32,
+    ids: Vec<u32>,
+    intensity: Option<f32>,
 }
 
-fn params() -> Params {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
-    Params {
-        scene: env("OMNI_PARITY_SCENE").map_or_else(
-            || repo.join("assets/scenes/spatial-test.json"),
-            PathBuf::from,
-        ),
-        object: env("OMNI_PARITY_OBJECT").map_or(4, |v| v.parse().expect("object id")),
-        steps: env("OMNI_PARITY_STEPS").map_or(30, |v| v.parse().expect("steps")),
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn scenario(scene: PathBuf, steps: u32) -> Scenario {
+    let loaded = omni_scene::load_path(&scene).expect("scene loads");
+    let ids = loaded
+        .world
+        .entities()
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| matches!(e.motion, Motion::Controlled { .. }))
+        .map(|(i, _)| u32::try_from(i).expect("id"))
+        .collect();
+    let intensity = loaded.world.lights().first().map(|l| l.intensity);
+    Scenario {
+        scene,
+        steps,
+        ids,
+        intensity,
     }
 }
 
-/// The scenario through the public Rust API only.
-fn run_rust(p: &Params) -> Vec<Snap> {
-    let loaded = omni_scene::load_path(&p.scene).expect("scene loads");
+/// The scenario through the public Rust API only. Also returns the start
+/// frame for the movement check.
+fn run_rust(s: &Scenario) -> (Snap, Vec<Snap>) {
+    let loaded = omni_scene::load_path(&s.scene).expect("scene loads");
     let style = loaded.desc.background().expect("background");
     let palette = loaded.world.palette();
     let background = Cell {
@@ -125,60 +130,61 @@ fn run_rust(p: &Params) -> Vec<Snap> {
             seed: loaded.desc.seed,
         },
     );
-    let mut snaps = Vec::new();
-    let mut shot = |sim: &Simulation, camera: &Camera, snaps: &mut Vec<Snap>| {
+    let mut shot = |name, sim: &Simulation, camera: &Camera| {
         render(sim.world(), camera, background, &mut frame);
-        snaps.push(Snap::of(&frame));
+        Snap::of(name, &frame)
     };
-    let lights = sim.world().lights().len();
-    let set_light = |sim: &mut Simulation, enabled: bool, intensity: f32| {
-        if lights > 0 {
+    let start = shot("start", &sim, &camera);
+    let mut snaps = Vec::new();
+    for &id in &s.ids {
+        let input = Input {
+            move_dir: Vec3::from(MOVE),
+        };
+        sim.set_input(ObjectId(id), input).expect("controlled");
+    }
+    for _ in 0..s.steps {
+        sim.step();
+    }
+    snaps.push(shot("moved", &sim, &camera));
+    if let Some(intensity) = s.intensity {
+        let set = |sim: &mut Simulation, enabled| {
             let light = PointLight {
                 enabled,
                 intensity,
                 ..sim.world().lights()[0]
             };
             sim.set_light(LightId(0), light).expect("light");
-        }
-    };
-
-    shot(&sim, &camera, &mut snaps);
-    for _ in 0..p.steps {
-        sim.step();
+        };
+        set(&mut sim, false);
+        snaps.push(shot("lamp-off", &sim, &camera));
+        set(&mut sim, true);
+        snaps.push(shot("lamp-on", &sim, &camera));
     }
-    sim.set_input(
-        ObjectId(p.object),
-        Input {
-            move_dir: Vec3::new(1.0, 0.5, 0.0),
-        },
-    )
-    .expect("controlled object");
-    for _ in 0..p.steps {
-        sim.step();
-    }
-    shot(&sim, &camera, &mut snaps);
-    set_light(&mut sim, false, 1.0);
-    shot(&sim, &camera, &mut snaps);
-    set_light(&mut sim, true, 2.0);
-    shot(&sim, &camera, &mut snaps);
-    camera.pan(4.0, -2.0);
-    camera.zoom(1.25);
-    shot(&sim, &camera, &mut snaps);
+    camera.pan(PAN[0], PAN[1]);
+    snaps.push(shot("pan", &sim, &camera));
+    camera.zoom(ZOOM);
+    snaps.push(shot("zoom", &sim, &camera));
     camera.reset();
-    shot(&sim, &camera, &mut snaps);
-    snaps
+    snaps.push(shot("reset", &sim, &camera));
+    // The unknown-id error changes nothing in the Rust API either.
+    assert!(sim
+        .set_input(ObjectId(1_000_000), Input::default())
+        .is_err());
+    snaps.push(shot("after-error", &sim, &camera));
+    (start, snaps)
 }
 
 /// The scenario through the C ABI.
-fn run_ffi(p: &Params) -> Vec<Snap> {
-    let path = CString::new(p.scene.to_str().expect("UTF-8 path")).expect("no NUL");
+fn run_ffi(s: &Scenario) -> Vec<Snap> {
+    let path = CString::new(s.scene.to_str().expect("UTF-8 path")).expect("no NUL");
     let mut e = null_mut();
-    let ok = |s: OmniStatus| assert_eq!(s, OMNI_OK);
+    let ok = |st: OmniStatus| assert_eq!(st, OMNI_OK);
     // SAFETY (whole block): `e` is a live handle from a successful load,
     // destroyed once at the end; all out pointers are valid locals.
     unsafe {
         ok(omni_engine_load_scene_path(path.as_ptr(), &mut e));
-        let snap = |e: *mut OmniEngine| {
+        let snap = |name, e: *mut OmniEngine| {
+            ok(omni_engine_render(e));
             let (mut w, mut h) = (0u16, 0u16);
             ok(omni_engine_frame_size(e, &mut w, &mut h));
             let mut n = usize::from(w) * usize::from(h);
@@ -202,53 +208,56 @@ fn run_ffi(p: &Params) -> Vec<Snap> {
                 &mut len,
             ));
             Snap {
+                name,
                 width: w,
                 height: h,
                 text: String::from_utf8(text).expect("ASCII"),
                 cells,
             }
         };
-        let mut lights = 0;
-        ok(omni_engine_light_count(e, &mut lights));
-        let mut snaps = vec![snap(e)];
-        ok(omni_engine_step(e, p.steps));
-        ok(omni_engine_set_input(e, p.object, 1.0, 0.5, 0.0));
-        ok(omni_engine_step(e, p.steps));
-        ok(omni_engine_render(e));
-        snaps.push(snap(e));
-        if lights > 0 {
-            ok(omni_engine_light_set(e, 0, 0, 1.0));
+        let mut snaps = Vec::new();
+        for &id in &s.ids {
+            ok(omni_engine_set_input(e, id, MOVE[0], MOVE[1], MOVE[2]));
         }
-        ok(omni_engine_render(e));
-        snaps.push(snap(e));
-        if lights > 0 {
-            ok(omni_engine_light_set(e, 0, 1, 2.0));
+        ok(omni_engine_step(e, s.steps));
+        snaps.push(snap("moved", e));
+        if let Some(intensity) = s.intensity {
+            ok(omni_engine_light_set(e, 0, 0, intensity));
+            snaps.push(snap("lamp-off", e));
+            ok(omni_engine_light_set(e, 0, 1, intensity));
+            snaps.push(snap("lamp-on", e));
         }
-        ok(omni_engine_render(e));
-        snaps.push(snap(e));
-        ok(omni_engine_camera_pan(e, 4.0, -2.0));
-        ok(omni_engine_camera_zoom(e, 1.25));
-        ok(omni_engine_render(e));
-        snaps.push(snap(e));
+        ok(omni_engine_camera_pan(e, PAN[0], PAN[1]));
+        snaps.push(snap("pan", e));
+        ok(omni_engine_camera_zoom(e, ZOOM));
+        snaps.push(snap("zoom", e));
         ok(omni_engine_camera_reset(e));
-        ok(omni_engine_render(e));
-        snaps.push(snap(e));
+        snaps.push(snap("reset", e));
+        assert_eq!(
+            omni_engine_set_input(e, 1_000_000, 1.0, 0.0, 0.0),
+            OMNI_E_NOT_FOUND
+        );
+        snaps.push(snap("after-error", e));
         omni_engine_destroy(e);
         snaps
     }
 }
 
-fn changed_cells(a: &Snap, b: &Snap) -> usize {
+fn changed(a: &Snap, b: &Snap) -> usize {
     a.cells.iter().zip(&b.cells).filter(|(x, y)| x != y).count()
 }
 
-#[test]
-fn rust_api_and_c_abi_give_identical_frames() {
-    let p = params();
-    let rust = run_rust(&p);
-    let ffi = run_ffi(&p);
-    assert_eq!(rust.len(), STAGES.len());
-    for ((stage, r), f) in STAGES.iter().zip(&rust).zip(&ffi) {
+fn find<'a>(snaps: &'a [Snap], name: &str) -> &'a Snap {
+    snaps.iter().find(|s| s.name == name).expect("stage")
+}
+
+fn check(s: &Scenario) -> (Vec<Snap>, String) {
+    let (start, rust) = run_rust(s);
+    let ffi = run_ffi(s);
+    assert_eq!(rust.len(), ffi.len());
+    for (r, f) in rust.iter().zip(&ffi) {
+        let stage = r.name;
+        assert_eq!(stage, f.name);
         assert_eq!((r.width, r.height), (f.width, f.height), "{stage} size");
         assert_eq!(r.text, f.text, "{stage} text");
         assert_eq!(r.cells.len(), f.cells.len(), "{stage} cell count");
@@ -260,44 +269,89 @@ fn rust_api_and_c_abi_give_identical_frames() {
             );
             assert_eq!(a, b, "{stage} cell {i}");
         }
-        assert_eq!(r.cells_dump(), f.cells_dump(), "{stage} dump");
+        assert_eq!(r.cell_bytes(), f.cell_bytes(), "{stage} bytes");
     }
 
-    // The scenario really exercises movement and the camera.
-    assert!(
-        changed_cells(&rust[0], &rust[1]) > 0,
-        "movement changes the frame"
-    );
-    assert!(
-        changed_cells(&rust[3], &rust[4]) > 0,
-        "pan/zoom changes the frame"
-    );
-    assert_eq!(rust[5], rust[3], "reset restores the pre-pan view");
+    // The scenario really exercises the camera, and reset/after-error restore.
+    let before_pan = if s.intensity.is_some() {
+        "lamp-on"
+    } else {
+        "moved"
+    };
+    assert!(changed(find(&rust, before_pan), find(&rust, "pan")) > 0);
+    assert!(changed(find(&rust, "pan"), find(&rust, "zoom")) > 0);
+    assert_eq!(find(&rust, "reset").cells, find(&rust, before_pan).cells);
+    assert_eq!(find(&rust, "after-error").cells, find(&rust, "reset").cells);
+    if !s.ids.is_empty() {
+        assert!(changed(&start, find(&rust, "moved")) > 0, "movement shows");
+    }
 
-    let mut summary = format!(
-        "scene {}\nobject {} steps {}\n",
-        p.scene.display(),
-        p.object,
-        p.steps
+    let mut effects = format!(
+        "scene {}\nsteps {} move {MOVE:?} pan {PAN:?} zoom {ZOOM} ids {:?} light0 intensity {:?}\n",
+        s.scene.display(),
+        s.steps,
+        s.ids,
+        s.intensity
     );
-    for (a, b) in [(0, 1), (1, 2), (2, 3), (3, 4), (3, 5)] {
+    let mut line = |a: &Snap, b: &Snap| {
         let _ = writeln!(
-            summary,
+            effects,
             "changed cells {} -> {}: {}",
-            STAGES[a],
-            STAGES[b],
-            changed_cells(&rust[a], &rust[b])
+            a.name,
+            b.name,
+            changed(a, b)
         );
+    };
+    line(&start, find(&rust, "moved"));
+    if s.intensity.is_some() {
+        line(find(&rust, "moved"), find(&rust, "lamp-off"));
+        line(find(&rust, "lamp-off"), find(&rust, "lamp-on"));
     }
-    eprint!("{summary}");
+    line(find(&rust, before_pan), find(&rust, "pan"));
+    line(find(&rust, "pan"), find(&rust, "zoom"));
+    line(find(&rust, before_pan), find(&rust, "reset"));
+    line(find(&rust, "reset"), find(&rust, "after-error"));
+    (rust, effects)
+}
 
-    if let Some(dir) = std::env::var_os("OMNI_PARITY_DIR") {
-        let dir = PathBuf::from(dir);
-        std::fs::create_dir_all(&dir).expect("out dir");
-        for (stage, r) in STAGES.iter().zip(&rust) {
-            std::fs::write(dir.join(format!("rust-{stage}.txt")), &r.text).expect("write");
-            std::fs::write(dir.join(format!("rust-{stage}.cells")), r.cells_dump()).expect("write");
+#[test]
+fn rust_api_and_c_abi_give_identical_frames() {
+    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+    let steps = env("OMNI_PARITY_STEPS").map_or(60, |v| v.parse().expect("steps"));
+    let scenes = match env("OMNI_PARITY_SCENE") {
+        Some(p) => vec![PathBuf::from(p)],
+        None => vec![
+            repo().join("assets/scenes/spatial-test.json"),
+            repo().join("crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json"),
+        ],
+    };
+    for scene in scenes {
+        let s = scenario(scene, steps);
+        let (rust, effects) = check(&s);
+        eprint!("{effects}");
+        if let Some(dir) = std::env::var_os("OMNI_PARITY_DIR") {
+            let dir = PathBuf::from(dir);
+            std::fs::create_dir_all(&dir).expect("out dir");
+            for r in &rust {
+                let base = dir.join(r.name);
+                std::fs::write(base.with_extension("txt"), &r.text).expect("write");
+                std::fs::write(base.with_extension("cells"), r.cell_bytes()).expect("write");
+                std::fs::write(
+                    base.with_extension("size"),
+                    format!("{} {}\n", r.width, r.height),
+                )
+                .expect("write");
+            }
+            let ids: Vec<String> = s.ids.iter().map(u32::to_string).collect();
+            let mut params = format!("--steps {}", s.steps);
+            if !ids.is_empty() {
+                let _ = write!(params, " --ids {}", ids.join(","));
+            }
+            if let Some(i) = s.intensity {
+                let _ = write!(params, " --intensity {i}");
+            }
+            std::fs::write(dir.join("params.txt"), params + "\n").expect("write");
+            std::fs::write(dir.join("effects.txt"), effects).expect("write");
         }
-        std::fs::write(dir.join("rust-effects.txt"), summary).expect("write");
     }
 }

@@ -1,119 +1,170 @@
 // scene_example.cpp - drive one scene through omni::Engine and save every
-// frame of a fixed scenario for the Rust/C++(/Python) parity check.
+// frame of the shared binding scenario (same stages and file format as
+// bindings/python/examples/run_scene.py and the Rust reference in
+// crates/omni-ffi/tests/ffi_parity.rs).
 //
-//   scene_example <scene.json> <controlled-object-id> <steps> <out-dir>
+//   scene_example <scene.json> <out-dir> [--ids 4,7] [--steps 60]
+//       [--move 1,0,0] [--pan 4,-2] [--zoom 1.5] [--intensity 3]
 //
-// Scenario (identical in crates/omni-ffi/tests/ffi_parity.rs):
-//   0-start    after load
-//   1-moved    step N, set_input(obj, 1, 0.5, 0), step N, render
-//   2-lamp-off light 0 off (only if the scene has lights), render
-//   3-lamp-on  light 0 on at intensity 2 (only if lights), render
-//   4-panzoom  pan(4, -2), zoom(1.25), render
-//   5-reset    camera reset, render
-// For each stage it writes <out>/cpp-<stage>.txt (frame text) and
-// <out>/cpp-<stage>.cells (size plus every cell: glyph, fg, bg, object,
-// depth bits). It also shows an error case and explicit release.
+// --ids are the controlled entities (indices in the scene's entities
+// array; ABI v1 cannot list them), --intensity is used to switch light 0
+// back on (ABI v1 has no light getter; pass the scene's value).
+//
+// Stages: set_input(id, MOVE) for every id, step STEPS -> moved;
+// if lights: light 0 off -> lamp-off, light 0 on at INTENSITY -> lamp-on;
+// pan -> pan; zoom -> zoom; reset -> reset; unknown-id error (engine keeps
+// working) -> after-error; then explicit release by move.
+// Each stage NAME writes NAME.txt (frame text), NAME.cells (raw 16-byte
+// OmniCell records, little-endian) and NAME.size ("W H").
 #include "omni.hpp"
 
-#include <cinttypes>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
 
-void write_frame(const std::string &dir, const std::string &stage, const omni::Frame &f) {
-    {
-        std::ofstream t(dir + "/cpp-" + stage + ".txt", std::ios::binary);
-        t << f.text;
+std::vector<float> floats(const std::string &s) {
+    std::vector<float> out;
+    std::stringstream in(s);
+    std::string item;
+    while (std::getline(in, item, ',')) {
+        if (!item.empty()) out.push_back(std::stof(item));
     }
-    std::ofstream c(dir + "/cpp-" + stage + ".cells", std::ios::binary);
-    c << "omni-cells v1 " << f.width << ' ' << f.height << '\n';
-    char line[96];
-    for (const OmniCell &cell : f.cells) {
-        std::uint32_t bits = 0;
-        std::memcpy(&bits, &cell.depth, sizeof bits);
-        std::snprintf(line, sizeof line, "%u %02x%02x%02x %02x%02x%02x %" PRIu32 " %08" PRIx32 "\n",
-                      unsigned(cell.glyph), cell.fg[0], cell.fg[1], cell.fg[2], cell.bg[0],
-                      cell.bg[1], cell.bg[2], cell.object, bits);
-        c << line;
+    return out;
+}
+
+struct Args {
+    std::string scene, out;
+    std::vector<std::uint32_t> ids;
+    std::uint32_t steps = 60;
+    std::vector<float> move{1.0f, 0.0f, 0.0f};
+    std::vector<float> pan{4.0f, -2.0f};
+    float zoom = 1.5f;
+    float intensity = 1.0f;
+};
+
+bool parse(int argc, char **argv, Args &a) {
+    if (argc < 3) return false;
+    a.scene = argv[1];
+    a.out = argv[2];
+    for (int i = 3; i + 1 < argc; i += 2) {
+        const std::string k = argv[i], v = argv[i + 1];
+        if (k == "--ids") {
+            for (float f : floats(v)) a.ids.push_back(static_cast<std::uint32_t>(f));
+        } else if (k == "--steps") {
+            a.steps = static_cast<std::uint32_t>(std::stoul(v));
+        } else if (k == "--move") {
+            a.move = floats(v);
+        } else if (k == "--pan") {
+            a.pan = floats(v);
+        } else if (k == "--zoom") {
+            a.zoom = std::stof(v);
+        } else if (k == "--intensity") {
+            a.intensity = std::stof(v);
+        } else {
+            return false;
+        }
     }
+    return (argc - 3) % 2 == 0 && a.move.size() == 3 && a.pan.size() == 2;
+}
+
+void write_frame(const std::string &dir, const std::string &name, const omni::Frame &f) {
+    std::ofstream(dir + "/" + name + ".txt", std::ios::binary) << f.text;
+    std::ofstream(dir + "/" + name + ".size", std::ios::binary)
+        << f.width << ' ' << f.height << '\n';
+    // OmniCell has no padding and reserved is always 0, so its memory on a
+    // little-endian target is exactly the canonical record.
+    std::ofstream(dir + "/" + name + ".cells", std::ios::binary)
+        .write(reinterpret_cast<const char *>(f.cells.data()),
+               static_cast<std::streamsize>(f.cells.size() * sizeof(OmniCell)));
 }
 
 }  // namespace
 
 int main(int argc, char **argv) {
-    if (argc != 5) {
-        std::cerr << "usage: scene_example <scene.json> <object-id> <steps> <out-dir>\n";
+    Args a;
+    if (!parse(argc, argv, a)) {
+        std::cerr << "usage: scene_example <scene.json> <out-dir> [--ids 4,7] [--steps 60]"
+                     " [--move 1,0,0] [--pan 4,-2] [--zoom 1.5] [--intensity 3]\n";
         return 2;
     }
-    const std::string scene = argv[1];
-    const auto object = static_cast<std::uint32_t>(std::stoul(argv[2]));
-    const auto steps = static_cast<std::uint32_t>(std::stoul(argv[3]));
-    const std::string out = argv[4];
+    std::cout << "omni ABI header " << OMNI_ABI_VERSION << ", library " << omni_abi_version()
+              << '\n';
 
-    std::cout << "omni ABI header " << OMNI_ABI_VERSION << ", library " << omni_abi_version() << '\n';
-
-    // Error case: a missing file is reported as omni::Error, no engine made.
+    // Error case before any engine: a missing file.
     try {
-        omni::Engine::load_path(out + "/does-not-exist.json");
+        omni::Engine::load_path(a.out + "/does-not-exist.json");
         std::cerr << "expected an error\n";
         return 1;
     } catch (const omni::Error &e) {
-        std::cout << "expected error: " << e.status_name() << " (" << e.status() << "): "
-                  << e.message() << '\n';
+        std::cout << "error case: " << e.status_name() << " (" << e.status()
+                  << "): " << e.message() << '\n';
     }
 
     try {
-        omni::Engine engine = omni::Engine::load_path(scene);
-        auto [w, h] = engine.frame_size();
+        omni::Engine engine = omni::Engine::load_path(a.scene);
+        auto snap = [&](const char *name) {
+            engine.render();
+            const omni::Frame f = engine.frame();
+            write_frame(a.out, name, f);
+            std::cout << "render -> " << name << " tick=" << engine.tick() << ' ' << f.width
+                      << 'x' << f.height << '\n';
+        };
         const std::uint32_t lights = engine.light_count();
-        std::cout << "loaded " << scene << ": " << w << "x" << h << " cells, " << lights
-                  << " lights\n";
-        write_frame(out, "0-start", engine.frame());
+        std::cout << "load " << a.scene << " lights=" << lights << " controlled=[";
+        for (std::size_t i = 0; i < a.ids.size(); ++i) std::cout << (i ? "," : "") << a.ids[i];
+        std::cout << "]\n";
 
-        engine.step(steps);
-        engine.set_input(object, 1.0f, 0.5f, 0.0f);
-        engine.step(steps);
-        engine.render();
-        write_frame(out, "1-moved", engine.frame());
+        for (std::uint32_t id : a.ids) engine.set_input(id, a.move[0], a.move[1], a.move[2]);
+        engine.step(a.steps);
+        snap("moved");
 
         if (lights > 0) {
-            engine.set_light(0, false, 1.0f);
+            engine.set_light(0, false, a.intensity);
+            snap("lamp-off");
+            engine.set_light(0, true, a.intensity);
+            snap("lamp-on");
         }
-        engine.render();
-        write_frame(out, "2-lamp-off", engine.frame());
-
-        if (lights > 0) {
-            engine.set_light(0, true, 2.0f);
-        }
-        engine.render();
-        write_frame(out, "3-lamp-on", engine.frame());
-
-        engine.pan(4.0f, -2.0f);
-        engine.zoom(1.25f);
-        engine.render();
-        write_frame(out, "4-panzoom", engine.frame());
-
+        engine.pan(a.pan[0], a.pan[1]);
+        snap("pan");
+        engine.zoom(a.zoom);
+        snap("zoom");
         engine.reset_camera();
-        engine.render();
-        write_frame(out, "5-reset", engine.frame());
+        snap("reset");
 
-        std::cout << "tick " << engine.tick() << ", frames written to " << out << '\n';
-
-        // Recoverable error on a live engine: unknown object id.
+        const std::uint64_t tick = engine.tick();
         try {
-            engine.set_input(0xFFFFFFF0u, 1.0f, 0.0f);
+            engine.set_input(1000000u, 1.0f, 0.0f, 0.0f);
+            std::cerr << "expected NOT_FOUND for an unknown object id\n";
+            return 1;
         } catch (const omni::Error &e) {
-            std::cout << "expected error: " << e.status_name() << ": " << e.message() << '\n';
+            std::cout << "error case: " << e.status_name() << " (" << e.status()
+                      << "): " << e.message() << '\n';
         }
+        if (engine.tick() != tick) {
+            std::cerr << "tick changed after a failed call\n";
+            return 1;
+        }
+        snap("after-error");
 
-        // Explicit release: moving into a scope-local engine destroys it there.
+        // Explicit release: the moved-to Engine destroys the handle at '}'.
         {
-            omni::Engine released = std::move(engine);
-            std::cout << "moved-from engine valid: " << (engine ? "yes" : "no") << '\n';
+            omni::Engine owner = std::move(engine);
+            std::cout << "moved: new owner valid=" << bool(owner)
+                      << ", moved-from valid=" << bool(engine) << '\n';
+        }
+        try {
+            (void)engine.tick();
+            std::cerr << "expected an error after release\n";
+            return 1;
+        } catch (const omni::Error &e) {
+            std::cout << "use after release: " << e.status_name() << ": " << e.message()
+                      << '\n';
         }
         std::cout << "engine released\n";
     } catch (const omni::Error &e) {
