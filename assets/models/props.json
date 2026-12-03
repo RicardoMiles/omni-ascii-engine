@@ -1,0 +1,244 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [],
+ "assets": [
+  {
+   "id": "lamp-post",
+   "parts": [
+    {
+     "name": "base",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.18,
+      "half_height": 0.12
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      0.12
+     ]
+    },
+    {
+     "name": "pole",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.05,
+      "half_height": 1.2
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      1.4
+     ]
+    },
+    {
+     "name": "collar",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.09,
+      "half_height": 0.05
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      2.2
+     ]
+    },
+    {
+     "name": "cage",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.17,
+       0.17,
+       0.02
+      ]
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      2.27
+     ]
+    },
+    {
+     "name": "glass",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.13,
+       0.13,
+       0.24
+      ]
+     },
+     "surface": "lamp-glass",
+     "offset": [
+      0,
+      0,
+      2.52
+     ]
+    },
+    {
+     "name": "bar0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.02,
+      "half_height": 0.25
+     },
+     "surface": "iron",
+     "offset": [
+      -0.15,
+      -0.15,
+      2.52
+     ]
+    },
+    {
+     "name": "bar1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.02,
+      "half_height": 0.25
+     },
+     "surface": "iron",
+     "offset": [
+      0.15,
+      -0.15,
+      2.52
+     ]
+    },
+    {
+     "name": "bar2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.02,
+      "half_height": 0.25
+     },
+     "surface": "iron",
+     "offset": [
+      -0.15,
+      0.15,
+      2.52
+     ]
+    },
+    {
+     "name": "cap",
+     "shape": {
+      "type": "cone",
+      "radius": 0.24,
+      "half_height": 0.13
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      2.9
+     ]
+    },
+    {
+     "name": "finial",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.04,
+       0.04,
+       0.06
+      ]
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      3.06
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crate-stack",
+   "parts": [
+    {
+     "name": "crate0",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.45,
+       0.45,
+       0.45
+      ]
+     },
+     "surface": "deck-wood",
+     "offset": [
+      0,
+      0,
+      0.45
+     ]
+    },
+    {
+     "name": "crate1",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.38,
+       0.38,
+       0.38
+      ]
+     },
+     "surface": "door-wood",
+     "offset": [
+      0.05,
+      -0.02,
+      1.28
+     ],
+     "rotation_deg": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "name": "band0",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.47,
+       0.47,
+       0.03
+      ]
+     },
+     "surface": "iron",
+     "offset": [
+      0,
+      0,
+      0.75
+     ]
+    },
+    {
+     "name": "board",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.05,
+       0.42,
+       1.1
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -0.52,
+      0,
+      1.05
+     ],
+     "rotation_deg": [
+      0,
+      -8,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

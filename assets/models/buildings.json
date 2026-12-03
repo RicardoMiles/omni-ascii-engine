@@ -1,0 +1,1206 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [],
+ "assets": [
+  {
+   "id": "steep-house",
+   "parts": [
+    {
+     "name": "plinth",
+     "shape": {
+      "type": "box",
+      "half": [
+       3.12,
+       2.52,
+       0.25
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.25
+     ]
+    },
+    {
+     "name": "walls",
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       2.4,
+       1.7
+      ]
+     },
+     "surface": "timber-wall",
+     "offset": [
+      0,
+      0,
+      1.7
+     ]
+    },
+    {
+     "name": "post_fl",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.1,
+       0.1,
+       1.7
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -3.0,
+      -2.4,
+      1.7
+     ]
+    },
+    {
+     "name": "post_fr",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.1,
+       0.1,
+       1.7
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      3.0,
+      -2.4,
+      1.7
+     ]
+    },
+    {
+     "name": "post_bl",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.1,
+       0.1,
+       1.7
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -3.0,
+      2.4,
+      1.7
+     ]
+    },
+    {
+     "name": "beam_front",
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       0.08,
+       0.1
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      0,
+      -2.42,
+      3.3
+     ]
+    },
+    {
+     "name": "beam_side",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       2.4,
+       0.1
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -3.02,
+      0,
+      3.3
+     ]
+    },
+    {
+     "name": "roof_front",
+     "shape": {
+      "type": "box",
+      "half": [
+       3.45,
+       2.202153022471871,
+       0.07
+      ]
+     },
+     "surface": "roof-slate",
+     "offset": [
+      0,
+      -1.3687,
+      4.756
+     ],
+     "rotation_deg": [
+      50.389,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "roof_back",
+     "shape": {
+      "type": "box",
+      "half": [
+       3.45,
+       2.202153022471871,
+       0.07
+      ]
+     },
+     "surface": "roof-slate",
+     "offset": [
+      0,
+      1.3687,
+      4.756
+     ],
+     "rotation_deg": [
+      -50.389,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "ridge",
+     "shape": {
+      "type": "box",
+      "half": [
+       3.5,
+       0.1,
+       0.07
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      0,
+      0,
+      6.42
+     ]
+    },
+    {
+     "name": "chimney",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.3,
+       0.3,
+       1.2
+      ]
+     },
+     "surface": "chimney-brick",
+     "offset": [
+      1.6,
+      1.0,
+      6.0
+     ]
+    },
+    {
+     "name": "chimney_cap",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.38,
+       0.38,
+       0.06
+      ]
+     },
+     "surface": "iron",
+     "offset": [
+      1.6,
+      1.0,
+      7.26
+     ]
+    },
+    {
+     "name": "win0_cut",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.060000000000000005,
+       0.575
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -1.75,
+      -2.36,
+      1.525
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win0_arch_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.5,
+      "half_height": 0.060000000000000005
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -1.75,
+      -2.36,
+      2.1
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win0_pane",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.48,
+       0.030000000000000006,
+       0.575
+      ]
+     },
+     "surface": "window-glow",
+     "offset": [
+      -1.75,
+      -2.29,
+      1.525
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win0_pane_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.48,
+      "half_height": 0.030000000000000006
+     },
+     "surface": "window-glow",
+     "offset": [
+      -1.75,
+      -2.29,
+      2.1
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win0_mullion",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.035,
+       0.025,
+       0.825
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -1.75,
+      -2.45,
+      1.775
+     ]
+    },
+    {
+     "name": "win0_transom",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.025,
+       0.03
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -1.75,
+      -2.45,
+      2.1
+     ]
+    },
+    {
+     "name": "win0_sill",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.6,
+       0.1,
+       0.05
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -1.75,
+      -2.46,
+      0.9
+     ]
+    },
+    {
+     "name": "win1_cut",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.060000000000000005,
+       0.575
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.75,
+      -2.36,
+      1.525
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win1_arch_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.5,
+      "half_height": 0.060000000000000005
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.75,
+      -2.36,
+      2.1
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win1_pane",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.48,
+       0.030000000000000006,
+       0.575
+      ]
+     },
+     "surface": "window-glow",
+     "offset": [
+      1.75,
+      -2.29,
+      1.525
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win1_pane_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.48,
+      "half_height": 0.030000000000000006
+     },
+     "surface": "window-glow",
+     "offset": [
+      1.75,
+      -2.29,
+      2.1
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "win1_mullion",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.035,
+       0.025,
+       0.825
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.75,
+      -2.45,
+      1.775
+     ]
+    },
+    {
+     "name": "win1_transom",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.025,
+       0.03
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.75,
+      -2.45,
+      2.1
+     ]
+    },
+    {
+     "name": "win1_sill",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.6,
+       0.1,
+       0.05
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.75,
+      -2.46,
+      0.9
+     ]
+    },
+    {
+     "name": "door_cut",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.55,
+       0.060000000000000005,
+       0.65
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      0.0,
+      -2.36,
+      1.15
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "door_arch_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.55,
+      "half_height": 0.060000000000000005
+     },
+     "surface": "trim-wood",
+     "offset": [
+      0.0,
+      -2.36,
+      1.8
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "door_pane",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.53,
+       0.030000000000000006,
+       0.65
+      ]
+     },
+     "surface": "door-wood",
+     "offset": [
+      0.0,
+      -2.29,
+      1.15
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "door_pane_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.53,
+      "half_height": 0.030000000000000006
+     },
+     "surface": "door-wood",
+     "offset": [
+      0.0,
+      -2.29,
+      1.8
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "step",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.75,
+       0.3,
+       0.12
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      -2.7,
+      0.38
+     ]
+    },
+    {
+     "name": "side_cut",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.060000000000000005,
+       0.5,
+       0.6
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -2.96,
+      0.0,
+      1.55
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "side_arch_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.5,
+      "half_height": 0.060000000000000005
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -2.96,
+      0.0,
+      2.15
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "side_pane",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.030000000000000006,
+       0.48,
+       0.6
+      ]
+     },
+     "surface": "window-glow",
+     "offset": [
+      -2.89,
+      0.0,
+      1.55
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "side_pane_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.48,
+      "half_height": 0.030000000000000006
+     },
+     "surface": "window-glow",
+     "offset": [
+      -2.89,
+      0.0,
+      2.15
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "side_mullion",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.025,
+       0.035,
+       0.85
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -3.05,
+      0.0,
+      1.8
+     ]
+    },
+    {
+     "name": "side_transom",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.025,
+       0.5,
+       0.03
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -3.05,
+      0.0,
+      2.15
+     ]
+    },
+    {
+     "name": "side_sill",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.1,
+       0.6,
+       0.05
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -3.06,
+      0.0,
+      0.9
+     ]
+    },
+    {
+     "name": "gable_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.34,
+      "half_height": 0.1
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -2.92,
+      0,
+      4.2
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "gable_pane",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.31,
+      "half_height": 0.05
+     },
+     "surface": "window-glow",
+     "offset": [
+      -2.8,
+      0,
+      4.2
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "gable_wall",
+     "shape": {
+      "type": "wedge",
+      "half": [
+       3.0,
+       2.4,
+       1.45
+      ]
+     },
+     "surface": "timber-wall",
+     "offset": [
+      0,
+      0,
+      4.85
+     ]
+    }
+   ]
+  },
+  {
+   "id": "terrace",
+   "parts": [
+    {
+     "name": "deck",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.6,
+       1.1,
+       0.08
+      ]
+     },
+     "surface": "deck-wood",
+     "offset": [
+      0,
+      0,
+      0.9
+     ]
+    },
+    {
+     "name": "skirt",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.6,
+       0.04,
+       0.2
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      0,
+      -1.1,
+      0.65
+     ]
+    },
+    {
+     "name": "skirt_side",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       1.1,
+       0.2
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      -1.6,
+      0,
+      0.65
+     ]
+    },
+    {
+     "name": "leg0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.08,
+      "half_height": 0.45
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      -1.1,
+      0.45
+     ]
+    },
+    {
+     "name": "leg1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.08,
+      "half_height": 0.45
+     },
+     "surface": "rail-wood",
+     "offset": [
+      1.6,
+      -1.1,
+      0.45
+     ]
+    },
+    {
+     "name": "leg2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.08,
+      "half_height": 0.45
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      1.1,
+      0.45
+     ]
+    },
+    {
+     "name": "leg3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.08,
+      "half_height": 0.45
+     },
+     "surface": "rail-wood",
+     "offset": [
+      1.6,
+      1.1,
+      0.45
+     ]
+    },
+    {
+     "name": "rail_front",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.6,
+       0.05,
+       0.05
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      0,
+      -1.1,
+      1.65
+     ]
+    },
+    {
+     "name": "rail_side",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.05,
+       1.1,
+       0.05
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      0,
+      1.65
+     ]
+    },
+    {
+     "name": "newel0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.06,
+      "half_height": 0.425
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      -1.1,
+      1.325
+     ]
+    },
+    {
+     "name": "newel1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.06,
+      "half_height": 0.425
+     },
+     "surface": "rail-wood",
+     "offset": [
+      1.6,
+      -1.1,
+      1.325
+     ]
+    },
+    {
+     "name": "newel2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.06,
+      "half_height": 0.425
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      1.1,
+      1.325
+     ]
+    },
+    {
+     "name": "bal_f1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.2,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_f2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -0.8,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_f3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -0.4,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_f4",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      0.0,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_f5",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      0.4,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_f6",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      0.8,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_f7",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      1.2,
+      -1.1,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_s1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      -0.66,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_s2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      -0.22,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_s3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      0.22,
+      1.275
+     ]
+    },
+    {
+     "name": "bal_s4",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.025,
+      "half_height": 0.375
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.6,
+      0.66,
+      1.275
+     ]
+    },
+    {
+     "name": "step_hi",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.5,
+       0.06
+      ]
+     },
+     "surface": "deck-wood",
+     "offset": [
+      1.8,
+      0,
+      0.6
+     ]
+    },
+    {
+     "name": "step_lo",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.5,
+       0.06
+      ]
+     },
+     "surface": "deck-wood",
+     "offset": [
+      2.2,
+      0,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fence",
+   "parts": [
+    {
+     "name": "post0",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.06,
+       0.06,
+       0.45
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      -1.0,
+      0,
+      0.45
+     ]
+    },
+    {
+     "name": "post1",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.06,
+       0.06,
+       0.45
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      1.0,
+      0,
+      0.45
+     ]
+    },
+    {
+     "name": "rail_hi",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.0,
+       0.03,
+       0.04
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      0,
+      0,
+      0.72
+     ]
+    },
+    {
+     "name": "rail_lo",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.0,
+       0.03,
+       0.04
+      ]
+     },
+     "surface": "rail-wood",
+     "offset": [
+      0,
+      0,
+      0.35
+     ]
+    }
+   ]
+  }
+ ]
+}

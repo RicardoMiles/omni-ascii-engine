@@ -1,0 +1,478 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [],
+ "assets": [
+  {
+   "id": "wanderer",
+   "parts": [
+    {
+     "name": "leg_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.09,
+      "half_height": 0.4
+     },
+     "surface": "trousers",
+     "offset": [
+      0,
+      0.13,
+      0.55
+     ]
+    },
+    {
+     "name": "boot_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.17,
+       0.09,
+       0.08
+      ]
+     },
+     "surface": "boots",
+     "offset": [
+      0.05,
+      0.13,
+      0.08
+     ]
+    },
+    {
+     "name": "leg_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.09,
+      "half_height": 0.4
+     },
+     "surface": "trousers",
+     "offset": [
+      0,
+      -0.13,
+      0.55
+     ]
+    },
+    {
+     "name": "boot_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.17,
+       0.09,
+       0.08
+      ]
+     },
+     "surface": "boots",
+     "offset": [
+      0.05,
+      -0.13,
+      0.08
+     ]
+    },
+    {
+     "name": "coat_skirt",
+     "shape": {
+      "type": "cone",
+      "radius": 0.38,
+      "half_height": 0.46
+     },
+     "surface": "coat",
+     "offset": [
+      0,
+      0,
+      1.16
+     ]
+    },
+    {
+     "name": "torso",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.22,
+       0.27,
+       0.36
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0,
+      0,
+      1.42
+     ]
+    },
+    {
+     "name": "belt",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.235,
+      "half_height": 0.035
+     },
+     "surface": "hat-band",
+     "offset": [
+      0,
+      0,
+      1.17
+     ]
+    },
+    {
+     "name": "pack",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.12,
+      "half_height": 0.22
+     },
+     "surface": "canvas",
+     "offset": [
+      -0.27,
+      0,
+      1.55
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "scarf",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.17,
+      "half_height": 0.06
+     },
+     "surface": "scarf",
+     "offset": [
+      0.0,
+      0,
+      1.79
+     ]
+    },
+    {
+     "name": "scarf_tail",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.07,
+       0.16
+      ]
+     },
+     "surface": "scarf",
+     "offset": [
+      0.16,
+      0.08,
+      1.62
+     ],
+     "rotation_deg": [
+      0,
+      -10,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.16,
+       0.15,
+       0.18
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.05,
+      0,
+      1.97
+     ]
+    },
+    {
+     "name": "nose",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.045,
+       0.035,
+       0.04
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.21,
+      0,
+      1.95
+     ]
+    },
+    {
+     "name": "hat_brim",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.42,
+      "half_height": 0.025
+     },
+     "surface": "hat-felt",
+     "offset": [
+      0,
+      0,
+      2.12
+     ],
+     "rotation_deg": [
+      0,
+      -8,
+      0
+     ]
+    },
+    {
+     "name": "hat_band",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.2,
+      "half_height": 0.035
+     },
+     "surface": "hat-band",
+     "offset": [
+      0,
+      0,
+      2.17
+     ]
+    },
+    {
+     "name": "hat_crown",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.2,
+       0.19,
+       0.2
+      ]
+     },
+     "surface": "hat-felt",
+     "offset": [
+      0,
+      0,
+      2.25
+     ]
+    },
+    {
+     "name": "arm_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.085,
+      "half_height": 0.3
+     },
+     "surface": "coat",
+     "offset": [
+      0,
+      0.31,
+      1.42
+     ],
+     "rotation_deg": [
+      -8,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hand_l",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.07,
+       0.06,
+       0.08
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0,
+      0.35,
+      1.06
+     ]
+    },
+    {
+     "name": "arm_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.085,
+      "half_height": 0.3
+     },
+     "surface": "coat",
+     "offset": [
+      0.06,
+      -0.31,
+      1.42
+     ],
+     "rotation_deg": [
+      8,
+      -12,
+      0
+     ]
+    },
+    {
+     "name": "hand_r",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.07,
+       0.06,
+       0.08
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.14,
+      -0.35,
+      1.08
+     ]
+    },
+    {
+     "name": "staff",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.035,
+      "half_height": 0.95
+     },
+     "surface": "staff-wood",
+     "offset": [
+      0.16,
+      -0.36,
+      1.05
+     ]
+    },
+    {
+     "name": "staff_knob",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.06,
+       0.06,
+       0.08
+      ]
+     },
+     "surface": "staff-wood",
+     "offset": [
+      0.16,
+      -0.36,
+      2.03
+     ]
+    },
+    {
+     "name": "coat_tail",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.05,
+       0.22,
+       0.26
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      -0.3,
+      0,
+      0.92
+     ],
+     "rotation_deg": [
+      0,
+      12,
+      0
+     ]
+    }
+   ],
+   "walk": {
+    "stride": 1.7,
+    "bob": 0.07,
+    "joints": [
+     {
+      "parts": [
+       "leg_l",
+       "boot_l"
+      ],
+      "pivot": [
+       0,
+       0.13,
+       0.95
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "amplitude_deg": 28
+     },
+     {
+      "parts": [
+       "leg_r",
+       "boot_r"
+      ],
+      "pivot": [
+       0,
+       -0.13,
+       0.95
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "amplitude_deg": 28,
+      "phase": 0.5
+     },
+     {
+      "parts": [
+       "arm_l",
+       "hand_l"
+      ],
+      "pivot": [
+       0,
+       0.31,
+       1.72
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "amplitude_deg": 24,
+      "phase": 0.5
+     },
+     {
+      "parts": [
+       "arm_r",
+       "hand_r",
+       "staff",
+       "staff_knob"
+      ],
+      "pivot": [
+       0,
+       -0.31,
+       1.72
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "amplitude_deg": 9
+     },
+     {
+      "parts": [
+       "coat_tail"
+      ],
+      "pivot": [
+       -0.25,
+       0,
+       1.12
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "amplitude_deg": 8,
+      "phase": 0.25
+     }
+    ]
+   }
+  }
+ ]
+}

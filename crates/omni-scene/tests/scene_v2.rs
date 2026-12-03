@@ -480,7 +480,7 @@ fn shipped_v2_scenes_load_via_load_path() {
         }
         assert_eq!(scene_dir_of(&path), scenes_dir().as_path());
     }
-    let _ = count;
+    assert!(count >= 4, "{count} v2 sample scenes");
 }
 
 fn scene_dir_of(p: &Path) -> &Path {

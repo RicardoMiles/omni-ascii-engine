@@ -1,0 +1,368 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [
+  {
+   "id": "stone-plinth",
+   "ramp": ".,:;=+*#",
+   "dark": "#101218",
+   "lit": "#8a8580",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.55,
+    "height": 0.28
+   },
+   "feature": 0.3,
+   "variation": 0.6,
+   "seed": 11,
+   "anchor": "world"
+  },
+  {
+   "id": "timber-wall",
+   "ramp": ".:-=+*#%",
+   "dark": "#14110f",
+   "lit": "#a89a86",
+   "pattern": {
+    "type": "rows",
+    "period": 0.32
+   },
+   "feature": 0.35,
+   "variation": 0.55,
+   "seed": 12
+  },
+  {
+   "id": "roof-slate",
+   "ramp": ".,-~=^*#",
+   "dark": "#0e0f14",
+   "lit": "#76625a",
+   "pattern": {
+    "type": "rows",
+    "period": 0.3
+   },
+   "feature": 0.28,
+   "variation": 0.65,
+   "seed": 13
+  },
+  {
+   "id": "trim-wood",
+   "ramp": ".:;!|I#",
+   "dark": "#120c08",
+   "lit": "#86603e",
+   "pattern": {
+    "type": "rows",
+    "period": 0.15
+   },
+   "feature": 0.25,
+   "variation": 0.4,
+   "seed": 14
+  },
+  {
+   "id": "door-wood",
+   "ramp": ".:;|!I#H",
+   "dark": "#100a06",
+   "lit": "#7a5232",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.22,
+   "variation": 0.5,
+   "seed": 15
+  },
+  {
+   "id": "window-glow",
+   "ramp": "-=+*o#@",
+   "dark": "#6a3a14",
+   "lit": "#ffc778",
+   "bg": "#2a1606",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.3,
+   "variation": 0.35,
+   "seed": 16,
+   "emissive": 1.0
+  },
+  {
+   "id": "chimney-brick",
+   "ramp": ".:=+#",
+   "dark": "#120c0c",
+   "lit": "#8a4e40",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.3,
+    "height": 0.15
+   },
+   "feature": 0.2,
+   "variation": 0.5,
+   "seed": 17
+  },
+  {
+   "id": "grass-ground",
+   "ramp": " .,'`\";:",
+   "dark": "#06100a",
+   "lit": "#4f7d3c",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.35,
+   "variation": 0.85,
+   "seed": 21,
+   "anchor": "world"
+  },
+  {
+   "id": "path-stone",
+   "ramp": ".,:oO0@",
+   "dark": "#0e0e10",
+   "lit": "#968c7c",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.6,
+    "height": 0.4
+   },
+   "feature": 0.3,
+   "variation": 0.6,
+   "seed": 22,
+   "anchor": "world"
+  },
+  {
+   "id": "dirt",
+   "ramp": ".,:;",
+   "dark": "#0c0a08",
+   "lit": "#6a5640",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.4,
+   "variation": 0.7,
+   "seed": 23,
+   "anchor": "world"
+  },
+  {
+   "id": "bark",
+   "ramp": ".:|!lI",
+   "dark": "#0c0806",
+   "lit": "#6a4a30",
+   "pattern": {
+    "type": "rows",
+    "period": 0.18
+   },
+   "feature": 0.2,
+   "variation": 0.5,
+   "seed": 24
+  },
+  {
+   "id": "foliage",
+   "ramp": ".,;:*%&@",
+   "dark": "#040c06",
+   "lit": "#3f7438",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.3,
+   "variation": 0.9,
+   "seed": 25
+  },
+  {
+   "id": "foliage-dark",
+   "ramp": ".,;:%&#",
+   "dark": "#030805",
+   "lit": "#2c5a34",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.3,
+   "variation": 0.9,
+   "seed": 26
+  },
+  {
+   "id": "grass-blade",
+   "ramp": "',;/|\\",
+   "dark": "#061008",
+   "lit": "#6a9a48",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.15,
+   "variation": 0.8,
+   "seed": 27
+  },
+  {
+   "id": "flower",
+   "ramp": ".*o@",
+   "dark": "#200810",
+   "lit": "#d87890",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.5,
+   "seed": 28
+  },
+  {
+   "id": "iron",
+   "ramp": ".:!|I",
+   "dark": "#08090c",
+   "lit": "#5a606c",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 31
+  },
+  {
+   "id": "lamp-glass",
+   "ramp": "o*O@",
+   "dark": "#80501c",
+   "lit": "#ffe0a0",
+   "bg": "#3a2008",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.15,
+   "variation": 0.25,
+   "seed": 32,
+   "emissive": 1.0
+  },
+  {
+   "id": "deck-wood",
+   "ramp": ".:=#",
+   "dark": "#100a06",
+   "lit": "#8e6a44",
+   "pattern": {
+    "type": "rows",
+    "period": 0.2
+   },
+   "feature": 0.25,
+   "variation": 0.5,
+   "seed": 33,
+   "anchor": "world"
+  },
+  {
+   "id": "rail-wood",
+   "ramp": ".:!|",
+   "dark": "#100a06",
+   "lit": "#7a5a3a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 34
+  },
+  {
+   "id": "coat",
+   "ramp": ".:;=+x%",
+   "dark": "#1c0c0a",
+   "lit": "#9a4232",
+   "pattern": {
+    "type": "rows",
+    "period": 0.11
+   },
+   "feature": 0.18,
+   "variation": 0.6,
+   "seed": 41
+  },
+  {
+   "id": "trousers",
+   "ramp": ".:;+",
+   "dark": "#0a0c14",
+   "lit": "#4a5470",
+   "pattern": {
+    "type": "rows",
+    "period": 0.09
+   },
+   "feature": 0.15,
+   "variation": 0.4,
+   "seed": 42
+  },
+  {
+   "id": "boots",
+   "ramp": ".:oO",
+   "dark": "#0c0806",
+   "lit": "#5a3e2a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.3,
+   "seed": 43
+  },
+  {
+   "id": "skin",
+   "ramp": ".:oO",
+   "dark": "#2a160c",
+   "lit": "#e0aa84",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.2,
+   "seed": 44
+  },
+  {
+   "id": "hat-felt",
+   "ramp": ".-=#",
+   "dark": "#0c0a08",
+   "lit": "#5e4a36",
+   "pattern": {
+    "type": "rows",
+    "period": 0.07
+   },
+   "feature": 0.12,
+   "variation": 0.5,
+   "seed": 45
+  },
+  {
+   "id": "hat-band",
+   "ramp": ".=#",
+   "dark": "#201408",
+   "lit": "#c8963c",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 46
+  },
+  {
+   "id": "scarf",
+   "ramp": ".~=%",
+   "dark": "#201a06",
+   "lit": "#d0b050",
+   "pattern": {
+    "type": "rows",
+    "period": 0.06
+   },
+   "feature": 0.1,
+   "variation": 0.5,
+   "seed": 47
+  },
+  {
+   "id": "canvas",
+   "ramp": ".:=#",
+   "dark": "#100e08",
+   "lit": "#8a7e58",
+   "pattern": {
+    "type": "rows",
+    "period": 0.08
+   },
+   "feature": 0.12,
+   "variation": 0.5,
+   "seed": 48
+  },
+  {
+   "id": "staff-wood",
+   "ramp": ".:|!",
+   "dark": "#0e0804",
+   "lit": "#94704a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.3,
+   "seed": 49
+  }
+ ],
+ "assets": []
+}
