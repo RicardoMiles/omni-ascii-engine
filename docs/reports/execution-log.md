@@ -23,6 +23,7 @@ rustc 1.95.0.
 | 14 | 2026-11-30 | 2026-12-03 05:35 → 05:46 | test(e2e): add golden frame regression, window dumps and API example |
 | 15 | 2026-12-01 | 2026-12-03 05:45 → 05:50 | docs(perf): add release benchmark report with raw samples |
 | 16 | 2026-12-02 | 2026-12-03 05:48 → 06:10 | fix: stop fast movers at contact and cap render work; add docs and notices |
+| 17 | 2026-12-03 | 2026-12-03 06:04 → 06:08 | docs(acceptance): add acceptance report and finalize execution log |
 
 ## Slot plan (17 slots)
 1 prep pack · 2 design+ADR · 3 workspace + frozen API · 4 world/occupancy (W2) ·
@@ -62,3 +63,33 @@ branches use real time; the integrator cherry-picks each planned slice with
   pixels came from `--dump-png`/`dump` in `--input-script`. `screencapture -x` failed with
   "could not create image from display" (no Screen Recording permission for this agent).
   Real keyboard input was not exercised by a person.
+
+## Final pass (R4)
+- Two independent read-only reviews ran on `62cec99`: an A1–A12 audit and a performance and
+  determinism reproduction. The integrator fixed audit D1 (collision tunnelling and stall) and D2
+  (unbounded render work), plus the README and notices blockers, the perf should-fix items and most
+  nits, all in slot #16. Benchmarks were re-measured on the #16 code.
+- 17 commits used all 17 date slots; no overflow commits with real time were needed.
+- Remote: `origin/integration` was published after each slot group. Remote `main` is still
+  BLOCKED by Crew policy and needs the owner's own push.
+
+## Date check before #17 (`git log --reverse --format='%h %aI %cI %s'`)
+```
+37ba30c 2026-11-17T12:00:00Z 2026-11-17T12:00:00Z docs: add Kiro Crew preparation pack for native character prototype
+d20bb43 2026-11-18T12:00:00Z 2026-11-18T12:00:00Z docs(design): add prototype design and ADRs 0001-0004
+d75c0c9 2026-11-19T12:00:00Z 2026-11-19T12:00:00Z build: add Cargo workspace and freeze core and scene interfaces
+39ee85b 2026-11-20T12:00:00Z 2026-11-20T12:00:00Z feat(core): add world occupancy grid and validation tests
+970c168 2026-11-21T12:00:00Z 2026-11-21T12:00:00Z feat(core): add fixed-step motion and 3D AABB collision
+39d4578 2026-11-22T12:00:00Z 2026-11-22T12:00:00Z feat(core): implement orthographic cell rays and inverse projection
+41d2b58 2026-11-23T12:00:00Z 2026-11-23T12:00:00Z feat(core): export character frames as text
+a8f76ee 2026-11-24T12:00:00Z 2026-11-24T12:00:00Z feat(core): decide per-cell visibility by 3D ray depth
+b66fd2d 2026-11-25T12:00:00Z 2026-11-25T12:00:00Z feat(core): shade cells by entered face through character materials
+44d124e 2026-11-26T12:00:00Z 2026-11-26T12:00:00Z feat(scene): implement scene format v1 loading and spatial test field
+7a7695d 2026-11-27T12:00:00Z 2026-11-27T12:00:00Z feat(desktop): add winit window with pre-baked glyph tile cache
+4e7ba98 2026-11-28T12:00:00Z 2026-11-28T12:00:00Z feat(frontends): add pan/zoom/reset input and headless CLI
+7dfb168 2026-11-29T12:00:00Z 2026-11-29T12:00:00Z feat(scene): add courtyard scene and seeded bench-1000 scene
+1042c3f 2026-11-30T12:00:00Z 2026-11-30T12:00:00Z test(e2e): add golden frame regression, window dumps and API example
+62cec99 2026-12-01T12:00:00Z 2026-12-01T12:00:00Z docs(perf): add release benchmark report with raw samples
+7d5f15d 2026-12-02T12:00:00Z 2026-12-02T12:00:00Z fix: stop fast movers at contact and cap render work; add docs and notices
+```
+Slot #17 (this commit) is dated 2026-12-03T12:00:00+00:00; check it with the same command.
