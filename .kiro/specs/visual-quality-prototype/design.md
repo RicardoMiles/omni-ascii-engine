@@ -1,6 +1,6 @@
 # Design — visual quality prototype (frozen T1 contracts)
 
-Frozen 2026-12-03 ~21:30 UTC by the main integrator (chat-17-1796323802).
+Frozen 2026-12-03 by the main integrator (chat-17-1796323802): commits eae9393/17ac85f/8729d39 at 21:30:32 UTC, self-shadow rule 266ca1d at 21:31:41 UTC (git commit times).
 Total acceptance is engine-delivery F1–F8; V1–V9 is a milestone. Performance
 is NOT MEASURED by user decision. ADRs: 0005 (visual geometry), 0006 (C ABI
 facade v1; supersedes 0004's status).
@@ -172,3 +172,16 @@ Reviewer algorithms and caps are suggestions; the bar is steering + requirements
 | P12 reference access | Superseded: supervisor viewed the reference (`docs/reports/engine-delivery/visual-gap.md`). F2 needs a new-build comparison. |
 | P13 history/V9 | Adopted: prep docs committed first (7e0ad4e); reports/ADR owned by integrator. |
 | P14 palette vs RGB; parts not entities | Adopted (§4, ADR 0005). |
+
+## 12. Binding integration bar (supervisor `docs/reports/engine-delivery/binding-review-plan.md`)
+FFI/C++ and Python merges are integrated as code when green, but F4/F5/F6
+count only when: all declared ABI functions are implemented (no
+`OMNI_E_UNIMPLEMENTED`/`todo!` reachable from release examples); Rust, C++ and
+Python each load the same v2 scene with an external asset library, a
+controlled character and a point light (plus a v1 smoke run); movement,
+pan/zoom/reset and light on/off visibly change output; parity compares frame
+size and every cell's glyph, fg, bg, object and depth (documented float and
+empty `+inf` handling), not text only; ABI version and `OmniCell` size/offsets
+are checked from C++ and ctypes; invalid path/JSON/UTF-8/index/non-finite
+input and too-small buffers return defined errors with messages; C++ moves and
+Python close/context-manager/use-after-close are defined and tested.

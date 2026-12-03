@@ -6,7 +6,7 @@ Status: RESUMING EXISTING WORKERS (2026-12-03 21:16 UTC). Owner: Kiro Crew main 
 - [x] T0 读取 AGENTS、steering、当前全部 spec 与 kickoff/handoff；核对 cwd／Git／模型，审阅准备文档并提交（若已提交不重复），写实际开始记录。
   Done 2026-12-03 21:22 UTC by integrator chat-17 (claude-opus-5.5): prep pack commit 7e0ad4e on main (real time). Log: docs/reports/visual-quality-prototype/execution-log.md.
 - [ ] T1 补充设计、冻结接口与文件所有权；修复画幅／DPI／窗口裁切。
-  Interface freeze DONE ~21:35 UTC: design.md §1–§11 (contracts, ownership §9, R2a checkpoint §10, review answers §11), ADR 0005/0006, compiling stubs in omni-core/omni-scene/omni-ffi; fmt/clippy/tests green, v1 goldens untouched. Commits: see execution log. Window/DPI fit: display worker wt/vq-display, not yet integrated/accepted.
+  Interface freeze DONE (commits 21:30:32–21:31:41 UTC): design.md §1–§11 (contracts, ownership §9, R2a checkpoint §10, review answers §11), ADR 0005/0006, compiling stubs in omni-core/omni-scene/omni-ffi; fmt/clippy/tests green, v1 goldens untouched. Commits: see execution log. Window/DPI fit: wt/vq-display commits integrated as 5c7bcbe, c1ee7c8, 24bc270, 5f7ffe6 (stage improvement; V6 and real input not PASS).
   Next: dispatch wt/vq-core, wt/vq-content, wt/ffi-cpp, wt/py per design §9; merge R2a first.
 - [ ] T2 非方块资产、表面变化材质、照亮周围的灯；必要正确性测试；实际看探针输出并修复。
 - [ ] T3 原创暗色／暖光环境＋可辨认行走角色；完善构图、纹理与明暗层次。
