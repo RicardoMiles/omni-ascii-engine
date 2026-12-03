@@ -657,7 +657,8 @@ pub unsafe extern "C" fn omni_engine_frame_read_cells(
     })
 }
 
-/// Copies the last rendered frame as text (rows joined by `\n`, same bytes
+/// Copies the last rendered frame as text (every row followed by `\n`, so
+/// `width * height + height` bytes; same bytes
 /// as `CharacterFrame::to_text`, no NUL) into `buf` (capacity `len`).
 /// `needed` receives the byte count.
 ///

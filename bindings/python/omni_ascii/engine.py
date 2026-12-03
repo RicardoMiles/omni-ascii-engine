@@ -227,7 +227,7 @@ class Engine:
         return bytes(self.cells())
 
     def text(self) -> str:
-        """Last frame as text: rows joined by ``\\n`` (same bytes as Rust
+        """Last frame as text: every row followed by ``\\n`` (same bytes as Rust
         `CharacterFrame::to_text`)."""
         w, h = self.frame_size()
         size = w * h + h  # ASCII glyphs plus separators; retried if short

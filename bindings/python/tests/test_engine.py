@@ -172,7 +172,9 @@ class BufferTests(unittest.TestCase):
                 cells = eng.cells()
                 self.assertEqual(len(cells), w * h)
                 text = eng.text()
-                rows = text.split("\n")
+                # to_text ends every row with "\n", including the last.
+                self.assertTrue(text.endswith("\n"))
+                rows = text.split("\n")[:-1]
                 self.assertEqual(len(rows), h)
                 self.assertTrue(all(len(r) == w for r in rows))
                 self.assertEqual(text.replace("\n", "").encode("ascii"), bytes(c.glyph for c in cells))
@@ -193,7 +195,7 @@ class BufferTests(unittest.TestCase):
             needed = c_size_t(0)
             st = lib.omni_engine_frame_read_text(handle, buf, 4, byref(needed))
             self.assertEqual(st, n.OMNI_E_BUFFER_TOO_SMALL)
-            self.assertEqual(needed.value, w * h + h - 1)
+            self.assertEqual(needed.value, w * h + h)
             self.assertEqual(buf.raw, b"\xab" * 8)
 
             sentinel = n.OmniCell(glyph=0xAB, object=0x12345678, depth=-1.0)
