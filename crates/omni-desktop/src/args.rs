@@ -1,6 +1,6 @@
 //! Command-line parsing for `omni-desktop` (std only).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::input::{parse_script, ScriptCmd};
 
@@ -116,6 +116,22 @@ fn window_size(v: &str) -> Result<(u32, u32), String> {
         ));
     }
     Ok((w, h))
+}
+
+/// Scene a macOS app bundle opens when started with no arguments (Finder,
+/// `open`), relative to `Contents/Resources`.
+pub const BUNDLE_DEFAULT_SCENE: &str = "scenes/default.json";
+
+/// `<X>.app/Contents/Resources/scenes/default.json` when `exe` is
+/// `<X>.app/Contents/MacOS/<exe>` and that file exists.
+pub fn bundle_default_scene(exe: &Path) -> Option<PathBuf> {
+    let macos = exe.parent()?;
+    let contents = macos.parent()?;
+    if macos.file_name()? != "MacOS" || contents.file_name()? != "Contents" {
+        return None;
+    }
+    let scene = contents.join("Resources").join(BUNDLE_DEFAULT_SCENE);
+    scene.is_file().then_some(scene)
 }
 
 /// Parse result.
@@ -338,6 +354,22 @@ mod tests {
             .sequence
             .unwrap();
         assert_eq!((s.frames, s.every), (900, 3));
+    }
+
+    #[test]
+    fn bundle_default_scene_only_inside_an_app_bundle() {
+        let root = std::env::temp_dir().join(format!("omni-bundle-{}", std::process::id()));
+        let contents = root.join("Viewer.app/Contents");
+        std::fs::create_dir_all(contents.join("MacOS")).unwrap();
+        std::fs::create_dir_all(contents.join("Resources/scenes")).unwrap();
+        let exe = contents.join("MacOS/omni-desktop");
+        assert_eq!(bundle_default_scene(&exe), None, "no scene file yet");
+        let scene = contents.join("Resources").join(BUNDLE_DEFAULT_SCENE);
+        std::fs::write(&scene, "{}").unwrap();
+        assert_eq!(bundle_default_scene(&exe), Some(scene));
+        assert_eq!(bundle_default_scene(&root.join("bin/omni-desktop")), None);
+        assert_eq!(bundle_default_scene(Path::new("omni-desktop")), None);
+        std::fs::remove_dir_all(&root).ok();
     }
 
     #[test]

@@ -60,7 +60,17 @@ fn run(args: args::Args) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    let argv: Vec<String> = std::env::args().skip(1).collect();
+    // Older macOS passes -psn_<n> when Finder launches an app.
+    let mut argv: Vec<String> = std::env::args()
+        .skip(1)
+        .filter(|a| !a.starts_with("-psn_"))
+        .collect();
+    if argv.is_empty() {
+        let exe = std::env::current_exe().and_then(std::fs::canonicalize);
+        if let Some(scene) = exe.ok().and_then(|e| args::bundle_default_scene(&e)) {
+            argv.push(scene.to_string_lossy().into_owned());
+        }
+    }
     match args::parse(argv.iter().map(String::as_str)) {
         Ok(Parsed::Help) => {
             println!("{}", args::USAGE);
