@@ -1,0 +1,14 @@
+# Continuous delivery tasks
+
+Status: ACTIVE. Supervisor Go Mode created 2026-12-03 21:16 UTC; no token budget. Current main baseline 52da712. All new commits actual time.
+
+- [x] D0 Activate expanded supervisor goal; update AGENTS/steering/current entry/roadmap and remove stage-only stop rules.
+- [ ] D1 Resume existing Kiro workers and persist plan-review report; freeze visual and external facade contracts/ownership. Approval timeouts observed, not code failures.
+- [ ] D2 Integrate V1–V9 visual work with actual viewed full/close/continuous evidence, including material variation, light/occlusion, non-box assets and readable animated character.
+- [ ] D3 Run FFI/C++ package, real scene example and errors/lifetime checks.
+- [ ] D4 Run Python package, same-core scene example and errors/close checks.
+- [ ] D5 Compare reference vs actual engine by dimensions and fix material gaps. Reference web access failed 2026-12-03; browser observation pending. Cannot mark F2 passed yet.
+- [ ] D6 Preserve early stable demo hash/tag + running/recording/material index before 2026-12-04 22:00 London where possible. Continue remaining development without destroying stable checkout.
+- [ ] D7 Integrated checks and Rust/C++/Python parity, real input and visual review, final F1–F8 acceptance. Stop scheduler only after total achieved; otherwise keep objective active with concrete blockers.
+
+Update each with owner, session/worktree, commit, commands, evidence, failure/next action. Do not reset existing completed work or reuse old evidence as new output. Stage completion triggers next package immediately.

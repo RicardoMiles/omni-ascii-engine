@@ -1,15 +1,18 @@
-# Kiro Crew execution prompt
+# Kiro Crew kickoff — visual quality prototype
 
-用户指定模型 **claude-opus-5.5**，采用多 agent／多 session 并行。先用准备会话确认理解并完成 handoff，再开干净的执行会话；传递文件路径、目标和验收条件，不携带无关旧会话。主 agent 必须先冻结共享接口，再把核心／显示与场景／验证等可独立工作分派到各自会话或 worktree，最后集成验收。模型不可用需明确反馈，不擅自降级。
+立即在 /Users/puhonghan/Desktop/omni-ascii-engine 执行第二轮。用户已接受方向并要求开工，不再等待范围确认。
 
-你负责在 `/Users/puhonghan/Desktop/omni-ascii-engine` 自主完成本轮原型。用户已授权执行、合理子 agent 并行、本地 Git 分步提交、创建并推送同名私有 GitHub 仓库。不要只返回计划。
+读取 AGENTS.md、全部 .kiro/steering、.kiro/specs/README.md、visual-quality-prototype 下 alignment/requirements/design/tasks.md 和 docs/HANDOFF.md。
+核对 cwd／已有 Git，保留准备文档和用户改动，不重建仓库。回报核心约束后马上执行 T0–T6，不只返回计划。
+主会话与子会话按用户既有要求使用 claude-opus-5.5；不可用则报告，不静默换模型。主集成者冻结接口，以独立 worktree／所有权并行。
 
-先核对会话项目目录并完整读取根目录 AGENTS.md、`.kiro/steering/` 下全部三个文件，以及 `.kiro/specs/native-character-prototype/` 的 requirements.md、tasks.md。回报你实际读到的核心约束，然后马上开始实现。规则以这些文件及用户最新指令为准。
+先做非方块资产、表面变化字符材质、照亮周围的灯，再组装暗色环境／暖光、自然轮廓、可辨认行走角色的原创样板。固定斜视角＋平移缩放；禁止三维像素图后处理。
+本轮不测成本／性能：不跑 benchmark、profiling、帧率／RSS 采样，不设性能门槛；继续必要测试、release 构建和实际视觉检查。
+requirements V1–V9 是阶段里程碑，engine-delivery F1–F8 才是总终点，三项探针只是首个里程碑。实际查看画面与连续运动，记录参考差距；未验证不得写 PASS。
+切片完成即验证提交。历史日期槽已用完，新提交实际时间。当前报告写 docs/reports/visual-quality-prototype/，远端阻塞如实记录，不绕过审批。
 
-首先初始化本地 Git 和私有远端（不存在才创建）；实际完成一个逻辑改动就验证并提交。正式提交日期从 2026-11-17 起每个提交顺延一天，至 2026-12-03，具体执行和超额规则见 AGENTS.md。不要修改系统时钟、伪造测试或空提交。
+现在开始：先读文件，更新 tasks 状态与实际开始日志，然后实现；常规选择无需反复问用户。
 
-目标是通用 Rust 原生字符引擎：世界是三维状态，直接在字符格粒度计算可见性／遮挡／材质，输出 CharacterFrame，再显示字形；不能先渲染传统三维像素画面再套 ASCII。今晚固定斜视角＋平移缩放，两种数据驱动场景、三维空间测试、桌面显示、无窗口输出、可复现基准及完整验收报告。自由旋转、C++、Python 是后续阶段。
-
-按任务依赖连续开发—验证—修复，能自主解决的不要停下来询问。可用子 agent 做模块实现、测试或审查，但分配独立文件／worktree，由主 agent 统一集成和提交。保持状态可恢复。检查失败要修复而不是降低标准。卡在网络／认证时先推进不依赖它的本地工作，并明确记录阻塞。
-
-完成时提供可运行命令、场景截图与字符帧、acceptance.md、performance 证据、GitHub 链接和所有限制。没有实际运行的检查不得写 PASS。先把 Rust 原型交付，再停在下一阶段边界。
+## Expanded continuous assignment — 2026-12-03 21:16 UTC
+立即续用现有总控 chat-16-1796323599 和 workers，不新建重复任务。读取 `.kiro/specs/engine-delivery/`、`docs/ROADMAP.md`。完成视觉阶段后继续参考差距修复，接口冻结后并行真实 C++/Python 绑定与示例；不能把派发、三项探针或 V1–V9 当总完成。四小时仅兜底，完成一项立即验收/续派。
+保留不测性能/成本决定。总督工维护 steering/总 spec/路线图；集成者冻结 ABI/所有权并串行集成。比赛截止 2026-12-04 22:00 Europe/London，尽早保留稳定版本/演示入口；不自动参赛或公开私库。工具审批超时记 BLOCKED，不能自行降低安全设置。

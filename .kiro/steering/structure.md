@@ -8,10 +8,13 @@ inclusion: always
 
 ```text
 .kiro/steering/              # 长期产品、技术、架构约束
-.kiro/specs/native-character-prototype/
+.kiro/specs/README.md        # 当前阶段、当前规格路径与执行状态
+.kiro/specs/native-character-prototype/  # 第一轮历史规格，保留验收依据
+.kiro/specs/visual-quality-prototype/    # 视觉质量阶段里程碑
+  alignment.md              # 已确认方向和后置项
   requirements.md           # 本轮验收条件
-  design.md                 # 实现前写清算法、数据结构与取舍
-  tasks.md                  # 实际任务和证据，持续更新
+  design.md                 # 能力小样后写算法、数据结构与取舍
+  tasks.md                  # 可执行任务、证据、失败及下一步
 AGENTS.md                   # 自主执行、Git 和协作约定
 Cargo.toml                  # workspace 与共享依赖
 Cargo.lock
@@ -22,10 +25,12 @@ crates/
   omni-desktop/src/         # 字形缓存、输入、窗口、显示；依赖 core/scene
   omni-cli/src/             # 无窗口导出、回归、性能入口；依赖 core/scene
 assets/scenes/              # 独立场景数据
+assets/models/              # 按实际格式加入可复用视觉资产与来源说明
 assets/fonts/               # 可再分发字体与许可证
 examples/                   # 对外 Rust API 的小型使用样例
 docs/adr/                   # 有意义的架构决策及原因
-docs/reports/               # 验收、性能、实际执行记录
+docs/reports/               # 第一轮历史报告
+  visual-quality-prototype/ # 下一轮独立验收／执行记录与画面证据；本轮不测性能
 docs/                       # 上手、开发、交接说明
 ```
 
@@ -46,3 +51,14 @@ docs/                       # 上手、开发、交接说明
 
 ## Architectural decisions
 较大决定记入 docs/adr/NNNN-short-title.md：背景、决定、替代方案、代价、验证方法。初始应涵盖字符原生管线、世界表示与遮挡算法、显示后端、后续 FFI 边界。小重构无需 ADR。
+
+## Iteration and evidence ownership
+- Steering 保存长期目标与不可违背的边界；当前轮的具体内容、数值门槛和停止条件放 spec，避免把一次性场景要求写死为引擎规则。
+- 新一轮独立建 spec 和 reports 子目录，不覆盖旧轮结果，不把旧截图或旧 benchmark 当作新实现证据。当前入口由 `.kiro/specs/README.md` 明确标识。
+- 视觉资产与场景布局分开组织；资产不直接依赖某场景名。格式变更需版本／迁移策略，继续验证已有空间关系场景。
+- 下一轮并行工作先冻结视觉资产、字符材质、可见性查询和显示接口；公共类型与清单由主集成者负责。拆分任务按实际文件所有权，不照搬首轮分工表。
+- 截图／录像与性能原始样本放当前轮 reports 中的明确子目录；大型媒体控制体积。临时试验放 `.local/`，最终证据不得只存在于被忽略目录。
+
+## Continuous delivery layout
+`.kiro/specs/engine-delivery/` 定义总 requirements/design/tasks；`docs/ROADMAP.md` 指明阶段、依赖、所有权和稳定版。视觉阶段继续原目录，不迁走正在执行的任务。新验收汇总到 `docs/reports/engine-delivery/` 并链接原始阶段证据。
+绑定建议 `crates/omni-ffi/`、`bindings/cpp/`、`bindings/python/`、`examples/{rust,cpp,python}/`，按实际需要创建，不做空目录交付。共享 Cargo/schema/API 归主集成者；绑定 worker 不并发改共享清单。语言示例复用 assets/scenes，不复制核心算法。
