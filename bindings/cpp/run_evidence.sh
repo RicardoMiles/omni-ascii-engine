@@ -61,7 +61,7 @@ for sc in "${scenes[@]}"; do
     # ones are byte-identical, see the sha256 lines in diff-result.txt).
     cp "$work/$name"/rust/*.txt "$work/$name"/rust/*.size "$dst/rust/"
     cp "$work/$name"/cpp/*.txt "$work/$name"/cpp/*.size "$work/$name"/cpp/*.cells "$dst/cpp/"
-    cp "$work/$name/diff-result.txt" "$work/$name/cpp-stdout.txt" "$dst/"
+    cp "$work/$name/diff-result.txt" "$work/$name/cpp-stdout.txt" "$work/$name/rust/effects.txt" "$work/$name/rust/params.txt" "$dst/"
     if [ -d "$work/$name/python" ]; then
         {
             echo "python (same library) vs cpp, byte comparison"
