@@ -1,0 +1,19 @@
+# Reference and engine visual gap — initial supervisor audit
+
+Observed 2026-12-03 ~21:20–21:22 UTC. Reference: https://www.instagram.com/reel/Df_JH2FhK_G/ (@ztryfu).
+Reference actually played in in-app browser after dismissing signup overlay. Screenshots of changing close-up poses and wider architecture were viewed in supervisor chat. No exact video timecodes exposed. This is qualitative observation, not a claim to inspect source/render technology or measure speed.
+Current image actually opened: `.local/visual-review/courtyard-default.png` (old prototype evidence; main still 52da712, no round-2 accepted render). Do not relabel it as latest improved output. Actual updated full/close/continuous evidence is still pending.
+
+| Dimension | Reference observed | Baseline observed / verification limit | Required engineering response |
+|---|---|---|---|
+| Silhouette and detail | Steep roof profile, repeated arched warm openings, thin railing/posts, vegetation; small details readable at scene scale | Courtyard surfaces and vegetation are broad, regular character patches; little articulated shape/detail | Non-box primitives/composites, separate visual bounds, reusable trim/arch/rail/plant assets; whole-scene and close-up views |
+| Character and animation | Broad hat rim, clothing contour/folds, limbs and held-object silhouette; visibly different poses between viewed frames | Baseline uses P/Y and similar letter columns; no readable articulated anatomy or verified gait | Original character rig with clear head/body/limbs/accessory hierarchy, gait tied to simulation/distance; >=10s actual continuous evidence |
+| Surface glyph material | Spatially varied dense marks convey fabric/ground/building texture; glyph direction/density contributes to form | Large areas repeat identical =, H, *, %, & glyphs by face | Surface-position/normal based deterministic selection, distinct materials, stable world/object texture anchoring; avoid screen-space random noise |
+| Light and occlusion | Warm openings stand out against cold dark building/environment; character close-up has bright form separation | Colored lamps/objects exist but screenshot does not establish surrounding light contribution or shadow correctness | Warm local surface illumination, attenuation/normal response/occlusion; paired lamp on/off and occluder shots; no claim about reference light algorithm |
+| Composition/readability | Wider view has layered building/terrace/rail/vegetation, then close-up communicates character detail | Baseline has much empty black area and small low-detail focus; report view vs live window cropping separately | Camera framing and art hierarchy at equal visible world scope, fit complete viewport, preserve informative contrast |
+| Continuous stability | Reference playback produced changed character poses and broader camera framing; complete motion artifact review still needed | A static baseline screenshot cannot prove stability; current round continuous sequence pending | Observe actual sequence for shimmer, texture swimming, popping, animation continuity; no frame-rate sampling |
+
+## Verdict and next evidence
+Baseline is substantially below the observed reference in asset/character/material detail and visual hierarchy. F2 is NOT PASSED. Reference access is now available, superseding initial web-tool access failure; this does not imply that the new engine quality has been verified.
+
+Capture from an identified integrated build: full scene, asset/material close-up, character close-up, light on/off + occlusion, second layout, at least 10 seconds of continuous movement/camera sequence. Record commit, scene, camera, seed, steps, grid and window dimensions. View actual outputs and update each row with links and result; fix material gaps before total acceptance. Real OS keyboard/mouse validation stays separate from scripted motion. No AI-generated or retouched substitute images, no benchmark/profiling/FPS/RSS measurement.
