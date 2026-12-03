@@ -29,7 +29,7 @@ target/release/omni-desktop assets/scenes/<scene>.json --window-size <WxH> \
 | 1280x800 | 2 | 2560x1600 | 8x16 | (640,80) | `courtyard-1280x800-*.png`, `spatial-test-1280x800-*.png` |
 | 900x1000 | 2 | 1800x2000 | 11x22 | (20,10) | `courtyard-900x1000-*.png`, `spatial-test-900x1000-*.png` |
 
-The values come from the stderr logs (`*.log`) of each run. The PNGs are the exact
+The values come from the stderr logs (`*.stderr.txt`) of each run. The PNGs are the exact
 buffer handed to softbuffer. At 1280x800 the grid is 1280x1440 px, centred with
 640 px side margins (pillarbox). At 900x1000 it is 1760x1980 px with 20/10 px
 margins. In both, all 160x90 cells are inside the window, so the full target
@@ -60,12 +60,64 @@ Each frame has `frame_NNNNNN.png` (same blit as the window) and `frame_NNNNNN.tx
 with the same flags give byte-identical files (`tests/desktop_args.rs`,
 `dump_sequence_is_headless_and_reproducible`).
 
+## macOS app bundle (for real-input testing)
+
+`scripts/bundle-macos.sh [default-scene.json]` builds
+`target/macos/Omni ASCII Engine.app` (not committed, about 2.5 MB):
+
+- `Contents/MacOS/omni-desktop` is the release Mach-O itself (arm64), named by
+  `CFBundleExecutable`. There is no wrapper script.
+- Bundle id `dev.omni-ascii-engine.desktop`, ad-hoc signed over the whole bundle.
+- `Contents/Resources/assets/` mirrors the repo's `assets/` (scenes, models, fonts;
+  not `gen/`), so `uses` paths resolve as in the repo. With no arguments the
+  binary opens `Resources/assets/scenes/default.json` (courtyard by default). The
+  script fails if any bundled scene `uses` a file missing from the bundle.
+- The desktop now loads scenes through `omni_scene::load_path`, which resolves `uses`.
+
+Checked 2026-12-03 ~21:45 UTC from `cd /tmp` (outside the repo):
+`open "<app>"` started pid 68823. `lsappinfo` reported
+`CFBundleIdentifier=dev.omni-ascii-engine.desktop` and the bundle's Mach-O as the
+executable path. The process was then stopped with `kill`. An earlier `open` showed
+the courtyard window on screen; that screenshot was not kept because it showed
+private windows. Running the Mach-O directly on the bundled `default.json` headless
+loaded courtyard. No keyboard or mouse input was sent.
+
+v2 `uses`: there is no v2 scene on main yet, and the v2 world builder
+(`omni-scene/src/visual.rs`) is still `todo!()`. The fixture
+`crates/omni-desktop/tests/fixtures/v2-uses/` (scene + `../models` library) is
+ready. Its test is `#[ignore]` until wt/vq-content lands. A missing library
+already gives a clean error (test `missing_uses_library_is_reported_not_a_panic`).
+Loading v2 models: UNVERIFIED.
+
+## Dense continuous output
+
+`scripts/sequence-video.sh <scene> <out> [frames] [script] [font-px]` writes every
+frame (`--every 1`) and encodes a 60 fps H.264 clip with the local ffmpeg. One second
+of video is one second of simulation (1/60 s fixed step). No timing is measured.
+
+| clip | frames | duration | size | frame-to-frame text changes |
+|---|---|---|---|---|
+| `dense-spatial-test/sequence.mp4` (script: wait 150; pan 6,2; wait 150; zoom 1.5; wait 150; reset) | 600 | 10.0 s | 276 KB | 276 of 599 |
+| `dense-courtyard/sequence.mp4` (no script) | 600 | 10.0 s | 260 KB | 166 of 599 |
+
+Each folder also has `sequence.json`, `contact-sheet.png` (12 frames, 50 apart, taken
+from the encoded clip) and two adjacent text frames (300, 301). The raw PNG frames
+(about 20 MB per run) are not committed. The script regenerates them byte for byte.
+Encoding is yuv420p CRF 18, so glyph edges in the mp4 are a little soft. The PNGs are exact.
+These are round-1 scenes: they show camera motion and moving boxes, not the
+walking character (that scene is not on this branch yet).
+
 ## Not verified
 
-- Real keyboard and mouse: verified by supervisor: pending. This worker ran pan,
-  zoom and reset only through `--input-script`, which does not count as real input.
-  The supervisor review goes to `docs/reports/engine-delivery/v6-supervisor-review.md`.
-- Live drag-resize and moving the window between displays with different (supervisor: pending)
+- Real input, supervisor-observed (relayed by the conductor, 2026-12-03): "the app
+  attached and showed courtyard; arrow-key pan, '=' zoom in twice, and R reset were
+  observed passing via real UI input" on the native .app below. This worker sent no
+  real input itself and only used `--input-script`.
+- Mouse wheel zoom, window drag-resize and Esc quit: UNVERIFIED.
+- Continuous video viewed by the supervisor: UNVERIFIED. This worker viewed only
+  the contact sheets, not the full clips.
+- The old courtyard look does not count toward F2 (visual quality).
+- Live drag-resize and moving the window between displays with different (UNVERIFIED)
   scale factors: NOT exercised. Only the code path and the fit unit tests cover
   them. Both runs above used scale 2.
 - Windows/Linux: not run.
