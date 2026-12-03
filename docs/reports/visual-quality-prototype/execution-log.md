@@ -81,3 +81,9 @@ arrow-key pan, `=` zoom x2 and `R` reset observed working (PASS as observed).
 Mouse wheel, window resize, Esc and continuous video: UNVERIFIED. The old
 courtyard scene is not F2 evidence. Supervisor offline until 2026-12-04 08:00
 London; integration continues unattended; no auto-submission; repo stays private.
+- 21:41:5x (commit times in git log) — **R2a checkpoint**: wt/vq-core d6220a1 → 8cf7585
+  (primitive spans, carve CSG, raycast, render via `visual_bounds`, flat per-part
+  shade). Checks green: 217 passed, release OK, Python 31/0 fail/1 skip.
+  v1 regression: courtyard `--dump-png` frame 1 is byte-identical before/after
+  (`cmp` of .local/integ/smoke-courtyard.png vs smoke-r2a.png); golden dir unchanged.
+  wt/py 26ae82f (real-run evidence docs) cherry-picked after it.
