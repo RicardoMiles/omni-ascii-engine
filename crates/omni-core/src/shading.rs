@@ -127,12 +127,16 @@ impl ProcMaterial {
     /// white). Deterministic in (`hit`, `light`, material); no randomness
     /// beyond `seed`.
     ///
-    /// Steps: `tone` = brightness of `light` (max channel, clamped to 1,
-    /// raised to [`TONE_GAMMA`]), at least `emissive`; the anchored texture
+    /// Steps: `tone` = brightness of `light` (max channel) through the
+    /// [`EXPOSURE`] tone curve, at least `emissive`; the anchored texture
     /// (value noise, rows, bricks or strands, chosen per pattern and by the
     /// surface normal) moves tone up or down by up to `variation`, and seams
     /// (row gaps, mortar) darken it; the result picks the ramp glyph and
-    /// blends `dark → lit`, tinted by the light's hue. The texture is
+    /// blends `dark → lit`, tinted by the light's hue. Light above 1 adds an
+    /// over-exposed share of `lit`, and light above 0.45 tints the
+    /// background with `lit` × hue (warm pools stay visible where glyphs are
+    /// sparse); emissive surfaces skip both. Flat `Strands` (ground cover)
+    /// use calm three-feature patches with sparse blades. The texture is
     /// sampled at `hit.local` (Object) or `hit.pos` (World), never at screen
     /// cells, so panning moves the texture with the surface.
     pub fn shade(&self, hit: &SurfaceHit, light: Vec3) -> (u8, Rgb, Rgb) {
@@ -141,34 +145,42 @@ impl ProcMaterial {
             Anchor::World => hit.pos,
         };
         let (tex, seam) = self.texture(p, hit.normal);
-        let peak = light.max_element().max(0.0);
-        let lit_tone = if peak.is_finite() {
-            peak.min(1.0).powf(TONE_GAMMA)
-        } else {
-            0.0
-        };
-        let tone = lit_tone.max(self.emissive);
+        let peak = light.max_element();
+        let peak = if peak.is_finite() { peak.max(0.0) } else { 0.0 };
+        let tone = tone_map(peak).max(self.emissive);
         let v = self.variation;
         let shaded =
-            (tone * (1.0 + v * (tex - 0.5) * 1.2) - v * seam * 0.45 * tone).clamp(0.0, 1.0);
+            (tone * (1.0 + v * (tex - 0.5) * 0.9) - v * seam * 0.45 * tone).clamp(0.0, 1.0);
 
         let last = self.ramp.len().saturating_sub(1);
         let index = ((shaded * last as f32) + 0.5) as usize;
         let glyph = self.ramp.get(index.min(last)).copied().unwrap_or(b'?');
 
-        // Hue of the arriving light (brightest channel = 1); emissive
-        // surfaces keep their own colour.
-        let hue = if peak > 1e-6 && peak.is_finite() {
-            (light / peak).clamp(Vec3::ZERO, Vec3::ONE)
+        // Hue of the arriving light, normalised to mean 1 so a coloured light
+        // tints without darkening (a cold blue ambient leaves green grass
+        // readable, a warm lamp pushes red up); emissive surfaces keep their
+        // own colour.
+        let mean = light.element_sum() / 3.0;
+        let hue = if peak > 1e-6 && mean > 1e-6 {
+            (light.max(Vec3::ZERO) / mean).min(Vec3::splat(MAX_HUE))
         } else {
             Vec3::ONE
         };
         let hue = hue.lerp(Vec3::ONE, self.emissive);
         let colour_t =
             (tone * (1.0 + v * (tex - 0.5) * 0.6) - v * seam * 0.3 * tone).clamp(0.0, 1.0);
-        let fg = to_rgb(rgb(self.dark).lerp(rgb(self.lit), colour_t) * hue);
-        let bg = to_rgb(rgb(self.bg) * hue * (0.25 + 0.75 * tone));
-        (glyph, fg, bg)
+        let lit = rgb(self.lit);
+        // Light above 1 over-exposes toward a brighter tint of `lit`, so a
+        // strong warm lamp reads as warm highlight, not just as `lit`.
+        let over = (peak - 1.0).clamp(0.0, 1.0) * (1.0 - self.emissive);
+        let fg = rgb(self.dark).lerp(lit, colour_t) * hue + lit * hue * over * OVEREXPOSE;
+        // Spill: the light pool also tints the cell background (evaluated at
+        // this cell's own 3D hit, no spreading), so warm light stays visible
+        // where the ramp glyph is sparse.
+        let spill =
+            ((peak - SPILL_START) / (1.5 - SPILL_START)).clamp(0.0, 1.0) * (1.0 - self.emissive);
+        let bg = rgb(self.bg) * hue * (0.25 + 0.75 * tone) + lit * hue * spill * BG_SPILL;
+        (glyph, to_rgb(fg), to_rgb(bg))
     }
 
     /// Texture value in `0..=1` and seam strength in `0..=1` at `p`.
@@ -208,18 +220,24 @@ impl ProcMaterial {
                 let brick = hash01(col as i32, row as i32, 1, seed);
                 (0.65 * brick + 0.35 * fbm(p / f, seed ^ 0xb1), seam)
             }
+            Pattern::Strands if flat => {
+                // Ground cover: calm patches three features wide, with
+                // sparse single-cell blades (about 1 in 6) on top, instead
+                // of a per-cell speckle.
+                let patches = fbm(p / (3.0 * f), seed);
+                let q = (p / f).floor();
+                let blade = hash01(q.x as i32, q.y as i32, q.z as i32, seed ^ 0x5a);
+                let blade = if blade > 0.83 { 1.0 } else { 0.0 };
+                (0.75 * patches + 0.25 * blade, 0.0)
+            }
             Pattern::Strands => {
-                // Vertical streaks on upright faces, tufts on flat ones.
-                let q = if flat {
-                    p / f
-                } else {
-                    Vec3::new(across / f, p.z / (4.0 * f), 0.0)
-                };
+                // Vertical streaks on upright faces (foliage, bark, hair).
+                let q = Vec3::new(across / f, p.z / (4.0 * f), 0.0);
                 let t = fbm(q, seed);
                 let tuft = hash01(
                     (q.x * 2.0).floor() as i32,
                     (q.y * 2.0).floor() as i32,
-                    (q.z * 2.0).floor() as i32,
+                    0,
                     seed ^ 0x5a,
                 );
                 (0.6 * t + 0.4 * tuft, 0.0)
@@ -228,9 +246,29 @@ impl ProcMaterial {
     }
 }
 
-/// Tone curve exponent for light brightness (`< 1` lifts dim light so
-/// cold ambient surfaces stay readable).
-pub const TONE_GAMMA: f32 = 0.8;
+/// Exposure of the tone curve `tone(L) = (1 − e^(−k·L)) / (1 − e^(−k))`
+/// for light `L` in `0..=1` (1 above). It lifts dim light so cold ambient
+/// surfaces land in the lower-middle of the ramp (L 0.18 → 0.43) while full
+/// light still reaches the top glyph.
+pub const EXPOSURE: f32 = 3.0;
+
+/// Largest per-channel hue gain.
+const MAX_HUE: f32 = 1.6;
+
+/// Share of `lit` added on top for light above 1 (over-exposure).
+const OVEREXPOSE: f32 = 0.45;
+/// Light level where background spill starts.
+const SPILL_START: f32 = 0.45;
+/// Share of `lit` the background reaches at full spill (light 1.5).
+const BG_SPILL: f32 = 0.2;
+
+/// Light level → `0..=1` tone (see [`EXPOSURE`]).
+fn tone_map(l: f32) -> f32 {
+    if l >= 1.0 {
+        return 1.0;
+    }
+    (1.0 - (-EXPOSURE * l).exp()) / (1.0 - (-EXPOSURE).exp())
+}
 
 fn rgb(c: Rgb) -> Vec3 {
     Vec3::new(f32::from(c.r), f32::from(c.g), f32::from(c.b)) / 255.0

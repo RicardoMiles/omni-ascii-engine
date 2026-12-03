@@ -24,6 +24,12 @@ pub const MAX_LIGHTS: usize = 8;
 /// while the surface does not shadow itself.
 pub const SHADOW_EPSILON: f32 = 1e-3;
 
+/// Radius of the bulb around a [`PointLight`] (world units) used for
+/// shadow tests (see `bulb_visibility`): thin geometry reaching into the
+/// light (a lamp pole, a candle wick) does not swallow it; geometry wider
+/// than the bulb around the light still does.
+const LIGHT_BULB_RADIUS: f32 = 0.1;
+
 /// A local light source.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PointLight {
@@ -103,8 +109,11 @@ impl Ambient {
 /// smoothly 0 at `radius`). Shadowed lights test the segment from
 /// `hit.pos + hit.normal * SHADOW_EPSILON` to the light with
 /// `occluded(.., None)`, so other parts of the same asset cast shadows too.
-/// A light buried inside solid geometry is therefore fully blocked: place
-/// lamp lights in open air (e.g. just in front of the glass).
+/// The light is treated as a small bulb (radius 0.1): the point nearest the
+/// surface is tested, then four rim points, giving the visible share; so
+/// geometry that only pokes into the bulb does not block it, and a light
+/// buried in thicker opaque geometry is fully blocked (emissive parts never
+/// block).
 pub fn irradiance(world: &World, hit: &SurfaceHit) -> Vec3 {
     irradiance_with(world, |e| world.visual_bounds(e.id), hit)
 }
@@ -138,15 +147,54 @@ pub(crate) fn irradiance_with(
         if amount <= 0.0 {
             continue;
         }
-        if light.shadows {
+        let visible = if light.shadows {
             let start = hit.pos + hit.normal * SHADOW_EPSILON;
-            if occluded_with(world, bounds, start, light.pos, None) {
-                continue;
-            }
+            bulb_visibility(world, bounds, start, light.pos, to / d.max(1e-6))
+        } else {
+            1.0
+        };
+        if visible <= 0.0 {
+            continue;
         }
+        let amount = amount * visible;
         total += rgb(light.color) * amount;
     }
     total
+}
+
+/// Visible fraction of a light's bulb from `start` (`dir` points from the
+/// surface to the light). The bulb point nearest the surface is tried
+/// first; when it is blocked, four points on the bulb rim (perpendicular to
+/// `dir`) are tried and the visible share is returned. This lets thin
+/// geometry inside the bulb (a lamp pole) cast only a thin, soft shadow and
+/// gives shadow edges a one-step penumbra; thick geometry around the light
+/// still blocks it fully. Deterministic: the rim directions depend only on
+/// `dir`.
+fn bulb_visibility(
+    world: &World,
+    bounds: impl Fn(&crate::world::Entity) -> Option<crate::types::Aabb> + Copy,
+    start: Vec3,
+    centre: Vec3,
+    dir: Vec3,
+) -> f32 {
+    let r = LIGHT_BULB_RADIUS;
+    if (centre - start).length() <= r * 2.0 {
+        return if occluded_with(world, bounds, start, centre, None) {
+            0.0
+        } else {
+            1.0
+        };
+    }
+    if !occluded_with(world, bounds, start, centre - dir * r, None) {
+        return 1.0;
+    }
+    let u = dir.any_orthonormal_vector();
+    let v = dir.cross(u);
+    let seen = [u, -u, v, -v]
+        .iter()
+        .filter(|&&o| !occluded_with(world, bounds, start, centre + o * r, None))
+        .count();
+    seen as f32 / 4.0
 }
 
 /// Colour as linear `0..=1` per channel.
