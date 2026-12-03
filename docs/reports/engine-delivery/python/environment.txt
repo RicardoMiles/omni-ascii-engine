@@ -1,0 +1,7 @@
+date_utc: 2026-12-03T21:40:05Z
+commit: b0a66e512ec0a6a5d77252f29a232045ef0f6130
+os: Darwin 25.6.0 arm64
+cpu: Apple M2 Pro
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+python: Python 3.12.8
+scenes: assets/scenes/spatial-test.json
