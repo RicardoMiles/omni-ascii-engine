@@ -112,3 +112,8 @@ London; integration continues unattended; no auto-submission; repo stays private
   the old argument order (scene object steps out) and fails: Python-side bug for wt/py.
   Stray `0/` and `4/` dirs at the repo root were my own earlier wrong-order parity.sh
   outputs (80 files, all written after 21:49); removed.
+- 21:51:55 (commit time) — wt/py 813206a → b10f863 (parity3.sh fixed to the new
+  parity.sh arguments). Checks green (227 Rust, Python all OK). Rerun on main:
+  `bindings/python/parity3.sh assets/scenes/spatial-test.json <out> 60` → "all 15 files
+  identical in Rust, C++ and Python"; same on the v2 lantern fixture → "all 21 files
+  identical" (lamp off/on differ in cell colours). Logs .local/integ/p3-*.log.
