@@ -1,6 +1,8 @@
 """Drive one scene through the Python binding and save every frame.
 
-Scenario (mirror it exactly in Rust/C++ for F6 parity):
+Shared binding scenario; bindings/cpp/examples/scene_example.cpp and the
+Rust reference crates/omni-ffi/tests/ffi_parity.rs run the same stages and
+write the same files (bindings/python/parity3.sh compares all three):
   1. load the scene file (its own `seed`; the ABI has no seed override)
   2. set_input(id, MOVE) for every controlled entity, step STEPS, render -> "moved"
   3. if the scene has lights: light_set(0, off, INTENSITY), render -> "lamp-off";
@@ -58,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("scene", type=Path)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--ids", type=lambda v: [int(x) for x in v.split(",") if x],
+                    default=None, help="controlled ids, e.g. 4,7 (default: from the scene)")
     ap.add_argument("--steps", type=int, default=60)
     ap.add_argument("--move", type=floats, default=[1.0, 0.0, 0.0], help="X,Y,Z")
     ap.add_argument("--pan", type=floats, default=[4.0, -2.0], help="DX,DY cells")
@@ -79,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         frames[name] = {"tick": eng.tick(), "size": [w, h], **summary(canon)}
         log.append(f"render -> {name} tick={eng.tick()} {w}x{h}")
 
-    ids = controlled_ids(args.scene)
+    ids = controlled_ids(args.scene) if args.ids is None else args.ids
     if args.intensity is None:
         args.intensity = light0_intensity(args.scene)
     eng = Engine.load_path(args.scene)

@@ -29,7 +29,7 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 4,
+      "distinct_fg": 12,
       "distinct_bg": 2,
       "distinct_objects": 2
     },
@@ -43,7 +43,7 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 4,
+      "distinct_fg": 10,
       "distinct_bg": 2,
       "distinct_objects": 2
     },
@@ -57,7 +57,7 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 4,
+      "distinct_fg": 12,
       "distinct_bg": 2,
       "distinct_objects": 2
     },
@@ -71,7 +71,7 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 4,
+      "distinct_fg": 12,
       "distinct_bg": 2,
       "distinct_objects": 2
     },
@@ -85,7 +85,7 @@
       "glyph_non_space": 1748,
       "with_object": 1748,
       "finite_depth": 1748,
-      "distinct_fg": 4,
+      "distinct_fg": 19,
       "distinct_bg": 2,
       "distinct_objects": 2
     },
@@ -99,7 +99,7 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 4,
+      "distinct_fg": 12,
       "distinct_bg": 2,
       "distinct_objects": 2
     },
@@ -113,7 +113,7 @@
       "glyph_non_space": 776,
       "with_object": 776,
       "finite_depth": 776,
-      "distinct_fg": 4,
+      "distinct_fg": 12,
       "distinct_bg": 2,
       "distinct_objects": 2
     }
@@ -124,7 +124,7 @@
     "render -> moved tick=60 160x90",
     "render -> lamp-off tick=60 160x90",
     "render -> lamp-on tick=60 160x90",
-    "lamp-off differs from lamp-on: False",
+    "lamp-off differs from lamp-on: True",
     "lamp-on equals moved (light restored): True",
     "render -> pan tick=60 160x90",
     "render -> zoom tick=60 160x90",

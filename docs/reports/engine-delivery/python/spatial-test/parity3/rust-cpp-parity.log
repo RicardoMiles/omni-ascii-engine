@@ -1,36 +1,49 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-core)
+   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-scene)
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
      Running tests/ffi_parity.rs (target/debug/deps/ffi_parity-d4f473cfb05a0193)
 
 running 1 test
 scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json
-object 4 steps 30
-changed cells 0-start -> 1-moved: 59
-changed cells 1-moved -> 2-lamp-off: 0
-changed cells 2-lamp-off -> 3-lamp-on: 0
-changed cells 3-lamp-on -> 4-panzoom: 4526
-changed cells 3-lamp-on -> 5-reset: 0
+steps 60 move [1.0, 0.0, 0.0] pan [4.0, -2.0] zoom 1.5 ids [4] light0 intensity None
+changed cells start -> moved: 65
+changed cells moved -> pan: 3203
+changed cells pan -> zoom: 6161
+changed cells moved -> reset: 0
+changed cells reset -> after-error: 0
 test rust_api_and_c_abi_give_identical_frames ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
++ scene_example /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3/cpp --steps 60 --ids 4
 omni ABI header 1, library 1
-expected error: OMNI_E_IO (4): /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3/does-not-exist.json: No such file or directory (os error 2)
-loaded /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json: 160x90 cells, 0 lights
-tick 60, frames written to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3
-expected error: OMNI_E_NOT_FOUND: unknown object ObjectId(4294967280)
-moved-from engine valid: no
+error case: OMNI_E_IO (4): /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3/cpp/does-not-exist.json: No such file or directory (os error 2)
+load /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json lights=0 controlled=[4]
+render -> moved tick=60 160x90
+render -> pan tick=60 160x90
+render -> zoom tick=60 160x90
+render -> reset tick=60 160x90
+error case: OMNI_E_NOT_FOUND (6): unknown object ObjectId(1000000)
+render -> after-error tick=60 160x90
+moved: new owner valid=1, moved-from valid=0
+use after release: OMNI_E_NULL: engine is null
 engine released
-scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json object 4 steps 30
-IDENTICAL rust-0-start.txt cpp-0-start.txt 2cb461e048ab767aa4a27b6ce0e5dd6cb946a9cc4d2e61096a299a06405aa614
-IDENTICAL rust-1-moved.txt cpp-1-moved.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
-IDENTICAL rust-2-lamp-off.txt cpp-2-lamp-off.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
-IDENTICAL rust-3-lamp-on.txt cpp-3-lamp-on.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
-IDENTICAL rust-4-panzoom.txt cpp-4-panzoom.txt 681f620254f284d0a38b7a98f5f34b0fe31fbd093f7f6d633cb40e841f305319
-IDENTICAL rust-5-reset.txt cpp-5-reset.txt 598bd2a4dd867cfde0333bab384a9229bf3e684f387fc0ee08e346243405a484
-IDENTICAL rust-0-start.cells cpp-0-start.cells 0aefe0bab92495a4a683777e24ac95d5e35898ecee03215766b14397beed27a2
-IDENTICAL rust-1-moved.cells cpp-1-moved.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
-IDENTICAL rust-2-lamp-off.cells cpp-2-lamp-off.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
-IDENTICAL rust-3-lamp-on.cells cpp-3-lamp-on.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
-IDENTICAL rust-4-panzoom.cells cpp-4-panzoom.cells 1f6422f8bf3c5c3c49ccaa2ff572a608f13f0b220d92f61fa13e6a4e94736943
-IDENTICAL rust-5-reset.cells cpp-5-reset.cells 15ec84ec9eed9dfd1961c24847f3e44e1dbae2cc6ad265bd074d2af85ad4f6ac
+scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/spatial-test.json
+params --steps 60 --ids 4
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 de513e1447bf4326f6df83afda4a29e350fc312ec2776ab9e86dc227c423e051
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 de513e1447bf4326f6df83afda4a29e350fc312ec2776ab9e86dc227c423e051
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 08f128703ed9bc10354e2eca4e76186794dc5f27999a51afcdb98531f8664779
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 de513e1447bf4326f6df83afda4a29e350fc312ec2776ab9e86dc227c423e051
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 6a274be53d2558af76afd0c204073c12a7c21a15c68e84bb739fa91c10781947
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/moved.size cpp/moved.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/pan.size cpp/pan.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/reset.size cpp/reset.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 be7491408234b74fa051d9d6089bc5fb3d1eebc01c9151388b746a1a398d6bb8
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 b9572eae94ade9fb59586964dd5b0dbc4b775169f0111a70302337b6e7291bab
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 b9572eae94ade9fb59586964dd5b0dbc4b775169f0111a70302337b6e7291bab
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 21d78cd32a0ad2a2814a517f03aa256890b8007621f69d3e39831013d5a98b88
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 b9572eae94ade9fb59586964dd5b0dbc4b775169f0111a70302337b6e7291bab
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 036b53ed3109c0e3c659b54d98b9b4000e0f54beb77b9876d8b6ca6330f427da
 RESULT: all frames identical

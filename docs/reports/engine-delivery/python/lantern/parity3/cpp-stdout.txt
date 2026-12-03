@@ -1,0 +1,14 @@
+omni ABI header 1, library 1
+error case: OMNI_E_IO (4): /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern/parity3/cpp/does-not-exist.json: No such file or directory (os error 2)
+load /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json lights=1 controlled=[]
+render -> moved tick=60 160x90
+render -> lamp-off tick=60 160x90
+render -> lamp-on tick=60 160x90
+render -> pan tick=60 160x90
+render -> zoom tick=60 160x90
+render -> reset tick=60 160x90
+error case: OMNI_E_NOT_FOUND (6): unknown object ObjectId(1000000)
+render -> after-error tick=60 160x90
+moved: new owner valid=1, moved-from valid=0
+use after release: OMNI_E_NULL: engine is null
+engine released

@@ -15,7 +15,7 @@ No performance measured.
 | Example scenario per scene | frames + `run.json` | `<scene>/` |
 | Rust parity, full cells (size, glyph, fg, bg, object, depth bits) | `IDENTICAL` | `<scene>/rust-moved.json` vs `<scene>/moved.cells` |
 | Rust parity, text bytes | `cmp` exit 0 | `<scene>/rust-moved.txt` vs `<scene>/moved.txt` |
-| Rust + C++ + Python parity, shared scenario (start, move, lamp off/on, pan+zoom, reset) | 12/12 files identical (6 text + 6 cell dumps, sha256 listed) | `<scene>/parity3/parity3-result.txt` |
+| Rust + C++ + Python parity, shared scenario (move, lamp off/on, pan, zoom, reset, after-error) | every `.txt`/`.size`/`.cells` identical, sha256 listed | `<scene>/parity3/parity3-result.txt` |
 
 ## Files per scene
 
@@ -27,34 +27,34 @@ No performance measured.
   the error case (`NotFoundError`), recovery and use-after-close.
 - `rust-moved.json.gz` / `.txt`: `omni-cli render --steps 60 --move 1,0,0`
   (Rust public API, no FFI) for the same scene, seed and input.
-- `parity3/`: `bindings/python/parity3.sh` output. Rust (public API, in
-  `crates/omni-ffi/tests/ffi_parity.rs`), C++ (`bindings/cpp/examples/
-  scene_example.cpp`) and Python (`bindings/python/examples/
-  parity_scenario.py`) run the same scenario; `rust-*`, `cpp-*`, `py-*`
-  `.txt` are kept; `.cells` (`omni-cells v1`: size, glyph, fg, bg, object,
-  depth bits per cell) are byte-identical across languages per the sha256
-  in `parity3-result.txt`, so only `rust-*.cells.gz` is kept.
+- `parity3/`: `bindings/python/parity3.sh` output. `rust/` from the Rust
+  public API (`crates/omni-ffi/tests/ffi_parity.rs`, plus `params.txt`
+  and `effects.txt` = changed-cell counts per stage), `cpp/` from
+  `bindings/cpp/examples/scene_example.cpp`, `py/` from
+  `bindings/python/examples/run_scene.py` with the same `params.txt`.
+  `.txt`/`.size` are kept for all three; `.cells` matched by sha256 in
+  `parity3-result.txt`, so only `rust/*.cells.gz` is kept.
 
-Compare any two frames: `python -m omni_ascii.compare A B` (raw `.cells`,
-`omni-cells v1` dumps, omni-cli JSON, or any of them `.gz`; exit 0 =
-identical in every byte).
+Compare any two frames: `python -m omni_ascii.compare A B` (raw `.cells`
+with `.size`, or omni-cli JSON, optionally `.gz`; exit 0 = identical in
+every byte).
 
 ## Current status (see `commands.log` for the run this describes)
 
-- `spatial-test` (v1, controlled character): full-cell and text parity with
-  Rust: IDENTICAL; three-language scenario parity: 12/12 identical.
-  Movement, pan, zoom, reset, error and close checks pass. No lights in
-  this scene, so its lamp stages equal the moved stage.
-- `lantern` (v2 fixture from `crates/omni-desktop/tests/fixtures/v2-uses`,
+- Unit tests: 33 run, 0 failed, 0 skipped (`commands.log`).
+- `spatial-test` (v1, controlled character id 4, no lights): Python vs
+  `omni-cli`: full cells and text IDENTICAL. Three-language scenario
+  (moved, pan, zoom, reset, after-error): 15/15 files identical.
+- `lantern` (v2 fixture `crates/omni-desktop/tests/fixtures/v2-uses`,
   external `uses` asset library + one point light, no controlled entity):
-  loads through `uses`; full-cell and text parity with Rust: IDENTICAL.
-  Three-language scenario skipped: it needs a controlled entity.
-  **Lamp off/on gives identical frames**: the renderer on this base does
-  not use lights yet (`omni-core/src/render.rs` has no light term), so
-  `test_light_toggle_changes_frame` FAILS. This is the honest gate; it
-  should pass once the core lighting work is integrated.
-- A v2 scene in `assets/scenes` with a character and lamp does not exist on
-  this base yet; rerun `run_evidence.sh` when it does.
+  loads through `uses`; Python vs `omni-cli` IDENTICAL; three-language
+  scenario (adds lamp-off, lamp-on at the scene's intensity 3): 21/21
+  files identical. Lamp off changes 4 cells' colours only: `lamp-off.txt`
+  and `lamp-on.txt` are the same bytes while their `.cells` differ, which
+  is why the parity compares every cell, not only text.
+- Not yet run: a v2 scene in `assets/scenes` with both a walking character
+  and a lamp (none exists on this base). Rerun `run_evidence.sh` when one
+  lands; it picks up every `"version": 2` scene there.
 
 ## Limits
 
