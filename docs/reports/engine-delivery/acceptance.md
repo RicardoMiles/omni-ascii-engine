@@ -383,6 +383,26 @@ Independent review: `r4-review.md` (chat-24). Changes applied:
 
 The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
 
+## N4 — Case B freeze and content9 on main (not tagged)
+- Freeze (ADR 0007, design.md "Case B freeze (N4)"): 910e8a3, 585215e, bb3aa33,
+  03cc2b3, dd542d8, 30557b3; evidence `case-b/freeze/README.md`. 271 passed,
+  1 ignored; C++ 14470 checks; Python 40 OK; parity identical and byte-equal to
+  demo-vq-7 in all ten runs. Case B B1–B6 stay NOT IMPLEMENTED / UNVERIFIED
+  (motion scene, follow controller, replay and evidence are later items).
+- content9 (5f46646) merged as 45a4d71 (assets only): roof/house 0.73
+  (lantern-lane) and 0.74 (house-b), median luma 79.0 / 78.6, figures brighter
+  than their ring, 12 lights in lantern-lane and hill-corner, lighter Case B
+  tyres (content's numbers, `r13-content/`). Checks: fmt, clippy OK, 271
+  passed, 1 ignored, release OK, Python OK, v1 courtyard PNG identical.
+  Parity: `case-b/freeze/bindings-45a4d71/run.txt`.
+- **Not yet checked:** motion pops at 12 lights. Lantern-lane and hill-corner now
+  exceed 8 lights, so the strongest-8 cut binds; the R13 review measured up to 40
+  popping cells per frame at 16 lights without the fade (R13-5). The fade is
+  frozen in design.md and assigned to the core item; no motion evidence of the
+  12-light scenes has been rendered or viewed.
+- No new tag: the next demo tag waits for the freeze plus this merge plus the
+  following items. F2 stays FAIL until a new comparison.
+
 ## R12 — demo-vq-7 (77dbb2c)
 Tag `demo-vq-7` (tag object 33c4786) → 77dbb2c; demo-vq-6 unchanged as the fallback.
 Merged in series on main after the morning review (42f1eba), the coordination
