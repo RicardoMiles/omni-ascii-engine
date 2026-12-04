@@ -137,7 +137,8 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
 ## demo-vq-7 — R12 build (bindings fix + display2 + content6 + content8 + core6)
 - Tag: `demo-vq-7` (annotated, non-moving; tag object 33c4786) → `77dbb2c95a48aaf45e75bb532297196b8d7e67ec`.
   Tagged 2026-12-04T10:56:13Z after viewing lantern-lane `full` and `character` and hill-corner `full`.
-  Better than demo-vq-6 on roof dominance, coat form/material and the hill-corner side wall; darker
+  Better than demo-vq-6 on coat form/material and the hill-corner side wall; roofs smaller but still
+  larger than the walls (1.26 lane, 1.48 house-b, R13-1); much darker (median luma −15.4 / −19.8, R13-3);
   frame and an empty dark lower area in hill-corner. demo-vq-1..6 unchanged; demo-vq-6 is the fallback.
 - Adds over demo-vq-6: Python 3.9 example fix and frozen-library parity (fc78ebe), display2 (per-build
   bundle id, idle main thread), content6, content8 (incl. Case B static draft), core6 (form shading,
@@ -145,4 +146,4 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
 - Run: same commands as demo-vq-1 with `git checkout demo-vq-7`; macOS app:
   `scripts/bundle-macos.sh assets/scenes/hill-corner.json` → `target/macos/Omni hill-corner 77dbb2c.app`.
 - Media: `r12-evidence/README.md`.
-- Status: F2 FAIL at demo-vq-6, not re-compared; real input UNVERIFIED. Performance NOT MEASURED.
+- Status: F2 FAIL (R13 review); real input UNVERIFIED. Performance NOT MEASURED.

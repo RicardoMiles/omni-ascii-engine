@@ -66,6 +66,10 @@ cd76aa5, `case-b-static`.
 
 The frozen library sha256 was `13f25d3e…f388` in every run on fd8cc59 and
 cd76aa5 (asset-only changes); core6 changed it to `f6222d32…a86c` at 77dbb2c.
+These hashes identify a build in this build dir, not a commit (R13-9): the R13
+review built 77dbb2c elsewhere and got `5d6ca0ec…3ac5`, with identical frames.
+The 32-light budget is not exercised: no shipped scene has more than 8 lights
+(R13-8).
 `case-b-static` has no controlled entity (`ids []`), so its "moved" stage
 equals "start"; its lamp stage switches light 0 (`effects-case-b-static.txt`).
 
@@ -104,13 +108,17 @@ supervisor's QuickTime playback stand for c00234c only.
 ## Verdict on the frames
 
 Tagged **`demo-vq-7`** (annotated, tag object 33c4786, tagger 2026-12-04T10:56:13Z) →
-77dbb2c. Better than demo-vq-6 on three of the five morning gap rows: roof
-dominance (roofs now smaller than walls in both layouts), coat form and
-material (shaped `)` strand coats, no `X` block) and the hill-corner side wall
-(R12-5). Not better: the frame is darker (content6: median luma about −7),
+77dbb2c. Better than demo-vq-6 on coat form and material (shaped `)` strand
+coats, no `X` block) and the hill-corner side wall (R12-5); roofs are smaller
+than before. Correction (R13 review, R13-1/R13-3): roofs are **not** smaller
+than the walls: blue roof / other house cells 1.26 (lantern-lane) and 1.48
+(hill-corner house-b), only house-a is below 1 (0.89); by eye the lantern-lane
+roof is still the largest shape. Not better: the frame is much darker (median
+fg luma −15.4 lantern-lane, −19.8 hill-corner; content6 alone was about −7,
+core6's tone curve darkens further),
 hill-corner has a large empty dark lower area, and figures are still darker
 than the lit ground around them; animation is unchanged and core6 reports coat
-churn 4.6 % → 5.3 %. F2 stays FAIL until a reference comparison. demo-vq-6
+churn 4.6 % → 5.3 %. F2 is FAIL for demo-vq-7 (R13-2). demo-vq-6
 (c00234c) stays unchanged as the fallback.
 
 ## Not committed (reproducible)

@@ -28,7 +28,7 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 | ID | Status |
 |---|---|
 | F1 Rust native-character engine | PASS |
-| F2 Visual quality comparable to reference | **FAIL** for demo-vq-6 (supervisor's real comparison, 2026-12-04; R12-1) |
+| F2 Visual quality comparable to reference | **FAIL** for demo-vq-6 (supervisor, R12-1) and demo-vq-7 (R13 review, R13-2) |
 | F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input on the integrated build unverified; candidate-bundle observations only) |
 | F4 C++ binding | PASS |
 | F5 Python package | PASS |
@@ -54,7 +54,7 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   (output in `docs/reports/visual-quality-prototype/probes/`) and
   `examples/render_scene.rs`.
 
-## F2 — Visual quality comparable to reference: FAIL (demo-vq-6)
+## F2 — Visual quality comparable to reference: FAIL (demo-vq-6 and demo-vq-7)
 - **2026-12-04 supervisor comparison:** the supervisor reopened the reference
   and viewed R11's `full-lantern-lane`, `full-hill-corner` and
   `views-lantern-lane/character-f90`: **NOT PASSED**
@@ -63,11 +63,16 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   UNVERIFIED. The five gap rows (character silhouette, material and form,
   architecture/composition, lighting, animation) and the slice working on
   each are in `visual-gap.md`, "F2 = FAIL for demo-vq-6".
-- Since then on main: content6 (fd8cc59: figure form, strand coat material,
-  graded slate, lower roof share) and content8 (cd76aa5: house side wall
-  broken up, wider house gap). core6 (form shading, light budget) is not
-  merged yet. Nobody has compared these with the reference; F2 stays FAIL
-  until a new comparison says otherwise.
+- **demo-vq-7 (77dbb2c): F2 = FAIL as well** (R13 review, `r13-review.md`,
+  R13-1/R13-2). It adds content6 (figure form, strand coat material, graded
+  slate, lower roof share), content8 (house side wall broken up, wider house
+  gap) and core6 (form shading, outlines, object-frame marks, 32-light budget).
+  Measured at tick 120 (R13): roofs shrank but are **not** smaller than the
+  walls: blue roof / other house cells 1.86 → 1.26 (lantern-lane), 1.82 →
+  1.48 (hill-corner house-b), 1.34 → 0.89 (house-a only). Median fg luma fell
+  81.8 → 66.4 (lantern-lane, −15.4) and 77.8 → 58.0 (hill-corner, −19.8);
+  figures stay darker than their 3-cell ring (103 vs 134, 110 vs 125, 104 vs
+  162). No reference comparison of demo-vq-7 has been made.
 - The supervisor viewed the reference: `visual-gap.md`.
 - The integrator viewed this build: `r3-evidence/README.md`, which also says
   which files were opened. The integrator's notes are in `visual-gap.md`
@@ -385,15 +390,17 @@ docs (5e90c4e) and the bindings fix (fc78ebe): display2 as a3b1b3f, 242f833,
 39eec66; content6 as fd8cc59; content8 as af5aead + cd76aa5 (its merge of
 content6 not replayed); core6 as 0101a8c + 77dbb2c (form shading, depth-break
 outlines, orientation marks in the object frame, 32 lights with the 8 strongest
-per hit). Evidence: `r12-evidence/README.md`. Review: `r12-review.md`.
+per hit; no shipped scene has more than 8 lights, so neither the larger budget
+nor the cut is exercised by any evidence frame, R13-8). Evidence:
+`r12-evidence/README.md`. Reviews: `r12-review.md`, `r13-review.md`.
 
 | Item | R12 result at 77dbb2c |
 |---|---|
 | F1 checks | fmt OK, clippy OK, **255 passed, 0 failed, 1 ignored**, release OK; v1 courtyard PNG byte-identical (`r12-evidence/checks-77dbb2c.txt`) |
 | F4 C++ | `build.sh` 14460 checks, 0 failures in every parity run, on a frozen `@rpath` library copy (R12-3) |
 | F5 Python | 35 tests OK on 3.9.6 and 3.12.8; the example runs end to end on 3.9 (R12-2, R12-7) |
-| F6 parity | all identical on six default scenes, three `--light` runs and `case-b-static` (21 files each, spatial-test 15), frozen library sha256 f6222d32…a86c (`r12-evidence/bindings-77dbb2c/run.txt`) |
-| F2 | **FAIL** for demo-vq-6 (supervisor). At 77dbb2c the integrator saw smaller roofs, shaped coats and a broken-up side wall, but a darker frame; no reference comparison yet |
+| F6 parity | all identical on six default scenes, three `--light` runs and `case-b-static` (21 files each, spatial-test 15), frozen library sha256 f6222d32…a86c in the integrator's build dir (it identifies one build, not the commit: the R13 review's build of the same commit is 5d6ca0ec…3ac5 with identical frames, R13-9) (`r12-evidence/bindings-77dbb2c/run.txt`) |
+| F2 | **FAIL** for demo-vq-6 (supervisor) and for demo-vq-7 (R13 review). At 77dbb2c roofs are smaller than before but still larger than the walls in lantern-lane (1.26) and hill-corner house-b (1.48); shaped coats; broken-up side wall; frames much darker (median luma −15.4 / −19.8, R13-3) |
 | F3 / F7 real input | UNVERIFIED. Integrated `.app` ready for the supervisor's attach test (below) |
 | Core6 note | its own probe: walker (entity 60) red-coat glyph change per frame rose 4.6 % → 5.3 %, after the whole-cell shift 6.7 % → 7.4 % (`probes/r12/README.md`) |
 | Performance | NOT MEASURED |

@@ -46,6 +46,17 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 
 F2 was UNVERIFIED when written; the supervisor's 2026-12-04 comparison made it FAIL for demo-vq-6 (see the top section).
 
+## F2 = FAIL for demo-vq-7 (77dbb2c): R13 review, 2026-12-04
+Source: `r13-review.md` (engine side; no reference comparison of demo-vq-7 yet).
+- Roofs shrank but are not smaller than the walls: blue roof / other house cells
+  1.26 (lantern-lane), 1.48 (hill-corner house-b), 0.89 (house-a) (R13-1). The
+  content6 numbers in the table below (0.59 / 0.69) count roof surfaces vs wall
+  surfaces differently.
+- Frames much darker: median fg luma −15.4 (lantern-lane), −19.8 (hill-corner) (R13-3).
+- Figures still darker than their 3-cell ring (103 vs 134, 110 vs 125, 104 vs 162); no warm rim (R13-4).
+- No shipped scene uses more than 8 lights (lantern-lane 8, hill-corner 7, case-b-static 7), so the 32-light budget is unused (R13-8).
+- The scene slice on `wt/vq-content9` targets roofs, brightness, figure rim light and Case B tyres.
+
 ## F2 = FAIL for demo-vq-6 (c00234c): supervisor comparison, 2026-12-04 08:00 London
 Source: `morning-2026-12-04/README.md` (Codex supervisor reopened the reference
 and viewed R11's `full-lantern-lane`, `full-hill-corner` and `character-f90`).
