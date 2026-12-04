@@ -14,8 +14,8 @@
 use std::collections::BTreeMap;
 
 use omni_core::{
-    Ambient, Anchor, Joint, Part, PartRole, Pattern, PointLight, ProcMaterial, Rgb, Shape,
-    SurfaceMaterialId, Vec3, VisualAsset, VisualId, VisualInstance, WalkCycle, World,
+    Ambient, Anchor, Joint, LightMount, Part, PartRole, Pattern, PointLight, ProcMaterial, Rgb,
+    Shape, Spot, SurfaceMaterialId, Vec3, VisualAsset, VisualId, VisualInstance, WalkCycle, World,
 };
 use omni_core::{CoreError, ObjectId};
 
@@ -121,7 +121,42 @@ pub(crate) fn build_visuals(
             shadows: l.shadows.unwrap_or(true),
             enabled: l.enabled.unwrap_or(true),
         };
-        world.add_light(light).map_err(|e| core_err(context, e))?;
+        let lid = world
+            .add_light(light)
+            .map_err(|e| core_err(context.clone(), e))?;
+        if let Some(m) = &l.mount {
+            let index = scene
+                .entities
+                .iter()
+                .position(|e| e.id == m.entity)
+                .ok_or_else(|| SceneError::UnknownRef {
+                    context: context.clone(),
+                    what: "entity",
+                    name: m.entity.clone(),
+                })?;
+            let parent = ObjectId(u32::try_from(index).unwrap_or(u32::MAX));
+            world
+                .set_light_mount(
+                    lid,
+                    Some(LightMount {
+                        parent,
+                        offset: Vec3::from_array(m.offset),
+                    }),
+                )
+                .map_err(|e| core_err(context.clone(), e))?;
+        }
+        if let Some(s) = &l.spot {
+            world
+                .set_light_spot(
+                    lid,
+                    Some(Spot {
+                        dir: Vec3::from_array(s.dir),
+                        inner: s.inner_deg.to_radians(),
+                        outer: s.outer_deg.to_radians(),
+                    }),
+                )
+                .map_err(|e| core_err(context, e))?;
+        }
     }
     check_unique(scene.lights.iter().filter_map(|l| l.id.as_deref()))?;
 

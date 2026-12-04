@@ -300,6 +300,28 @@ fn resolve(scene: &SceneDesc) -> Result<Resolved, SceneError> {
             return Err(SceneError::NeedsV2(field));
         }
     }
+    if scene.version < 3 {
+        let v3_fields = [
+            (
+                "entities[].motion driven",
+                scene
+                    .entities
+                    .iter()
+                    .any(|e| matches!(e.motion, Some(MotionSpec::Driven { .. }))),
+            ),
+            (
+                "lights[].mount",
+                scene.lights.iter().any(|l| l.mount.is_some()),
+            ),
+            (
+                "lights[].spot",
+                scene.lights.iter().any(|l| l.spot.is_some()),
+            ),
+        ];
+        if let Some((field, _)) = v3_fields.iter().find(|(_, used)| *used) {
+            return Err(SceneError::NeedsV3(field));
+        }
+    }
     check_name(&scene.name)?;
 
     let palette = scene
@@ -404,6 +426,13 @@ fn motion(spec: &EntitySpec) -> Motion {
             looped: *looped,
         },
         Some(MotionSpec::Controlled { speed }) => Motion::Controlled { speed: *speed },
+        Some(MotionSpec::Driven {
+            speed,
+            turn_rate_deg,
+        }) => Motion::Driven {
+            speed: *speed,
+            turn_rate: turn_rate_deg.to_radians(),
+        },
     }
 }
 

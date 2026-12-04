@@ -11,7 +11,9 @@ pub const SCHEMA_NAME: &str = "omni-scene";
 /// Newest scene format version this crate reads (v2: visual assets,
 /// surface materials, lights). Versions `MIN_SCHEMA_VERSION..=SCHEMA_VERSION`
 /// load; a v1 file must not use v2 fields and renders exactly as round 1.
-pub const SCHEMA_VERSION: u32 = 2;
+/// v3 (ADR 0007) adds `motion.type = "driven"`, `lights[].mount` and
+/// `lights[].spot`; a v1 or v2 file must not use them and builds as before.
+pub const SCHEMA_VERSION: u32 = 3;
 /// Oldest scene format version this crate reads.
 pub const MIN_SCHEMA_VERSION: u32 = 1;
 /// Required value of an asset library's `schema` field.
@@ -284,6 +286,35 @@ pub struct LightSpec {
     /// Switched on (default true).
     #[serde(default)]
     pub enabled: Option<bool>,
+    /// v3: moves with an entity; `pos` is then ignored.
+    #[serde(default)]
+    pub mount: Option<LightMountSpec>,
+    /// v3: spot cone.
+    #[serde(default)]
+    pub spot: Option<SpotSpec>,
+}
+
+/// `lights[].mount` (v3).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LightMountSpec {
+    /// Entity name (`entities[].id`).
+    pub entity: String,
+    /// Position in the entity's frame (+X forward, +Z up) from the bottom
+    /// centre of its box.
+    pub offset: [f32; 3],
+}
+
+/// `lights[].spot` (v3).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpotSpec {
+    /// Beam axis (entity frame when mounted, world otherwise).
+    pub dir: [f32; 3],
+    /// Full-intensity half-angle, degrees.
+    pub inner_deg: f32,
+    /// Zero-intensity half-angle, degrees, `inner_deg..=90`.
+    pub outer_deg: f32,
 }
 
 /// `ambient`.
@@ -411,6 +442,13 @@ pub enum MotionSpec {
     Controlled {
         /// Units per second at full input.
         speed: f32,
+    },
+    /// v3: moves and turns toward a pose target set at run time.
+    Driven {
+        /// Largest speed, units per second.
+        speed: f32,
+        /// Largest turn rate, degrees per second.
+        turn_rate_deg: f32,
     },
 }
 

@@ -94,8 +94,9 @@ fn wrong_schema_or_version_is_rejected() {
         SceneError::Schema("other".into())
     );
     assert_eq!(
-        error_with(|v| v["version"] = json!(3)),
-        SceneError::Version(3)
+        // v3 (ADR 0007) is the newest version; 4 is unknown.
+        error_with(|v| v["version"] = json!(4)),
+        SceneError::Version(4)
     );
     assert_eq!(
         error_with(|v| v["version"] = json!(0)),

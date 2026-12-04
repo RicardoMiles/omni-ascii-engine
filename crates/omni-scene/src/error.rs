@@ -50,6 +50,9 @@ pub enum SceneError {
     /// A v1 scene uses a v2-only field.
     #[error("field {0:?} needs scene version 2")]
     NeedsV2(&'static str),
+    /// A v1 or v2 scene uses a v3-only field (ADR 0007).
+    #[error("field {0:?} needs scene version 3")]
+    NeedsV3(&'static str),
     /// A reference (surface, asset, part name) does not resolve.
     #[error("{context}: unknown {what} {name:?}")]
     UnknownRef {
