@@ -1,6 +1,7 @@
 # Third-party notices
 
-Omni ASCII Engine is a prototype; its own licence is not decided yet (crates are `publish = false`).
+Omni ASCII Engine code and original project assets are licensed under [Apache-2.0](LICENSE).
+Third-party components retain the licences listed below. Crates remain `publish = false`.
 This file lists everything it ships or links that someone else wrote.
 
 ## Font

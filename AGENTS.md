@@ -62,3 +62,7 @@ User explicitly requested the 1x model to reduce usage. Use **auto (1.0x credit 
 ## Latest coordination override — 2026-12-04
 用户在 08:00 一次性复核后又明确要求恢复连续总督工、修改 steering 并继续施工；此最新指示覆盖此前停止监督安排。阶段完成立即验收／续派，四小时调度只是兜底。automation omni-ascii 已由协调会话重建，配置核实 ACTIVE、每四小时、目标本总督工会话；不能重复创建或改成一次性。只有用户明确暂停／取消或总目标实际验收完成才停止。Codex 的独立 goal 工具本次仍返回 paused，恢复未核实；不得用本文或 heartbeat ACTIVE 冒充 goal 状态。用户最新指示已撤回停止工作的要求，本轮工作继续。项目总控及子会话 Trust 已获用户明确授权并实际设置，不重复询问、不扩大到无关项目或全局 YOLO。
 用户新增第二参考 Case B（车辆／跟随伙伴），详见 `.kiro/specs/engine-delivery/case-b-vehicle-follow.md`。在当前必要集成／缺陷修复的自然边界纳入工作，不取消已有任务、不重复启动 workers、不破坏 demo-vq-6；保持 Case A 和 Rust/C++/Python 同核总目标。本说明优先于上面的历史调度状态。
+
+## Latest publication and stop override — 2026-12-04
+
+用户已取消本会话定时任务并要求限时收工；demo-vq-9 于约 21:07 London 封存，Kiro monitor/worker 已停止。历史持续施工、四小时调度条款不再授权重启。用户随后明确授权将封存版本合入并推送 main、将 main 设为 GitHub 默认分支、将仓库设为 public，并选择 Apache-2.0。此授权覆盖历史私有仓库／未授权公开条款，仅限本仓库。原创代码、示例和原创场景／模型采用根目录 LICENSE；第三方组件维持自身许可。发布收尾不重启引擎功能开发，不改动既有稳定 tags。

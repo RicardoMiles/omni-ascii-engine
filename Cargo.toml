@@ -13,7 +13,8 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.95"
 publish = false
-# Engine licence not decided yet (product.md); crates are not published.
+license = "Apache-2.0"
+# Registry publication remains disabled for this prototype.
 
 [workspace.dependencies]
 omni-core = { path = "crates/omni-core" }

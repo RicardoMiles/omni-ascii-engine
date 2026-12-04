@@ -122,7 +122,7 @@ gets a thin RAII wrapper, Python a PyO3 package. See
   shown through `--input-script` dumps.
 - Remote `main` on GitHub has to be published by the owner (the agent's policy
   blocks it); the same history is on the `integration` branch.
-- Engine licence not decided. Third-party licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Engine code, original examples and original scene/model assets are licensed under [Apache-2.0](LICENSE), allowing commercial use, including closed-source games, subject to its terms. Third-party components retain their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Results: [acceptance](docs/reports/acceptance.md), [performance](docs/reports/performance.md).
 
