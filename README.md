@@ -96,12 +96,28 @@ cargo run -p omni-scene --example render_scene -- assets/scenes/courtyard.json 6
 | `docs/adr/` | architecture decisions |
 | `docs/reports/` | acceptance, performance, execution log, screenshots |
 
-## Future C++ / Python access
+## C++ / Python access
 
-Not built yet. The planned boundary is a C ABI over the same core with opaque
-handles, explicit ownership, error codes and no panic crossing the boundary; C++
-gets a thin RAII wrapper, Python a PyO3 package. See
-[ADR 0004](docs/adr/0004-ffi-boundary.md). There are no stub bindings in this repo.
+Implemented. Both bindings call the same Rust simulation and character-rendering
+core through the `omni-ffi` C ABI; neither contains a separate renderer.
+
+- [C / C++](bindings/cpp/README.md): a C header and C++17 RAII wrapper with
+  scene loading, simulation, camera and lighting controls, frame access, error
+  handling, and runnable examples.
+- [Python](bindings/python/README.md): the `omni_ascii` package uses `ctypes`
+  over the same shared library, with an `Engine` context manager and exceptions.
+  PyO3 was an early proposal; it is not the implemented binding.
+- [ADR 0006](docs/adr/0006-c-abi-facade-v1.md) describes the implemented
+  single-handle ABI, ownership, status codes and panic containment. It supersedes
+  the historical proposal in [ADR 0004](docs/adr/0004-ffi-boundary.md).
+
+The [demo-vq-9 validation record](docs/reports/engine-delivery/release-demo-vq-9.md)
+includes 41 passing Python tests and matching Rust/C++/Python outputs for the
+moving vehicle replay (69 files) and hill-corner scene (21 files). The final
+lantern-lane parity and lamps-off replay checks were not completed before the
+freeze. Bindings were verified on macOS arm64; other platforms and C++ static
+linking remain unverified. These are usable source bindings, not published
+registry packages or cross-platform binary distributions.
 
 ## Prototype status and limits
 

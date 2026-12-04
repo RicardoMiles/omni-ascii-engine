@@ -1,9 +1,13 @@
 # ADR 0004 — Future FFI boundary (C ABI, C++, Python)
 
-Status: accepted as design only (P0, 2026-12-03). Nothing is implemented tonight.
+Status: superseded. Originally accepted as design only in P0 (2026-12-03).
+The proposal below records that historical design, not the current implementation.
 
 > Superseded by [ADR 0006](0006-c-abi-facade-v1.md) (2026-12-03, engine-delivery):
-> C++/Python bindings are now in scope and use a single-handle C ABI facade.
+> C++/Python bindings are implemented using a single-handle C ABI facade.
+> Python uses ctypes rather than the PyO3 proposal below. See the current
+> [C++](../../bindings/cpp/README.md) and [Python](../../bindings/python/README.md)
+> usage guides and the [demo-vq-9 validation record](../reports/engine-delivery/release-demo-vq-9.md).
 > This ADR is kept as round-1 history.
 
 ## Context
