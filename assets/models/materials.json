@@ -22,8 +22,8 @@
    "id": "timber-wall",
    "ramp": ".:-=+*#",
    "dark": "#14110f",
-   "lit": "#a89a86",
-   "bg": "#191714",
+   "lit": "#b89c74",
+   "bg": "#1b1711",
    "pattern": {
     "type": "rows",
     "period": 0.45
@@ -34,17 +34,45 @@
   },
   {
    "id": "roof-slate",
-   "ramp": " .,-~^vA",
+   "ramp": " .,-~^",
    "dark": "#0a0e1c",
-   "lit": "#9aa4c4",
-   "bg": "#17181d",
+   "lit": "#5c6070",
+   "bg": "#0d0e10",
    "pattern": {
     "type": "rows",
     "period": 0.42
    },
-   "feature": 0.9,
+   "feature": 0.7,
    "variation": 0.7,
    "seed": 13
+  },
+  {
+   "id": "roof-slate-fine",
+   "ramp": " .,'\"^",
+   "dark": "#0a0e1c",
+   "lit": "#666a7a",
+   "bg": "#0f0f12",
+   "pattern": {
+    "type": "rows",
+    "period": 0.3
+   },
+   "feature": 0.5,
+   "variation": 0.6,
+   "seed": 60
+  },
+  {
+   "id": "roof-eave",
+   "ramp": " .,_=",
+   "dark": "#080c10",
+   "lit": "#465448",
+   "bg": "#0a0c0a",
+   "pattern": {
+    "type": "rows",
+    "period": 0.5
+   },
+   "feature": 0.6,
+   "variation": 0.6,
+   "seed": 61
   },
   {
    "id": "trim-wood",
@@ -297,17 +325,42 @@
   },
   {
    "id": "coat",
-   "ramp": ".:;=+xX",
+   "ramp": ".:;!(){",
    "dark": "#2a100c",
    "lit": "#d0583c",
    "bg": "#1f0d09",
    "pattern": {
-    "type": "rows",
-    "period": 0.14
+    "type": "strands"
    },
-   "feature": 0.25,
-   "variation": 0.25,
+   "feature": 0.12,
+   "variation": 0.35,
    "seed": 41
+  },
+  {
+   "id": "coat-trim",
+   "ramp": ".:-=",
+   "dark": "#2a2010",
+   "lit": "#e8d49c",
+   "bg": "#221f17",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.15,
+   "seed": 58
+  },
+  {
+   "id": "coat-lining",
+   "ramp": " .:;",
+   "dark": "#0a0404",
+   "lit": "#5a2a20",
+   "bg": "#0d0604",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 59
   },
   {
    "id": "trousers",
@@ -418,7 +471,7 @@
   },
   {
    "id": "canvas",
-   "ramp": ".:=O",
+   "ramp": ".:=o",
    "dark": "#1a160c",
    "lit": "#b8aa7c",
    "bg": "#1b1912",
@@ -487,16 +540,15 @@
   },
   {
    "id": "coat-blue",
-   "ramp": ".:;=+xX",
+   "ramp": ".:;!(){",
    "dark": "#0c1020",
    "lit": "#5c7cd0",
    "bg": "#0d121f",
    "pattern": {
-    "type": "rows",
-    "period": 0.14
+    "type": "strands"
    },
-   "feature": 0.25,
-   "variation": 0.25,
+   "feature": 0.12,
+   "variation": 0.35,
    "seed": 51
   },
   {

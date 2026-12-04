@@ -41,6 +41,21 @@ def cone(name, surface, r, hh, offset, rot=(0, 0, 0)):
     return part(name, surface, {"type": "cone", "radius": r, "half_height": hh}, offset, rot)
 
 
+def lean_then_turn(lean, turn):
+    """XYZ Euler degrees (the schema's `rotation_deg`, intrinsic X then Y
+    then Z = Rx·Ry·Rz) for: tilt the part's +Z toward +X by `lean`, then
+    turn it about the vertical by `turn`. Used for folds that follow a
+    cone's slant at any angle round it."""
+    a, b = math.radians(lean), math.radians(turn)
+    ry = [[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]
+    rz = [[math.cos(b), -math.sin(b), 0], [math.sin(b), math.cos(b), 0], [0, 0, 1]]
+    m = [[sum(rz[i][k] * ry[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    x = math.atan2(-m[1][2], m[2][2])
+    y = math.asin(max(-1.0, min(1.0, m[0][2])))
+    z = math.atan2(-m[0][1], m[0][0])
+    return tuple(math.degrees(v) for v in (x, y, z))
+
+
 def part(name, surface, shape, offset, rot, role="solid"):
     p = {}
     if name:
@@ -116,14 +131,22 @@ SURFACES = [
     # Buildings
     surface("stone-plinth", ".,:;-=", "#0c0e14", "#8a8580", bricks(0.7, 0.4),
             feature=0.4, variation=0.6, seed=11, anchor="world"),
-    surface("timber-wall", ".:-=+*#", "#14110f", "#a89a86", rows(0.45),
+    surface("timber-wall", ".:-=+*#", "#14110f", "#b89c74", rows(0.45),
             feature=0.45, variation=0.5, seed=12),
     # Staggered shingle courses (bricks), a cold blue-grey so the roof
     # separates from the dark green ground. Pattern sizes are chosen for
     # the scene zooms (~17-20 columns per unit): the core band-limits
     # texture below ~2.5 cells, so smaller courses and seams would fade.
-    surface("roof-slate", " .,-~^vA", "#0a0e1c", "#9aa4c4", rows(0.42),
-            feature=0.9, variation=0.7, seed=13),
+    # Slate courses: short ramps without a heavy block glyph, so a lit
+    # slope reads as courses of marks; three surfaces graded from eave
+    # (dark, moss-tinted, wide courses) to ridge (narrow courses), used by
+    # the course slabs in house_roof_trim().
+    surface("roof-slate", " .,-~^", "#0a0e1c", "#5c6070", rows(0.42),
+            feature=0.7, variation=0.7, seed=13),
+    surface("roof-slate-fine", " .,'\"^", "#0a0e1c", "#666a7a", rows(0.3),
+            feature=0.5, variation=0.6, seed=60),
+    surface("roof-eave", " .,_=", "#080c10", "#465448", rows(0.5),
+            feature=0.6, variation=0.6, seed=61),
     surface("trim-wood", ".:;!|I", "#120c08", "#86603e", rows(0.15),
             feature=0.25, variation=0.4, seed=14),
     surface("door-wood", ".:;|]", "#100a06", "#8a5e38", rows(0.12),
@@ -167,8 +190,17 @@ SURFACES = [
     # Character. Low variation on large cloth parts keeps the walking
     # figure from shimmering (object-anchored texture still shifts with the
     # pose); vertical ramps on legs and staff, horizontal on the hat.
-    surface("coat", ".:;=+xX", "#2a100c", "#d0583c", rows(0.14),
-            feature=0.25, variation=0.25, seed=41),
+    # Coat cloth: vertical strands (drape running down the skirt and over
+    # the fold ridges) and a ramp of light strokes and curved marks, not a
+    # dense block glyph, so lit cloth reads as fabric with creases.
+    surface("coat", ".:;!(){", "#2a100c", "#d0583c", STRANDS,
+            feature=0.12, variation=0.35, seed=41),
+    # Coat edging (hem, front edge, cuffs): pale braid on either coat.
+    surface("coat-trim", ".:-=", "#2a2010", "#e8d49c", NOISE,
+            feature=0.1, variation=0.15, seed=58),
+    # Inside of the coat, seen in the front slit.
+    surface("coat-lining", " .:;", "#0a0404", "#5a2a20", NOISE,
+            feature=0.1, variation=0.2, seed=59),
     surface("trousers", ".:!|l", "#10141e", "#8090c0", NOISE,
             feature=0.2, variation=0.2, seed=42),
     surface("boots", ".:uU", "#140c08", "#906a44", NOISE,
@@ -190,7 +222,7 @@ SURFACES = [
             feature=0.1, variation=0.2, seed=46),
     surface("scarf", ".:~s", "#2a2008", "#f0d060", rows(0.06),
             feature=0.1, variation=0.3, seed=47),
-    surface("canvas", ".:=O", "#1a160c", "#b8aa7c", rows(0.08),
+    surface("canvas", ".:=o", "#1a160c", "#b8aa7c", rows(0.08),
             feature=0.12, variation=0.4, seed=48),
     # Held lantern: a deeper orange than the post-lamp glass, so it reads
     # warm on either figure even far from any lamp (the pale lamp-glass
@@ -205,8 +237,8 @@ SURFACES = [
             feature=0.2, variation=0.2, seed=53),
     surface("sleeve-blue", ".:;=)", "#06081a", "#36508e", rows(0.1),
             feature=0.2, variation=0.2, seed=54),
-    surface("coat-blue", ".:;=+xX", "#0c1020", "#5c7cd0", rows(0.14),
-            feature=0.25, variation=0.25, seed=51),
+    surface("coat-blue", ".:;!(){", "#0c1020", "#5c7cd0", STRANDS,
+            feature=0.12, variation=0.35, seed=51),
     surface("hat-brown", "-=#", "#24160c", "#c09466", NOISE,
             feature=0.2, variation=0.2, seed=52),
 ]
@@ -278,19 +310,23 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
 
 
 # Main house dimensions (shared with assets/scenes/gen/scenes.py).
-HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 2.9
+HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 3.2
 # Front windows sit at x = ±HOUSE_WIN_X from the door.
 HOUSE_WIN_X = 1.6
-# Ridge height above the walls: ~44 degree pitch (lower, so the roof is less of the frame).
-HOUSE_GABLE = 2.1
+# Ridge height above the walls: ~38 degree pitch on taller walls, so the
+# walls (windows, door, trim) and not the roof carry the house.
+HOUSE_GABLE = 1.75
 # Arched openings: sill, width and straight height below the half-round
 # head. The straight part is short so the round head is a large share of
 # the opening and reads as an arch, not a lit rectangle.
-WIN_SILL, WIN_W, WIN_H = 0.9, 0.95, 0.8
-DOOR_W, DOOR_H = 1.0, 1.25
+WIN_SILL, WIN_W, WIN_H = 1.0, 0.95, 1.0
+DOOR_W, DOOR_H = 1.0, 1.45
+# Roof overhang past the eaves and past the gable ends: short, so the roof
+# does not spread over the wall below it.
+ROOF_EAVE, ROOF_END = 0.32, 0.3
 
 
-def roof_slabs(hx, hy, wall_h, gable, eave=0.5, end=0.45, t=0.14):
+def roof_slabs(hx, hy, wall_h, gable, eave=ROOF_EAVE, end=ROOF_END, t=0.14):
     """Two thin slabs lying on the gable slopes (ridge along X at y = 0)."""
     theta = math.atan2(gable, hy)
     slope = math.hypot(hy, gable)
@@ -332,7 +368,7 @@ def house():
         # Steep gable roof: two slate slabs on the gable slopes, overhanging
         # the eaves and both gable ends.
         *roof_slabs(hx, hy, wall_h, gable),
-        box("ridge", "trim-wood", (hx + 0.5, 0.1, 0.07), (0, 0, wall_h + gable + 0.12)),
+        box("ridge", "trim-wood", (hx + ROOF_END + 0.05, 0.1, 0.07), (0, 0, wall_h + gable + 0.12)),
         # Chimney through the back slope.
         box("chimney", "chimney-brick", (0.28, 0.28, 1.1), (1.4, 0.9, wall_h + gable - 0.3)),
         # Cap raised on a glowing gap (chimney_glow in house_roof_trim).
@@ -356,9 +392,9 @@ def house():
     parts += arched_opening("side", 0.0, -hx, WIN_SILL, WIN_W, WIN_H, 0.14, "window-glow",
                             facing="-x")
     # Round gable window in the -X gable end, under the overhang.
-    parts.append(cyl("gable_cut", "trim-wood", 0.34, 0.1, (-hx + 0.08, 0, wall_h + 0.8),
+    parts.append(cyl("gable_cut", "trim-wood", 0.34, 0.1, (-hx + 0.08, 0, wall_h + 0.7),
                      (0, 90, 0), role="carve"))
-    parts.append(cyl("gable_pane", "window-glow", 0.31, 0.05, (-hx + 0.2, 0, wall_h + 0.8),
+    parts.append(cyl("gable_pane", "window-glow", 0.31, 0.05, (-hx + 0.2, 0, wall_h + 0.7),
                      (0, 90, 0), role="carve"))
     # The gable triangle wall itself (fills the roof's end under the
     # overhang so the gable reads as wall, not roof).
@@ -374,7 +410,7 @@ def house_roof_trim():
     an arched glowing window. Split out because the house is at the 64-part
     cap; together they break up the single shingle field."""
     hx, hy, wall_h, gable = HOUSE_HX, HOUSE_HY, HOUSE_WALL, HOUSE_GABLE
-    eave, end, t = 0.5, 0.45, 0.14
+    eave, end, t = ROOF_EAVE, ROOF_END, 0.14
     theta = math.atan2(gable, hy)
     length = math.hypot(hy, gable) + eave + t
     dy, dz = math.cos(theta), math.sin(theta)      # eave -> ridge, front slope
@@ -382,31 +418,41 @@ def house_roof_trim():
     ey, ez = -hy - eave * dy, wall_h - eave * dz   # eave edge of the underside
     rot = (math.degrees(theta), 0, 0)
     parts = []
-    lift = t + 0.03
-    for i, x in enumerate((-2.6, -0.3, 0.3, 2.6)):
-        parts.append(box(f"batten{i}", "trim-wood", (0.04, length / 2 - 0.05, 0.03),
-                         (x, ey + dy * length / 2 + ny * lift, ez + dz * length / 2 + nz * lift),
-                         rot))
-    for i, f in enumerate((0.3, 0.62)):
-        parts.append(box(f"course{i}", "trim-wood", (hx + end, 0.04, 0.025),
-                         (0, ey + dy * f * length + ny * lift, ez + dz * f * length + nz * lift),
-                         rot))
-    # Two dormers either side of the middle battens, so the front slope is
-    # split into three shingle fields. Front face at local y = -1.35, base
-    # sunk into the slope.
-    # Dormer size follows the slope: front face at y_f, base 0.1 below
-    # the slope there (the window sill clears the 0.14 roof slab), body height H so its cap stays under the ridge.
-    y_f, H = -1.5, 0.95
+    # Graduated slate courses on the front slope, laid like real slating:
+    # a dark, heavy course at the eave, wide courses low down and narrower
+    # ones toward the ridge (each surface has its own course height and
+    # marks). Each course is a thin slab on the roof, its lower edge kicked
+    # out a little, so every band ends in a lit lip with a shadow under it.
+    lift = t + 0.025
+    for i, (f0, f1, surf) in enumerate([(0.0, 0.2, "roof-eave"), (0.2, 0.47, "roof-slate"),
+                                        (0.47, 0.74, "roof-slate"),
+                                        (0.74, 0.98, "roof-slate-fine")]):
+        fm, half = (f0 + f1) / 2, (f1 - f0) * length / 2
+        parts.append(box(f"course{i}", surf, (hx + end - 0.02, half, 0.025),
+                         (0, ey + dy * fm * length + ny * lift, ez + dz * fm * length + nz * lift),
+                         (rot[0] + 3, 0, 0)))
+    # Barge boards along both slopes of the camera-side (-X) gable end: a
+    # pale edge that follows the slope and parts the roof from the gable
+    # wall under it.
+    by = ey + dy * length / 2 + ny * t / 2
+    bz = ez + dz * length / 2 + nz * t / 2
+    for name, sign in (("barge_f", 1), ("barge_b", -1)):
+        parts.append(box(name, "trim-wood", (0.04, length / 2, 0.1),
+                         (-hx - end - 0.02, sign * by, bz), (sign * rot[0], 0, 0)))
+    # Two dormers on the front slope. Dormer size follows the slope: front
+    # face at y_f, base just below the slope there (the window sill clears
+    # the 0.14 roof slab), body height H so its cap stays under the ridge.
+    y_f, H = -1.5, 0.78
     slope_z = lambda y: wall_h + gable * (1 + y / hy)
     for k, dx0 in enumerate((-1.45, 1.45)):
-        dy0, dz0 = y_f + 0.6, slope_z(y_f) - 0.1
+        dy0, dz0 = y_f + 0.6, slope_z(y_f) - 0.05
         dormer = [
-            box(f"dormer{k}_body", "timber-wall", (0.7, 0.6, H / 2), (0, 0, H / 2)),
-            wedge(f"dormer{k}_cap", "roof-slate", (0.86, 0.7, 0.25), (0, 0.02, H + 0.25),
+            box(f"dormer{k}_body", "timber-wall", (0.62, 0.6, H / 2), (0, 0, H / 2)),
+            wedge(f"dormer{k}_cap", "roof-slate-fine", (0.76, 0.66, 0.25), (0, 0.02, H + 0.25),
                   (0, 0, 90)),
-            box(f"dormer{k}_ridge", "trim-wood", (0.05, 0.74, 0.04), (0, 0.02, H + 0.52)),
+            box(f"dormer{k}_ridge", "trim-wood", (0.05, 0.7, 0.04), (0, 0.02, H + 0.52)),
         ]
-        dormer += arched_opening(f"dormer{k}_win", 0.0, -0.6, 0.32, 0.8, 0.15, 0.1,
+        dormer += arched_opening(f"dormer{k}_win", 0.0, -0.6, 0.26, 0.7, 0.1, 0.1,
                                  "window-glow")
         for p in dormer:
             o = p["offset"]
@@ -599,18 +645,31 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
     hip = 0.95
     sh = 1.72
     parts = [
-        # Legs and boots (each leg joint moves its leg and boot). The coat
-        # hem stops at 0.84, so legs read as two strokes below it.
-        cyl("leg_l", "trousers", 0.1, 0.42, (0, 0.15, hip - 0.42)),
-        box("boot_l", "boots", (0.2, 0.1, 0.09), (0.06, 0.15, 0.09)),
-        cyl("leg_r", "trousers", 0.1, 0.42, (0, -0.15, hip - 0.42)),
-        box("boot_r", "boots", (0.2, 0.1, 0.09), (0.06, -0.15, 0.09)),
-        # Coat: flared skirt (cone), torso, belt.
-        cone("coat_skirt", coat, 0.36, 0.36, (0, 0, 1.2)),
-        ell("torso", coat, (0.22, 0.27, 0.36), (0, 0, 1.42)),
-        cyl("belt", "hat-band", 0.235, 0.035, (0, 0, 1.2)),
+        # Legs, boot shafts and rounded boots (each leg joint moves all
+        # three). Legs are thin and apart so two strokes show below the hem.
+        cyl("leg_l", "trousers", 0.085, 0.4, (0, 0.13, hip - 0.42)),
+        cyl("shaft_l", "boots", 0.095, 0.07, (0, 0.13, 0.2)),
+        ell("boot_l", "boots", (0.16, 0.085, 0.075), (0.06, 0.13, 0.075)),
+        cyl("leg_r", "trousers", 0.085, 0.4, (0, -0.13, hip - 0.42)),
+        cyl("shaft_r", "boots", 0.095, 0.07, (0, -0.13, 0.2)),
+        ell("boot_r", "boots", (0.16, 0.085, 0.075), (0.06, -0.13, 0.075)),
+        # Coat: a skirt flaring from a narrow belted waist to a wide hem
+        # (cone), a rounder chest above it, and rounded shoulder caps.
+        cone("coat_skirt", coat, 0.42, 0.4, (0, 0, 1.18)),
+        ell("torso", coat, (0.2, 0.25, 0.3), (0, 0, 1.5)),
+        ell("shoulder_l", coat, (0.12, 0.11, 0.09), (0, 0.25, 1.72)),
+        ell("shoulder_r", coat, (0.12, 0.11, 0.09), (0, -0.25, 1.72)),
+        cyl("belt", "hat-band", 0.2, 0.045, (0, 0, 1.25)),
+        # Pale hem band standing just proud of the skirt's lower edge, and
+        # the coat's front edge: a thin band that follows the chest curve,
+        # off the middle (the coat closes to one side).
+        cyl("hem", "coat-trim", 0.44, 0.03, (0, 0, 0.8)),
+        ell("front_edge", "coat-trim", (0.206, 0.03, 0.29), (0, 0.07, 1.5)),
+        # Front opening of the skirt: a carved slit whose walls show the
+        # dark lining (cuts only the coat; the legs swing inside x < 0.24).
+        box("slit", "coat-lining", (0.12, 0.04, 0.27), (0.38, 0, 1.01), role="carve"),
         # Bedroll pack on the back (-X), lying along Y.
-        cyl("pack", "canvas", 0.12, 0.22, (-0.27, 0, 1.55), (90, 0, 0)),
+        cyl("pack", "canvas", 0.08, 0.14, (-0.25, 0, 1.5), (90, 0, 0)),
         # Scarf and head.
         cyl("scarf", "scarf", 0.17, 0.06, (0.0, 0, 1.79)),
         box("scarf_tail", "scarf", (0.03, 0.07, 0.16), (0.16, 0.08, 1.62), (0, -10, 0)),
@@ -621,41 +680,59 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         ell("face", "face", (0.08, 0.12, 0.13), (0.13, 0, 1.97)),
         ell("nose", "face", (0.045, 0.035, 0.04), (0.22, 0, 1.98)),
         ell("chin", "skin", (0.07, 0.09, 0.05), (0.12, 0, 1.85)),
-        # Brimmed hat: a brim only a little wider than the head (pale rim
-        # ring, felt top inside it), band and crown.
-        cyl("hat_brim", "hat-rim", 0.28, 0.022, (0.0, 0, 2.25), (0, -8, 0)),
-        cyl("hat_brim_top", hat, 0.21, 0.022, (0.0, 0, 2.27), (0, -8, 0)),
-        cyl("hat_band", "hat-band", 0.16, 0.035, (0, 0, 2.3)),
-        ell("hat_crown", hat, (0.15, 0.14, 0.16), (0, 0, 2.38)),
-        # Sleeves and hands (left swings free; right holds the staff).
-        cyl("arm_l", sleeve, 0.1, 0.31, (0, 0.34, sh - 0.31), (-8, 0, 0)),
-        ell("hand_l", "skin", (0.08, 0.07, 0.09), (0, 0.38, sh - 0.68)),
+        # Brimmed hat: a flat ellipsoid brim, so its edge is rounded and
+        # its shading turns with the curve (pale rim, felt top inside it),
+        # band, and a crown pinched by a carved dent along the top.
+        ell("hat_brim", "hat-rim", (0.34, 0.32, 0.035), (0.0, 0, 2.25), (0, -8, 0)),
+        ell("hat_brim_top", hat, (0.28, 0.26, 0.03), (0.0, 0, 2.27), (0, -8, 0)),
+        cyl("hat_band", "hat-band", 0.16, 0.035, (0, 0, 2.31)),
+        ell("hat_crown", hat, (0.15, 0.14, 0.17), (0, 0, 2.4)),
+        ell("hat_dent", hat, (0.04, 0.11, 0.05), (0, 0, 2.58), role="carve"),
+        # Sleeves, cuffs and mitten hands with a thumb (left swings free,
+        # clear of the chest; right holds the staff).
+        cyl("arm_l", sleeve, 0.085, 0.3, (0, 0.37, sh - 0.31), (8, 0, 0)),
+        cyl("cuff_l", "coat-trim", 0.095, 0.035, (0, 0.41, 1.13), (8, 0, 0)),
+        ell("hand_l", "skin", (0.07, 0.06, 0.09), (0, 0.42, 1.03)),
+        ell("thumb_l", "skin", (0.03, 0.025, 0.04), (0.06, 0.4, 1.07)),
         # Right arm held out to the side; the staff stands in that hand,
         # level with the body (x ≈ 0) and well outside the torso (|y| 0.55),
         # its top leaning out, so from the 45° camera it reads as a stroke
         # beside the figure instead of a line down the coat's middle.
-        cyl("arm_r", sleeve, 0.1, 0.31, (0.0, -0.43, sh - 0.3), (-16, -3, 0)),
-        ell("hand_r", "skin", (0.08, 0.07, 0.09), (-0.02, -0.52, sh - 0.62)),
+        cyl("arm_r", sleeve, 0.085, 0.3, (0.0, -0.43, sh - 0.3), (-16, -3, 0)),
+        cyl("cuff_r", "coat-trim", 0.095, 0.035, (-0.01, -0.51, 1.16), (-16, -3, 0)),
+        ell("hand_r", "skin", (0.07, 0.06, 0.09), (-0.02, -0.52, sh - 0.62)),
+        ell("thumb_r", "skin", (0.03, 0.025, 0.04), (0.05, -0.5, 1.13)),
         cyl("staff", "staff-wood", 0.045, 1.0, (-0.02, -0.56, 1.08), (7, 0, 0)),
         ell("staff_knob", "staff-wood", (0.07, 0.07, 0.08), (-0.02, -0.69, 2.08)),
         box("staff_hook", "iron", (0.02, 0.1, 0.02), (-0.02, -0.79, 2.0)),
         box("lantern", "lantern-flame", (0.07, 0.07, 0.09), (-0.02, -0.89, 1.84)),
         box("lantern_cap", "iron", (0.09, 0.09, 0.02), (-0.02, -0.89, 1.95)),
-        # Coat tails behind, swinging with the walk.
-        box("coat_tail", coat, (0.05, 0.22, 0.24), (-0.3, 0, 1.0), (0, 12, 0)),
+        # Coat tail behind, swinging with the walk: a rounded flap.
+        ell("coat_tail", coat, (0.05, 0.2, 0.26), (-0.32, 0, 1.0), (0, 12, 0)),
     ]
+    # Folds: rounded ridges lying on the skirt along its slant, sunk half
+    # into it, so the cloth shading turns across each one (light side,
+    # dark side) instead of filling the skirt with one tone. None at the
+    # front slit (azimuth 0) or the tail (180).
+    slant = math.degrees(math.atan2(0.42, 0.8))
+    for i, az in enumerate((35, -35, 85, -85, 140, -140)):
+        r = 0.42 * (1 - (1.0 - 0.78) / 0.8) - 0.01
+        a = math.radians(az)
+        parts.append(ell(f"fold{i}", coat, (0.045, 0.045, 0.24),
+                         (r * math.cos(a), r * math.sin(a), 1.0), lean_then_turn(-slant, az)))
     walk = {
         "stride": 1.7,
         "bob": 0.08,
         "joints": [
-            {"parts": ["leg_l", "boot_l"], "pivot": [0, 0.15, hip], "axis": [0, 1, 0],
-             "amplitude_deg": 36},
-            {"parts": ["leg_r", "boot_r"], "pivot": [0, -0.15, hip], "axis": [0, 1, 0],
-             "amplitude_deg": 36, "phase": 0.5},
-            {"parts": ["arm_l", "hand_l"], "pivot": [0, 0.34, sh], "axis": [0, 1, 0],
-             "amplitude_deg": 34, "phase": 0.5},
-            {"parts": ["arm_r", "hand_r", "staff", "staff_knob", "staff_hook", "lantern",
-                       "lantern_cap"], "pivot": [0, -0.34, sh], "axis": [0, 1, 0],
+            {"parts": ["leg_l", "shaft_l", "boot_l"], "pivot": [0, 0.13, hip],
+             "axis": [0, 1, 0], "amplitude_deg": 36},
+            {"parts": ["leg_r", "shaft_r", "boot_r"], "pivot": [0, -0.13, hip],
+             "axis": [0, 1, 0], "amplitude_deg": 36, "phase": 0.5},
+            {"parts": ["arm_l", "cuff_l", "hand_l", "thumb_l"], "pivot": [0, 0.34, sh],
+             "axis": [0, 1, 0], "amplitude_deg": 34, "phase": 0.5},
+            {"parts": ["arm_r", "cuff_r", "hand_r", "thumb_r", "staff", "staff_knob",
+                       "staff_hook", "lantern", "lantern_cap"], "pivot": [0, -0.34, sh],
+             "axis": [0, 1, 0],
              "amplitude_deg": 14},
             {"parts": ["coat_tail"], "pivot": [-0.25, 0, 1.2], "axis": [0, 1, 0],
              "amplitude_deg": 12, "phase": 0.25},

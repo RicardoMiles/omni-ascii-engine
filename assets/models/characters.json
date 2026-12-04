@@ -10,76 +10,104 @@
      "name": "leg_l",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.504
+      "radius": 0.102,
+      "half_height": 0.48
      },
      "surface": "trousers",
      "offset": [
       0.0,
-      0.18,
+      0.156,
       0.636
+     ]
+    },
+    {
+     "name": "shaft_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.084
+     },
+     "surface": "boots",
+     "offset": [
+      0.0,
+      0.156,
+      0.24
      ]
     },
     {
      "name": "boot_l",
      "shape": {
-      "type": "box",
-      "half": [
-       0.24,
-       0.12,
-       0.108
+      "type": "ellipsoid",
+      "radii": [
+       0.192,
+       0.102,
+       0.09
       ]
      },
      "surface": "boots",
      "offset": [
       0.072,
-      0.18,
-      0.108
+      0.156,
+      0.09
      ]
     },
     {
      "name": "leg_r",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.504
+      "radius": 0.102,
+      "half_height": 0.48
      },
      "surface": "trousers",
      "offset": [
       0.0,
-      -0.18,
+      -0.156,
       0.636
+     ]
+    },
+    {
+     "name": "shaft_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.084
+     },
+     "surface": "boots",
+     "offset": [
+      0.0,
+      -0.156,
+      0.24
      ]
     },
     {
      "name": "boot_r",
      "shape": {
-      "type": "box",
-      "half": [
-       0.24,
-       0.12,
-       0.108
+      "type": "ellipsoid",
+      "radii": [
+       0.192,
+       0.102,
+       0.09
       ]
      },
      "surface": "boots",
      "offset": [
       0.072,
-      -0.18,
-      0.108
+      -0.156,
+      0.09
      ]
     },
     {
      "name": "coat_skirt",
      "shape": {
       "type": "cone",
-      "radius": 0.432,
-      "half_height": 0.432
+      "radius": 0.504,
+      "half_height": 0.48
      },
      "surface": "coat",
      "offset": [
       0.0,
       0.0,
-      1.44
+      1.416
      ]
     },
     {
@@ -87,44 +115,127 @@
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.264,
-       0.324,
-       0.432
+       0.24,
+       0.3,
+       0.36
       ]
      },
      "surface": "coat",
      "offset": [
       0.0,
       0.0,
-      1.704
+      1.8
+     ]
+    },
+    {
+     "name": "shoulder_l",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.144,
+       0.132,
+       0.108
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0.0,
+      0.3,
+      2.064
+     ]
+    },
+    {
+     "name": "shoulder_r",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.144,
+       0.132,
+       0.108
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0.0,
+      -0.3,
+      2.064
      ]
     },
     {
      "name": "belt",
      "shape": {
       "type": "cylinder",
-      "radius": 0.282,
-      "half_height": 0.042
+      "radius": 0.24,
+      "half_height": 0.054
      },
      "surface": "hat-band",
      "offset": [
       0.0,
       0.0,
-      1.44
+      1.5
      ]
+    },
+    {
+     "name": "hem",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.528,
+      "half_height": 0.036
+     },
+     "surface": "coat-trim",
+     "offset": [
+      0.0,
+      0.0,
+      0.96
+     ]
+    },
+    {
+     "name": "front_edge",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.2472,
+       0.036,
+       0.348
+      ]
+     },
+     "surface": "coat-trim",
+     "offset": [
+      0.0,
+      0.084,
+      1.8
+     ]
+    },
+    {
+     "name": "slit",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.144,
+       0.048,
+       0.324
+      ]
+     },
+     "surface": "coat-lining",
+     "offset": [
+      0.456,
+      0.0,
+      1.212
+     ],
+     "role": "carve"
     },
     {
      "name": "pack",
      "shape": {
       "type": "cylinder",
-      "radius": 0.144,
-      "half_height": 0.264
+      "radius": 0.096,
+      "half_height": 0.168
      },
      "surface": "canvas",
      "offset": [
-      -0.324,
+      -0.3,
       0.0,
-      1.86
+      1.8
      ],
      "rotation_deg": [
       90,
@@ -239,9 +350,12 @@
     {
      "name": "hat_brim",
      "shape": {
-      "type": "cylinder",
-      "radius": 0.336,
-      "half_height": 0.0264
+      "type": "ellipsoid",
+      "radii": [
+       0.408,
+       0.384,
+       0.042
+      ]
      },
      "surface": "hat-rim",
      "offset": [
@@ -258,9 +372,12 @@
     {
      "name": "hat_brim_top",
      "shape": {
-      "type": "cylinder",
-      "radius": 0.252,
-      "half_height": 0.0264
+      "type": "ellipsoid",
+      "radii": [
+       0.336,
+       0.312,
+       0.036
+      ]
      },
      "surface": "hat-felt",
      "offset": [
@@ -285,7 +402,7 @@
      "offset": [
       0.0,
       0.0,
-      2.76
+      2.772
      ]
     },
     {
@@ -295,31 +412,68 @@
       "radii": [
        0.18,
        0.168,
-       0.192
+       0.204
       ]
      },
      "surface": "hat-felt",
      "offset": [
       0.0,
       0.0,
-      2.856
+      2.88
      ]
+    },
+    {
+     "name": "hat_dent",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.048,
+       0.132,
+       0.06
+      ]
+     },
+     "surface": "hat-felt",
+     "offset": [
+      0.0,
+      0.0,
+      3.096
+     ],
+     "role": "carve"
     },
     {
      "name": "arm_l",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.372
+      "radius": 0.102,
+      "half_height": 0.36
      },
      "surface": "sleeve",
      "offset": [
       0.0,
-      0.408,
+      0.444,
       1.692
      ],
      "rotation_deg": [
-      -8,
+      8,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "cuff_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.042
+     },
+     "surface": "coat-trim",
+     "offset": [
+      0.0,
+      0.492,
+      1.356
+     ],
+     "rotation_deg": [
+      8,
       0,
       0
      ]
@@ -329,24 +483,41 @@
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.096,
        0.084,
+       0.072,
        0.108
       ]
      },
      "surface": "skin",
      "offset": [
       0.0,
-      0.456,
-      1.248
+      0.504,
+      1.236
+     ]
+    },
+    {
+     "name": "thumb_l",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.036,
+       0.03,
+       0.048
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.072,
+      0.48,
+      1.284
      ]
     },
     {
      "name": "arm_r",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.372
+      "radius": 0.102,
+      "half_height": 0.36
      },
      "surface": "sleeve",
      "offset": [
@@ -361,12 +532,31 @@
      ]
     },
     {
+     "name": "cuff_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.042
+     },
+     "surface": "coat-trim",
+     "offset": [
+      -0.012,
+      -0.612,
+      1.392
+     ],
+     "rotation_deg": [
+      -16,
+      -3,
+      0
+     ]
+    },
+    {
      "name": "hand_r",
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.096,
        0.084,
+       0.072,
        0.108
       ]
      },
@@ -375,6 +565,23 @@
       -0.024,
       -0.624,
       1.32
+     ]
+    },
+    {
+     "name": "thumb_r",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.036,
+       0.03,
+       0.048
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.06,
+      -0.6,
+      1.356
      ]
     },
     {
@@ -467,16 +674,16 @@
     {
      "name": "coat_tail",
      "shape": {
-      "type": "box",
-      "half": [
+      "type": "ellipsoid",
+      "radii": [
        0.06,
-       0.264,
-       0.288
+       0.24,
+       0.312
       ]
      },
      "surface": "coat",
      "offset": [
-      -0.36,
+      -0.384,
       0.0,
       1.2
      ],
@@ -484,6 +691,138 @@
       0,
       12,
       0
+     ]
+    },
+    {
+     "name": "fold0",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0.2894,
+      0.2027,
+      1.2
+     ],
+     "rotation_deg": [
+      16.758,
+      -22.381,
+      38.338
+     ]
+    },
+    {
+     "name": "fold1",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0.2894,
+      -0.2027,
+      1.2
+     ],
+     "rotation_deg": [
+      -16.758,
+      -22.381,
+      -38.338
+     ]
+    },
+    {
+     "name": "fold2",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0.0308,
+      0.3521,
+      1.2
+     ],
+     "rotation_deg": [
+      27.61,
+      -2.322,
+      85.571
+     ]
+    },
+    {
+     "name": "fold3",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      0.0308,
+      -0.3521,
+      1.2
+     ],
+     "rotation_deg": [
+      -27.61,
+      -2.322,
+      -85.571
+     ]
+    },
+    {
+     "name": "fold4",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      -0.2707,
+      0.2272,
+      1.2
+     ],
+     "rotation_deg": [
+      18.648,
+      20.86,
+      136.538
+     ]
+    },
+    {
+     "name": "fold5",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat",
+     "offset": [
+      -0.2707,
+      -0.2272,
+      1.2
+     ],
+     "rotation_deg": [
+      -18.648,
+      20.86,
+      -136.538
      ]
     }
    ],
@@ -494,11 +833,12 @@
      {
       "parts": [
        "leg_l",
+       "shaft_l",
        "boot_l"
       ],
       "pivot": [
        0.0,
-       0.18,
+       0.156,
        1.14
       ],
       "axis": [
@@ -511,11 +851,12 @@
      {
       "parts": [
        "leg_r",
+       "shaft_r",
        "boot_r"
       ],
       "pivot": [
        0.0,
-       -0.18,
+       -0.156,
        1.14
       ],
       "axis": [
@@ -529,7 +870,9 @@
      {
       "parts": [
        "arm_l",
-       "hand_l"
+       "cuff_l",
+       "hand_l",
+       "thumb_l"
       ],
       "pivot": [
        0.0,
@@ -547,7 +890,9 @@
      {
       "parts": [
        "arm_r",
+       "cuff_r",
        "hand_r",
+       "thumb_r",
        "staff",
        "staff_knob",
        "staff_hook",
@@ -593,76 +938,104 @@
      "name": "leg_l",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.504
+      "radius": 0.102,
+      "half_height": 0.48
      },
      "surface": "trousers",
      "offset": [
       0.0,
-      0.18,
+      0.156,
       0.636
+     ]
+    },
+    {
+     "name": "shaft_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.084
+     },
+     "surface": "boots",
+     "offset": [
+      0.0,
+      0.156,
+      0.24
      ]
     },
     {
      "name": "boot_l",
      "shape": {
-      "type": "box",
-      "half": [
-       0.24,
-       0.12,
-       0.108
+      "type": "ellipsoid",
+      "radii": [
+       0.192,
+       0.102,
+       0.09
       ]
      },
      "surface": "boots",
      "offset": [
       0.072,
-      0.18,
-      0.108
+      0.156,
+      0.09
      ]
     },
     {
      "name": "leg_r",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.504
+      "radius": 0.102,
+      "half_height": 0.48
      },
      "surface": "trousers",
      "offset": [
       0.0,
-      -0.18,
+      -0.156,
       0.636
+     ]
+    },
+    {
+     "name": "shaft_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.084
+     },
+     "surface": "boots",
+     "offset": [
+      0.0,
+      -0.156,
+      0.24
      ]
     },
     {
      "name": "boot_r",
      "shape": {
-      "type": "box",
-      "half": [
-       0.24,
-       0.12,
-       0.108
+      "type": "ellipsoid",
+      "radii": [
+       0.192,
+       0.102,
+       0.09
       ]
      },
      "surface": "boots",
      "offset": [
       0.072,
-      -0.18,
-      0.108
+      -0.156,
+      0.09
      ]
     },
     {
      "name": "coat_skirt",
      "shape": {
       "type": "cone",
-      "radius": 0.432,
-      "half_height": 0.432
+      "radius": 0.504,
+      "half_height": 0.48
      },
      "surface": "coat-blue",
      "offset": [
       0.0,
       0.0,
-      1.44
+      1.416
      ]
     },
     {
@@ -670,44 +1043,127 @@
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.264,
-       0.324,
-       0.432
+       0.24,
+       0.3,
+       0.36
       ]
      },
      "surface": "coat-blue",
      "offset": [
       0.0,
       0.0,
-      1.704
+      1.8
+     ]
+    },
+    {
+     "name": "shoulder_l",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.144,
+       0.132,
+       0.108
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      0.0,
+      0.3,
+      2.064
+     ]
+    },
+    {
+     "name": "shoulder_r",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.144,
+       0.132,
+       0.108
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      0.0,
+      -0.3,
+      2.064
      ]
     },
     {
      "name": "belt",
      "shape": {
       "type": "cylinder",
-      "radius": 0.282,
-      "half_height": 0.042
+      "radius": 0.24,
+      "half_height": 0.054
      },
      "surface": "hat-band",
      "offset": [
       0.0,
       0.0,
-      1.44
+      1.5
      ]
+    },
+    {
+     "name": "hem",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.528,
+      "half_height": 0.036
+     },
+     "surface": "coat-trim",
+     "offset": [
+      0.0,
+      0.0,
+      0.96
+     ]
+    },
+    {
+     "name": "front_edge",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.2472,
+       0.036,
+       0.348
+      ]
+     },
+     "surface": "coat-trim",
+     "offset": [
+      0.0,
+      0.084,
+      1.8
+     ]
+    },
+    {
+     "name": "slit",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.144,
+       0.048,
+       0.324
+      ]
+     },
+     "surface": "coat-lining",
+     "offset": [
+      0.456,
+      0.0,
+      1.212
+     ],
+     "role": "carve"
     },
     {
      "name": "pack",
      "shape": {
       "type": "cylinder",
-      "radius": 0.144,
-      "half_height": 0.264
+      "radius": 0.096,
+      "half_height": 0.168
      },
      "surface": "canvas",
      "offset": [
-      -0.324,
+      -0.3,
       0.0,
-      1.86
+      1.8
      ],
      "rotation_deg": [
       90,
@@ -822,9 +1278,12 @@
     {
      "name": "hat_brim",
      "shape": {
-      "type": "cylinder",
-      "radius": 0.336,
-      "half_height": 0.0264
+      "type": "ellipsoid",
+      "radii": [
+       0.408,
+       0.384,
+       0.042
+      ]
      },
      "surface": "hat-rim",
      "offset": [
@@ -841,9 +1300,12 @@
     {
      "name": "hat_brim_top",
      "shape": {
-      "type": "cylinder",
-      "radius": 0.252,
-      "half_height": 0.0264
+      "type": "ellipsoid",
+      "radii": [
+       0.336,
+       0.312,
+       0.036
+      ]
      },
      "surface": "hat-brown",
      "offset": [
@@ -868,7 +1330,7 @@
      "offset": [
       0.0,
       0.0,
-      2.76
+      2.772
      ]
     },
     {
@@ -878,31 +1340,68 @@
       "radii": [
        0.18,
        0.168,
-       0.192
+       0.204
       ]
      },
      "surface": "hat-brown",
      "offset": [
       0.0,
       0.0,
-      2.856
+      2.88
      ]
+    },
+    {
+     "name": "hat_dent",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.048,
+       0.132,
+       0.06
+      ]
+     },
+     "surface": "hat-brown",
+     "offset": [
+      0.0,
+      0.0,
+      3.096
+     ],
+     "role": "carve"
     },
     {
      "name": "arm_l",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.372
+      "radius": 0.102,
+      "half_height": 0.36
      },
      "surface": "sleeve-blue",
      "offset": [
       0.0,
-      0.408,
+      0.444,
       1.692
      ],
      "rotation_deg": [
-      -8,
+      8,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "cuff_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.042
+     },
+     "surface": "coat-trim",
+     "offset": [
+      0.0,
+      0.492,
+      1.356
+     ],
+     "rotation_deg": [
+      8,
       0,
       0
      ]
@@ -912,24 +1411,41 @@
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.096,
        0.084,
+       0.072,
        0.108
       ]
      },
      "surface": "skin",
      "offset": [
       0.0,
-      0.456,
-      1.248
+      0.504,
+      1.236
+     ]
+    },
+    {
+     "name": "thumb_l",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.036,
+       0.03,
+       0.048
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.072,
+      0.48,
+      1.284
      ]
     },
     {
      "name": "arm_r",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.372
+      "radius": 0.102,
+      "half_height": 0.36
      },
      "surface": "sleeve-blue",
      "offset": [
@@ -944,12 +1460,31 @@
      ]
     },
     {
+     "name": "cuff_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.114,
+      "half_height": 0.042
+     },
+     "surface": "coat-trim",
+     "offset": [
+      -0.012,
+      -0.612,
+      1.392
+     ],
+     "rotation_deg": [
+      -16,
+      -3,
+      0
+     ]
+    },
+    {
      "name": "hand_r",
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.096,
        0.084,
+       0.072,
        0.108
       ]
      },
@@ -958,6 +1493,23 @@
       -0.024,
       -0.624,
       1.32
+     ]
+    },
+    {
+     "name": "thumb_r",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.036,
+       0.03,
+       0.048
+      ]
+     },
+     "surface": "skin",
+     "offset": [
+      0.06,
+      -0.6,
+      1.356
      ]
     },
     {
@@ -1050,16 +1602,16 @@
     {
      "name": "coat_tail",
      "shape": {
-      "type": "box",
-      "half": [
+      "type": "ellipsoid",
+      "radii": [
        0.06,
-       0.264,
-       0.288
+       0.24,
+       0.312
       ]
      },
      "surface": "coat-blue",
      "offset": [
-      -0.36,
+      -0.384,
       0.0,
       1.2
      ],
@@ -1067,6 +1619,138 @@
       0,
       12,
       0
+     ]
+    },
+    {
+     "name": "fold0",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      0.2894,
+      0.2027,
+      1.2
+     ],
+     "rotation_deg": [
+      16.758,
+      -22.381,
+      38.338
+     ]
+    },
+    {
+     "name": "fold1",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      0.2894,
+      -0.2027,
+      1.2
+     ],
+     "rotation_deg": [
+      -16.758,
+      -22.381,
+      -38.338
+     ]
+    },
+    {
+     "name": "fold2",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      0.0308,
+      0.3521,
+      1.2
+     ],
+     "rotation_deg": [
+      27.61,
+      -2.322,
+      85.571
+     ]
+    },
+    {
+     "name": "fold3",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      0.0308,
+      -0.3521,
+      1.2
+     ],
+     "rotation_deg": [
+      -27.61,
+      -2.322,
+      -85.571
+     ]
+    },
+    {
+     "name": "fold4",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      -0.2707,
+      0.2272,
+      1.2
+     ],
+     "rotation_deg": [
+      18.648,
+      20.86,
+      136.538
+     ]
+    },
+    {
+     "name": "fold5",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.054,
+       0.054,
+       0.288
+      ]
+     },
+     "surface": "coat-blue",
+     "offset": [
+      -0.2707,
+      -0.2272,
+      1.2
+     ],
+     "rotation_deg": [
+      -18.648,
+      20.86,
+      -136.538
      ]
     }
    ],
@@ -1077,11 +1761,12 @@
      {
       "parts": [
        "leg_l",
+       "shaft_l",
        "boot_l"
       ],
       "pivot": [
        0.0,
-       0.18,
+       0.156,
        1.14
       ],
       "axis": [
@@ -1094,11 +1779,12 @@
      {
       "parts": [
        "leg_r",
+       "shaft_r",
        "boot_r"
       ],
       "pivot": [
        0.0,
-       -0.18,
+       -0.156,
        1.14
       ],
       "axis": [
@@ -1112,7 +1798,9 @@
      {
       "parts": [
        "arm_l",
-       "hand_l"
+       "cuff_l",
+       "hand_l",
+       "thumb_l"
       ],
       "pivot": [
        0.0,
@@ -1130,7 +1818,9 @@
      {
       "parts": [
        "arm_r",
+       "cuff_r",
        "hand_r",
+       "thumb_r",
        "staff",
        "staff_knob",
        "staff_hook",

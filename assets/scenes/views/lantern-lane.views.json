@@ -42,7 +42,7 @@
   {
    "name": "character",
    "follow": "wanderer",
-   "zoom": 44.0,
+   "zoom": 36.0,
    "grid": [
     120,
     60

@@ -136,7 +136,7 @@ def grass(scene, prefix, spots):
 
 # Main house collision box and window positions; keep in step with
 # HOUSE_* in assets/models/gen/models.py.
-HOUSE = (5.6, 4.4, 2.9)
+HOUSE = (5.6, 4.4, 3.2)
 HOUSE_WIN_X = 1.6
 
 
@@ -150,9 +150,9 @@ def house(scene, id, centre, yaw=0, spill=1.0, windows=("win-left", "win-right",
     size = (round(2 * (hx * ca + hy * sa), 3), round(2 * (hx * sa + hy * ca), 3), HOUSE[2])
     place(scene, id, "steep-house", centre, size, yaw=yaw)
     c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-    for name, (lx, ly, lz) in [("win-left", (-HOUSE_WIN_X, -hy - 0.5, 1.45)),
-                               ("win-right", (HOUSE_WIN_X, -hy - 0.5, 1.45)),
-                               ("win-side", (-hx - 0.5, 0.0, 1.45))]:
+    for name, (lx, ly, lz) in [("win-left", (-HOUSE_WIN_X, -hy - 0.5, 1.65)),
+                               ("win-right", (HOUSE_WIN_X, -hy - 0.5, 1.65)),
+                               ("win-side", (-hx - 0.5, 0.0, 1.65))]:
         if name not in windows:
             continue
         window_light(scene, f"{id}-{name}",
@@ -189,7 +189,7 @@ def lantern_lane():
     two lamp posts; the wanderer walks a loop past the door lamp."""
     s = scene_base(
         "lantern-lane", 1203, WORLD_MIN, WORLD_MAX,
-        {"target": [6.8, 7.5, 2.45], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 17.5,
+        {"target": [6.8, 7.5, 2.45], "yaw_deg": 45, "pitch_deg": 30, "zoom": 17.5,
          "char_aspect": 2},
         AMBIENT, frame=(240, 96))
     moon(s)
@@ -274,7 +274,7 @@ def hill_corner():
     `set_input` / the desktop IJKL keys)."""
     s = scene_base(
         "hill-corner", 4401, WORLD_MIN, WORLD_MAX,
-        {"target": [7.5, 8.1, 2.0], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.7,
+        {"target": [7.5, 8.1, 2.0], "yaw_deg": 45, "pitch_deg": 30, "zoom": 15.7,
          "char_aspect": 2},
         AMBIENT, frame=(240, 96))
     moon(s)
