@@ -230,7 +230,7 @@ fn a_figure_outline_is_lighter_and_its_backdrop_darker() {
 #[test]
 fn more_than_eight_lights_and_each_reaches_its_own_corner() {
     // 20 lights in a row; a point beside the last one gets its colour.
-    // Each point evaluates at most MAX_LIGHTS_PER_HIT lights, the strongest.
+    // Each point evaluates every light that reaches it.
     const { assert!(MAX_LIGHTS >= 20) };
     let mut w = world();
     w.set_ambient(Ambient {
@@ -265,8 +265,9 @@ fn more_than_eight_lights_and_each_reaches_its_own_corner() {
     };
     let last = irradiance(&w, &hit(19.0));
     assert!(last.x > 0.1 && last.z == 0.0, "{last:?}");
-    // Ten lights all reaching one point: only the 8 strongest count, the
-    // weakest two are dropped, deterministically.
+    // Ten lights all reaching one point: all ten count (core7: no per-hit
+    // cut below MAX_LIGHTS), deterministically.
+    const { assert!(MAX_LIGHTS_PER_HIT >= 10) };
     let mut w2 = world();
     w2.set_ambient(Ambient {
         color: Rgb::new(0, 0, 0),
@@ -286,9 +287,7 @@ fn more_than_eight_lights_and_each_reaches_its_own_corner() {
     }
     let all = irradiance(&w2, &hit(0.0)).x;
     let falloff = |d: f32| (1.0 - (d / 50.0).powi(2)).powi(2);
-    let want: f32 = (0..MAX_LIGHTS_PER_HIT)
-        .map(|i| falloff(1.0 + i as f32 * 0.1))
-        .sum();
+    let want: f32 = (0..10).map(|i| falloff(1.0 + i as f32 * 0.1)).sum();
     assert!((all - want).abs() < 1e-4, "{all} vs {want}");
     assert_eq!(irradiance(&w2, &hit(0.0)), irradiance(&w2, &hit(0.0)));
 }

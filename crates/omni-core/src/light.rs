@@ -79,14 +79,16 @@ impl Spot {
 }
 
 /// Most point lights one world may hold. Raised from 8 (round 2) so
-/// scenes can give figures and corners their own local lights; shadow work
-/// stays bounded by [`MAX_LIGHTS_PER_HIT`].
+/// scenes can give figures and corners their own local lights.
 pub const MAX_LIGHTS: usize = 32;
 
-/// Most lights evaluated (with shadow rays) at one surface point: the
-/// strongest by unshadowed contribution. Lights out of range or facing
-/// away cost one distance test.
-pub const MAX_LIGHTS_PER_HIT: usize = 8;
+/// Most lights evaluated (with shadow rays) at one surface point: every
+/// light of the world (core7, R13-5). The earlier cut to the strongest 8
+/// popped cells where the 8th and 9th lights swapped, and any fade at a
+/// cut loses light where many equal lights overlap, so no cut is made:
+/// shadow work per point is bounded by [`MAX_LIGHTS`]. Lights out of range
+/// or facing away cost one distance test.
+pub const MAX_LIGHTS_PER_HIT: usize = MAX_LIGHTS;
 
 /// Share of the ambient light reaching a downward-facing surface (an
 /// upward one gets all of it).
@@ -215,10 +217,9 @@ pub(crate) fn irradiance_with(
     // walls) instead of filling them with one flat colour.
     let sky = HEMI_FLOOR + (1.0 - HEMI_FLOOR) * (0.5 + 0.5 * hit.normal.z.clamp(-1.0, 1.0));
     let mut total = rgb(amb.color) * amb.intensity * sky;
-    // Unshadowed contribution of every light that reaches the point; only
-    // the strongest MAX_LIGHTS_PER_HIT are evaluated (with shadows). The
-    // choice depends only on the hit and the lights, so it is the same
-    // every frame for a static surface.
+    // Unshadowed contribution of every light that reaches the point; all
+    // of them (MAX_LIGHTS_PER_HIT = MAX_LIGHTS) are then evaluated with
+    // shadows, strongest first so the summation order is fixed.
     let mut reach = [(0.0f32, 0usize); MAX_LIGHTS];
     let mut n = 0;
     for (i, light) in world.lights().iter().enumerate().filter(|(_, l)| l.enabled) {
