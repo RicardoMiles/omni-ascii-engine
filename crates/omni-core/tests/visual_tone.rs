@@ -41,7 +41,10 @@ fn dim_ambient_is_readable_and_full_light_reaches_the_top_glyph() {
     );
     assert!(rank(&mat.ramp, g) * 10 <= last * 6);
     assert!(fg.b > fg.r, "night stays cold: {fg:?}");
-    assert_eq!(rank(&mat.ramp, mat.shade(&h, Vec3::ONE).0), last);
+    // Full light sits one level under the top (highlight shoulder); a
+    // light of 3 reaches the top glyph.
+    assert_eq!(rank(&mat.ramp, mat.shade(&h, Vec3::ONE).0), last - 1);
+    assert_eq!(rank(&mat.ramp, mat.shade(&h, Vec3::splat(3.0)).0), last);
     assert_eq!(mat.shade(&h, Vec3::ZERO).0, mat.ramp[0]);
 }
 

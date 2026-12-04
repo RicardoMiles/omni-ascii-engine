@@ -41,8 +41,41 @@ fn hit_at(w: &World, target: Vec3, dir: Vec3) -> SurfaceHit {
     .expect("surface")
 }
 
+/// Ambient reaching a surface with normal `n`: full from above, 45 % from
+/// below (sky ambient, light.rs `HEMI_FLOOR`).
+fn sky_ambient(n: Vec3) -> f32 {
+    AMBIENT.intensity * (0.45 + 0.55 * (0.5 + 0.5 * n.z))
+}
+
 fn direct(w: &World, h: &SurfaceHit) -> f32 {
-    irradiance(w, h).x - AMBIENT.intensity
+    irradiance(w, h).x - sky_ambient(h.normal)
+}
+
+#[test]
+fn ambient_light_is_brighter_on_upward_faces_than_on_walls_and_undersides() {
+    // Sky ambient gives curved and tilted parts form under ambient light
+    // alone: top > wall > underside, by a fixed ratio.
+    let mut w = world();
+    w.set_ambient(AMBIENT).unwrap();
+    let hit = |normal: Vec3| SurfaceHit {
+        t: 0.0,
+        pos: Vec3::ZERO,
+        normal,
+        object: omni_core::ObjectId(0),
+        part: Some(0),
+        material: None,
+        local: Vec3::ZERO,
+    };
+    let top = irradiance(&w, &hit(Vec3::Z)).x;
+    let wall = irradiance(&w, &hit(Vec3::X)).x;
+    let tilted = irradiance(&w, &hit(Vec3::new(0.6, 0.0, 0.8))).x;
+    let under = irradiance(&w, &hit(Vec3::NEG_Z)).x;
+    assert!((top - AMBIENT.intensity).abs() < 1e-6);
+    assert!(
+        top > tilted && tilted > wall && wall > under,
+        "{top} {tilted} {wall} {under}"
+    );
+    assert!((under / top - 0.45).abs() < 1e-4);
 }
 
 /// One composite shed: wall box (y −1..1, z 0..2) and a roof slab
@@ -759,7 +792,9 @@ fn shade_uses_the_ramp_and_brighter_light_means_denser_glyphs() {
     };
     let rank = |g: u8| mat.ramp.iter().position(|&r| r == g).expect("ramp glyph");
     let mut last = 0;
-    for i in 0..=10 {
+    // Up to 1 fills the ramp below the highlight shoulder; the top glyph
+    // needs light near a lamp (here 3).
+    for i in 0..=30 {
         let (g, fg, _) = mat.shade(&h, Vec3::splat(i as f32 / 10.0));
         assert!(rank(g) >= last);
         last = rank(g);

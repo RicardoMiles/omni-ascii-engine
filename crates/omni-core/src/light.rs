@@ -14,8 +14,19 @@ use crate::surface::{occluded_with, SurfaceHit};
 use crate::types::{check_scalar, check_vec3, Rgb, Vec3};
 use crate::world::World;
 
-/// Most point lights one world may hold (bounds shadow-query work).
-pub const MAX_LIGHTS: usize = 8;
+/// Most point lights one world may hold. Raised from 8 (round 2) so
+/// scenes can give figures and corners their own local lights; shadow work
+/// stays bounded by [`MAX_LIGHTS_PER_HIT`].
+pub const MAX_LIGHTS: usize = 32;
+
+/// Most lights evaluated (with shadow rays) at one surface point: the
+/// strongest by unshadowed contribution. Lights out of range or facing
+/// away cost one distance test.
+pub const MAX_LIGHTS_PER_HIT: usize = 8;
+
+/// Share of the ambient light reaching a downward-facing surface (an
+/// upward one gets all of it).
+const HEMI_FLOOR: f32 = 0.45;
 
 /// Shadow rays start at `hit.pos + hit.normal * SHADOW_EPSILON` (world
 /// units, ~1/250 of a cell at default zoom) and call
@@ -134,8 +145,19 @@ pub(crate) fn irradiance_with(
 ) -> Vec3 {
     let (bounds, shift): (BoundsFn<'_>, ShiftFn<'_>) = (&bounds, &shift);
     let amb = world.ambient();
-    let mut total = rgb(amb.color) * amb.intensity;
-    for light in world.lights().iter().filter(|l| l.enabled) {
+    // Sky ambient: full from above, HEMI_FLOOR from below, so the cold
+    // night light alone already models curved and tilted surfaces (tops
+    // of hats, shoulders and roof slopes lighter than undersides and
+    // walls) instead of filling them with one flat colour.
+    let sky = HEMI_FLOOR + (1.0 - HEMI_FLOOR) * (0.5 + 0.5 * hit.normal.z.clamp(-1.0, 1.0));
+    let mut total = rgb(amb.color) * amb.intensity * sky;
+    // Unshadowed contribution of every light that reaches the point; only
+    // the strongest MAX_LIGHTS_PER_HIT are evaluated (with shadows). The
+    // choice depends only on the hit and the lights, so it is the same
+    // every frame for a static surface.
+    let mut reach = [(0.0f32, 0usize); MAX_LIGHTS];
+    let mut n = 0;
+    for (i, light) in world.lights().iter().enumerate().filter(|(_, l)| l.enabled) {
         let to = light.pos - hit.pos;
         let d = to.length();
         if d >= light.radius {
@@ -152,9 +174,18 @@ pub(crate) fn irradiance_with(
         let x = d / light.radius;
         let falloff = (1.0 - x * x) * (1.0 - x * x);
         let amount = light.intensity * falloff * ndotl;
-        if amount <= 0.0 {
-            continue;
+        if amount > 0.0 && n < MAX_LIGHTS {
+            reach[n] = (amount, i);
+            n += 1;
         }
+    }
+    let reach = &mut reach[..n];
+    // Strongest first; ties by light id (stable).
+    reach.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    for &(amount, i) in reach.iter().take(MAX_LIGHTS_PER_HIT) {
+        let light = &world.lights()[i];
+        let to = light.pos - hit.pos;
+        let d = to.length();
         let visible = if light.shadows {
             let start = hit.pos + hit.normal * SHADOW_EPSILON;
             bulb_visibility(world, bounds, shift, start, light.pos, to / d.max(1e-6))

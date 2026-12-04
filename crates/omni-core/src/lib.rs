@@ -32,7 +32,7 @@ pub mod world;
 pub use camera::{Basis, Camera, CameraDesc};
 pub use error::CoreError;
 pub use frame::{Cell, CharacterFrame};
-pub use light::{irradiance, Ambient, PointLight, MAX_LIGHTS, SHADOW_EPSILON};
+pub use light::{irradiance, Ambient, PointLight, MAX_LIGHTS, MAX_LIGHTS_PER_HIT, SHADOW_EPSILON};
 pub use material::{FaceStyle, Material, Palette};
 pub use render::{render, RenderStats};
 pub use rig::{Joint, Pose, WalkCycle, MAX_JOINTS};

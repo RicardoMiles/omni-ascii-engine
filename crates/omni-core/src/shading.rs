@@ -140,33 +140,68 @@ impl ProcMaterial {
     /// sampled at `hit.local` (Object) or `hit.pos` (World), never at screen
     /// cells, so panning moves the texture with the surface.
     pub fn shade(&self, hit: &SurfaceHit, light: Vec3) -> (u8, Rgb, Rgb) {
-        self.shade_filtered(hit, light, 0.0)
+        self.shade_filtered(hit, light, &CellShade::PLAIN)
     }
 
-    /// [`ProcMaterial::shade`] with texture detail smaller than about two
-    /// `footprint`s (world size of one cell) faded toward its mean, so
-    /// sub-cell patterns do not alias into a moving moire ("boil") when the
-    /// surface or camera moves by a fraction of a cell. `0` = unfiltered.
+    /// [`ProcMaterial::shade`] with the renderer's per-cell inputs (see
+    /// [`CellShade`]).
     pub(crate) fn shade_filtered(
         &self,
         hit: &SurfaceHit,
         light: Vec3,
-        footprint: f32,
+        cell: &CellShade,
     ) -> (u8, Rgb, Rgb) {
-        let p = match self.anchor {
-            Anchor::Object => hit.local,
-            Anchor::World => hit.pos,
+        let CellShade {
+            footprint,
+            edge,
+            marks,
+            view,
+            local_normal,
+        } = *cell;
+        // Texture point and texture normal in the same frame: asset-local
+        // rest pose for Object (the renderer supplies the local normal; a
+        // v1 box or a caller without one has world = local axes), world
+        // for World. Lighting and the form term use the world normal.
+        let (p, tn) = match self.anchor {
+            Anchor::Object => (hit.local, local_normal.unwrap_or(hit.normal)),
+            Anchor::World => (hit.pos, hit.normal),
         };
-        let (tex, seam) = self.texture(p, hit.normal, footprint);
+        let (tex, seam) = self.texture(p, tn, footprint);
         let peak = light.max_element();
         let peak = if peak.is_finite() { peak.max(0.0) } else { 0.0 };
-        let tone = tone_map(peak).max(self.emissive);
+        // Form: a surface turning away from the viewer gets less of its
+        // light toward its outline, one facing the viewer squarely a little
+        // more. A face at the default oblique angle is unchanged. With the
+        // highlight shoulder of `tone_map`, a lamp-lit coat or crown no
+        // longer saturates into one flat block of the top glyph: its glyphs
+        // fall off across the curve. `view` = ZERO turns it off (public
+        // `shade`).
+        let form = if view == Vec3::ZERO || self.emissive >= 1.0 {
+            1.0
+        } else {
+            let facing = hit.normal.dot(-view).max(0.0);
+            (facing / FORM_REF).sqrt().clamp(FORM_MIN, FORM_MAX)
+        };
+        let tone = tone_map(peak * form).max(self.emissive);
         let v = self.variation;
         let shaded =
             (tone * (1.0 + v * (tex - 0.5) * 0.9) - v * seam * 0.45 * tone).clamp(0.0, 1.0);
 
         let last = self.ramp.len().saturating_sub(1);
-        let index = ((shaded * last as f32) + 0.5) as usize;
+        // Between two ramp levels, the choice follows the surface: an
+        // anchored threshold made of contour stripes along the surface's
+        // slope (marks run with roof pitch, coat curvature and limb
+        // direction) plus a per-patch offset, so an evenly lit area mixes
+        // the two nearest glyphs in a shape-following pattern instead of
+        // one glyph filling the whole face. The ramp mean stays the tone.
+        let threshold = if self.emissive >= 1.0 || !marks {
+            0.5
+        } else {
+            mark_threshold(p, tn, self.feature, footprint, self.seed)
+        };
+        let level = shaded * last as f32;
+        let index = (level + threshold).floor().max(0.0) as usize;
+
         let glyph = self.ramp.get(index.min(last)).copied().unwrap_or(b'?');
 
         // Hue of the arriving light, normalised to mean 1 so a coloured light
@@ -193,6 +228,18 @@ impl ProcMaterial {
         let spill =
             ((peak - SPILL_START) / (1.5 - SPILL_START)).clamp(0.0, 1.0) * (1.0 - self.emissive);
         let bg = rgb(self.bg) * hue * (0.25 + 0.75 * tone) + lit * hue * spill * BG_SPILL;
+        // Outline: a lifted rim of the surface's own lit colour on the near
+        // side; a darkened backdrop on the far side.
+        let e = edge.clamp(-1.0, 1.0);
+        let (fg, bg) = if e > 0.0 {
+            let rim = lit * hue * (RIM_LIFT * e);
+            (fg + rim, bg + rim * 0.25)
+        } else if e < 0.0 {
+            let k = 1.0 + HALO_DARKEN * e;
+            (fg * k, bg * k)
+        } else {
+            (fg, bg)
+        };
         (glyph, to_rgb(fg), to_rgb(bg))
     }
 
@@ -306,12 +353,20 @@ const SPILL_START: f32 = 0.45;
 /// Share of `lit` the background reaches at full spill (light 1.5).
 const BG_SPILL: f32 = 0.2;
 
-/// Light level → `0..=1` tone (see [`EXPOSURE`]).
+/// Top share of the tone range kept for light above 1 (the highlight
+/// shoulder): light up to 1 fills `0..1 − HIGHLIGHT`, stronger light rolls
+/// up to 1, reaching the top glyph only near a lamp. Without it every
+/// surface lit at or above 1 drew the same top glyph.
+pub const HIGHLIGHT: f32 = 0.12;
+/// Light above 1 that reaches 63 % of the highlight shoulder.
+const HIGHLIGHT_SCALE: f32 = 0.6;
+
+/// Light level → `0..=1` tone (see [`EXPOSURE`] and [`HIGHLIGHT`]).
 fn tone_map(l: f32) -> f32 {
     if l >= 1.0 {
-        return 1.0;
+        return 1.0 - HIGHLIGHT * (-(l - 1.0) / HIGHLIGHT_SCALE).exp();
     }
-    (1.0 - (-EXPOSURE * l).exp()) / (1.0 - (-EXPOSURE).exp())
+    (1.0 - HIGHLIGHT) * (1.0 - (-EXPOSURE * l).exp()) / (1.0 - (-EXPOSURE).exp())
 }
 
 fn rgb(c: Rgb) -> Vec3 {
@@ -321,6 +376,103 @@ fn rgb(c: Rgb) -> Vec3 {
 fn to_rgb(v: Vec3) -> Rgb {
     let q = |x: f32| (x.clamp(0.0, 1.0) * 255.0 + 0.5) as u8;
     Rgb::new(q(v.x), q(v.y), q(v.z))
+}
+
+/// Per-cell inputs the renderer gives [`ProcMaterial::shade_filtered`].
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct CellShade {
+    /// World size of one cell: texture detail smaller than about two
+    /// footprints fades toward its mean, so sub-cell patterns do not alias
+    /// into a moving moire ("boil"). `0` = unfiltered.
+    pub footprint: f32,
+    /// Silhouette signal, decided from 3D ray depths (never frame
+    /// colours): `> 0` on the near side of a depth break (the outline:
+    /// brighter colour), `< 0` on the far side (the backdrop
+    /// just behind an outline: darker colour), `0` elsewhere. The glyph is
+    /// left alone, so a swinging limb does not reshuffle glyphs along its
+    /// outline.
+    /// Magnitude `0..=1`.
+    pub edge: f32,
+    /// Orientation-following mark threshold on (off for thin parts).
+    pub marks: bool,
+    /// Camera forward for the form term (`ZERO` = off).
+    pub view: Vec3,
+    /// Hit normal in asset-local rest pose, for object-anchored texture.
+    pub local_normal: Option<Vec3>,
+}
+
+impl CellShade {
+    /// No filtering, outline, form term or local normal (public `shade`).
+    pub const PLAIN: CellShade = CellShade {
+        footprint: 0.0,
+        edge: 0.0,
+        marks: true,
+        view: Vec3::ZERO,
+        local_normal: None,
+    };
+}
+
+/// Offset of the mark patch lattice, in patches: far from the 0 and 1/2
+/// planes that authored geometry sits on.
+const LATTICE_OFFSET: f32 = 0.371_3;
+
+/// `N·V` of a face seen at the default oblique angle (pitch 35.26°): the
+/// form term leaves such faces unchanged.
+const FORM_REF: f32 = 0.577;
+/// Darkest form factor (surfaces seen edge-on, at an outline).
+const FORM_MIN: f32 = 0.5;
+/// Brightest form factor (surfaces facing the viewer squarely).
+const FORM_MAX: f32 = 1.15;
+
+/// Share of the lit colour added to an outline cell (near side).
+const RIM_LIFT: f32 = 0.35;
+/// How much a backdrop cell just behind an outline is darkened (far side).
+const HALO_DARKEN: f32 = 0.6;
+
+/// Threshold `0..1` deciding between the two ramp levels around a tone, at
+/// anchored point `p` with surface normal `n`.
+///
+/// It mixes contour stripes along the surface's slope (the direction of
+/// steepest climb in the tangent plane; on flat faces the x axis) with a
+/// per-patch hash. The mark size is the material's `feature`, but never
+/// under ~1.5 cells, rounded up to a power of two of the feature so a
+/// zoom only changes it at whole octaves. Everything is anchored at `p`
+/// (object or world) with the material seed: stable under pan, glued to a
+/// moving object, and following its curvature, since a curved surface
+/// turns its slope and so its stripes.
+fn mark_threshold(p: Vec3, n: Vec3, feature: f32, footprint: f32, seed: u64) -> f32 {
+    let mut size = feature.max(1e-3);
+    if footprint > 0.0 && footprint.is_finite() {
+        while size < 1.5 * footprint && size < 1e3 {
+            size *= 2.0;
+        }
+    }
+    // The patch lattice is offset by an odd fraction of a patch, so faces
+    // authored on round coordinates (ground at z = 0, a wall at x = 0)
+    // never sit exactly on a lattice plane, where 1e-7 ray rounding would
+    // flip floor() between neighbouring patches (see the flat Strands
+    // note in `texture_raw`). Flat faces ignore their height entirely.
+    let pp = if n.z.abs() > 0.9 {
+        Vec3::new(p.x, p.y, 0.0)
+    } else {
+        p
+    };
+    // Both terms are continuous in `p` (smooth value noise, triangle-wave
+    // stripes), so a point moved by ray rounding moves its threshold by the
+    // same tiny amount: a glyph only flips where the tone itself sits on a
+    // level boundary, as with plain rounding.
+    let patch = noise(
+        pp / (2.0 * size) + Vec3::splat(LATTICE_OFFSET),
+        seed ^ 0x7e3,
+    );
+    let up = Vec3::Z - n * n.z;
+    let Some(slope) = up.try_normalize().filter(|_| n.z.abs() < 0.9) else {
+        // Flat faces have no slope: patches only.
+        return patch.clamp(0.0, 0.999);
+    };
+    let phase = (pp.dot(slope) / size + LATTICE_OFFSET).rem_euclid(1.0);
+    let stripe = 1.0 - (2.0 * phase - 1.0).abs();
+    (0.6 * stripe + 0.4 * patch).clamp(0.0, 0.999)
 }
 
 /// Contrast kept for texture detail of `size` world units seen through

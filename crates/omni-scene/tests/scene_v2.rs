@@ -267,7 +267,9 @@ fn core_rejects_bad_v2_numbers_with_context() {
         }
     }
     let mut v = v2_base();
-    let lights: Vec<Value> = (0..9).map(|_| v["lights"][1].clone()).collect();
+    let lights: Vec<Value> = (0..=omni_core::MAX_LIGHTS)
+        .map(|_| v["lights"][1].clone())
+        .collect();
     v["lights"] = json!(lights);
     assert!(matches!(build(&v), Err(SceneError::Core { .. })));
 }

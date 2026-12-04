@@ -9,6 +9,7 @@ use std::ops::Range;
 use crate::camera::Camera;
 use crate::frame::{Cell, CharacterFrame};
 use crate::light::irradiance_with;
+use crate::shading::CellShade;
 use crate::surface::{box_hit, line_box, Posed, SurfaceHit};
 use crate::types::{Aabb, Face, GridSize, Rgb, Vec3};
 use crate::world::{Limits, World};
@@ -178,10 +179,7 @@ pub fn render(
 /// shadows it casts, so body and shadow move together. Collision and the
 /// world are untouched. Other entities: zero.
 fn draw_shift(world: &World, camera: &Camera, entity: &crate::world::Entity) -> Vec3 {
-    let rigged = world
-        .visual(entity.id)
-        .and_then(|v| world.visual_asset(v.asset))
-        .is_some_and(|a| a.walk().is_some());
+    let rigged = is_rigged(world, entity.id);
     let Some(anchor) = world.visual_anchor(entity.id).filter(|_| rigged) else {
         return Vec3::ZERO;
     };
@@ -205,6 +203,14 @@ fn draw_shift(world: &World, camera: &Camera, entity: &crate::world::Entity) -> 
         b.up
     };
     b.right * (dx / d.zoom) - along_up * (dy * d.char_aspect / d.zoom)
+}
+
+/// Whether entity `id` draws a rigged visual (a character).
+fn is_rigged(world: &World, id: crate::types::ObjectId) -> bool {
+    world
+        .visual(id)
+        .and_then(|v| world.visual_asset(v.asset))
+        .is_some_and(|a| a.walk().is_some())
 }
 
 /// An entity's posed visual moved by `shift` (see [`draw_shift`]).
@@ -278,6 +284,8 @@ pub const MAX_COVERAGE_TESTS: u64 = 4_000_000;
 struct VisualScene<'w> {
     world: &'w World,
     camera: &'w Camera,
+    /// Camera forward (view direction) for the form term.
+    view: Vec3,
     entities: &'w [crate::world::Entity],
     posed: Vec<Option<Posed<'w>>>,
     /// Visual bounds of every entity, moved by its draw shift.
@@ -296,6 +304,7 @@ impl<'w> VisualScene<'w> {
         Self {
             world,
             camera,
+            view: camera.basis().forward,
             entities,
             posed: entities
                 .iter()
@@ -338,7 +347,7 @@ impl<'w> VisualScene<'w> {
 
     /// Glyph and colours for `hit`: v1 boxes by face material, visuals by
     /// light and procedural material (texture band-limited to the cell).
-    fn shade(&self, hit: &SurfaceHit, background: Cell) -> (u8, Rgb, Rgb) {
+    fn shade(&self, hit: &SurfaceHit, background: Cell, edge: f32, marks: bool) -> (u8, Rgb, Rgb) {
         let world = self.world;
         if hit.part.is_none() {
             let Some(m) = world
@@ -362,7 +371,27 @@ impl<'w> VisualScene<'w> {
             |e| self.shifts.get(e.id.index()).copied().unwrap_or(Vec3::ZERO),
             hit,
         );
-        mat.shade_filtered(hit, light, cell_footprint(self.camera))
+        let local_normal = hit.part.and_then(|i| {
+            self.posed
+                .get(hit.object.index())
+                .and_then(|p| p.as_ref())
+                .and_then(|p| p.local_normal(i, hit.normal))
+        });
+        mat.shade_filtered(
+            hit,
+            light,
+            &CellShade {
+                footprint: cell_footprint(self.camera),
+                edge,
+                // Rigged figures (characters) get no marks: their light
+                // and pose change every step, and a two-glyph mix flips on
+                // each change (texture boil); their form comes from the
+                // form term and highlight shoulder instead.
+                marks: marks && !is_rigged(self.world, hit.object),
+                view: self.view,
+                local_normal,
+            },
+        )
     }
 }
 
@@ -447,6 +476,43 @@ fn pick(
     rep(&|s: &SurfaceHit| s.object == best)
 }
 
+/// Depth break (world units along the view ray) that makes an outline.
+/// Below it, neighbouring surfaces touch (a wall meeting the ground, a
+/// stone on a path) and get no outline.
+const SILHOUETTE_GAP: f32 = 0.35;
+
+/// Outline signal for a cell whose surface is at depth `t`, from the
+/// cell's own grid samples and its four neighbours' centre-ray depths (the
+/// ring outside the frame is cast too, so a cell's outline does not depend
+/// on where the frame border falls); see [`ProcMaterial::shade_filtered`]'s
+/// `edge`. The share of depths more than [`SILHOUETTE_GAP`] farther (or
+/// empty) gives a positive rim, the share that much nearer a negative
+/// halo, each doubled and capped at 1. Only 3D ray depths are read; no
+/// frame colour is.
+///
+/// [`ProcMaterial::shade_filtered`]: crate::shading::ProcMaterial
+fn silhouette_edge(grid: &[Option<SurfaceHit>], neighbours: [f32; 4], t: f32) -> f32 {
+    let depths = grid
+        .iter()
+        .map(|s| s.map_or(f32::INFINITY, |s| s.t))
+        .chain(neighbours);
+    let (mut behind, mut front, mut n) = (0.0f32, 0.0f32, 0.0f32);
+    for d in depths {
+        n += 1.0;
+        if d > t + SILHOUETTE_GAP {
+            behind += 1.0;
+        } else if d < t - SILHOUETTE_GAP {
+            front += 1.0;
+        }
+    }
+    let n = n.max(1.0);
+    if front > 0.0 {
+        -(2.0 * front / n).min(1.0)
+    } else {
+        (2.0 * behind / n).min(1.0)
+    }
+}
+
 /// Coverage pass (visual worlds only): cells on a silhouette or part
 /// boundary (a 4-neighbour shows a different object or part) get
 /// [`EDGE_SAMPLES`], cells near a thin part get [`THIN_SAMPLES`]; [`pick`]
@@ -494,11 +560,14 @@ fn coverage_pass(
     let mut tests = 0u64;
     let (ew, eh) = (w + 2, h + 2);
     let mut keys = vec![(None, NO_PART); ew * eh];
+    // Centre depth of every cell and of the ring, for outlines.
+    let mut depths = vec![f32::INFINITY; ew * eh];
     {
         let cells = frame.cells();
         for r in 0..h {
             for c in 0..w {
                 keys[(r + 1) * ew + c + 1] = (cells[r * w + c].object, parts[r * w + c]);
+                depths[(r + 1) * ew + c + 1] = cells[r * w + c].depth;
             }
         }
     }
@@ -518,11 +587,11 @@ fn coverage_pass(
                 _ => (er - 1, 0.0),
             };
             let origin = rays.origin_at(c as u16, r as u16, dx, dy);
-            keys[er * ew + ec] = scene
-                .nearest(origin, rays.dir, &mut tests)
-                .map_or((None, NO_PART), |h| {
-                    (Some(h.object), h.part.unwrap_or(NO_PART))
-                });
+            let hit = scene.nearest(origin, rays.dir, &mut tests);
+            keys[er * ew + ec] = hit.map_or((None, NO_PART), |h| {
+                (Some(h.object), h.part.unwrap_or(NO_PART))
+            });
+            depths[er * ew + ec] = hit.map_or(f32::INFINITY, |h| h.t);
         }
     }
     for r in 0..h {
@@ -587,7 +656,14 @@ fn coverage_pass(
                     }
                 }
                 if !same_v1 {
-                    (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background);
+                    // Thin parts (one to three cells wide) show no marks:
+                    // a bar has no room for them, and a threshold sweeping
+                    // along it flips glyphs on sub-cell motion.
+                    let thin = is_thin(&hit);
+                    let e = (usize::from(row) + 1) * ew + usize::from(col) + 1;
+                    let around = [depths[e - 1], depths[e + 1], depths[e - ew], depths[e + ew]];
+                    let edge = silhouette_edge(&samples[1..], around, hit.t);
+                    (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background, edge, !thin);
                 }
                 cell.depth = hit.t;
                 cell.object = Some(hit.object);
@@ -632,7 +708,7 @@ fn shade_visual_cells(
                 else {
                     continue;
                 };
-                (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background);
+                (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background, 0.0, true);
             }
         }
     }

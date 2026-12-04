@@ -365,6 +365,15 @@ impl<'w> Posed<'w> {
         }
     }
 
+    /// World normal `n` on part `i` taken into asset-local rest-pose space,
+    /// the frame `SurfaceHit::local` is in: the same face gets the same
+    /// local normal whatever the entity's yaw, walk pose or draw shift.
+    pub(crate) fn local_normal(&self, i: u16, n: Vec3) -> Option<Vec3> {
+        let p = self.asset.parts().get(usize::from(i))?;
+        let f = &self.frames[usize::from(i)];
+        (p.rotation * (f.inv * n)).try_normalize()
+    }
+
     /// Whether part `i`'s longest half extent is at least `aspect` times its
     /// shortest (bars, rails, poles, brims; not a lantern or a head).
     pub(crate) fn is_elongated(&self, i: u16, aspect: f32) -> bool {
