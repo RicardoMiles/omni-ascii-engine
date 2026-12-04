@@ -1,0 +1,9 @@
+hill-corner-e1.bin: frames differing 0, cells differing 0, glyph changes 0, max fg channel diff 0, max bg channel diff 0
+hill-corner-e2.bin: frames differing 0, cells differing 0, glyph changes 0, max fg channel diff 0, max bg channel diff 0
+hill-corner-e3.bin: frames differing 0, cells differing 0, glyph changes 0, max fg channel diff 0, max bg channel diff 0
+lantern-lane-16-e1.bin: frames differing 121, cells differing 211393, glyph changes 1415, max fg channel diff 34, max bg channel diff 10
+lantern-lane-16-e2.bin: frames differing 61, cells differing 101886, glyph changes 1317, max fg channel diff 26, max bg channel diff 6
+lantern-lane-16-e3.bin: frames differing 41, cells differing 66825, glyph changes 720, max fg channel diff 20, max bg channel diff 5
+lantern-lane-e1.bin: frames differing 121, cells differing 1505, glyph changes 0, max fg channel diff 2, max bg channel diff 2
+lantern-lane-e2.bin: frames differing 61, cells differing 641, glyph changes 0, max fg channel diff 2, max bg channel diff 1
+lantern-lane-e3.bin: frames differing 41, cells differing 494, glyph changes 0, max fg channel diff 2, max bg channel diff 1
