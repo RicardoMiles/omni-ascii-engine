@@ -27,3 +27,58 @@ Record reference access status and observed frames/times, not inferred implement
 
 ## Stable artifact
 Preserve baseline 52da712. After earliest usable integrated visual sample, create a new nonmoving demo tag or stable branch, record exact hash/commands/media index. Never overwrite a stable tag. Keep later iteration in worker branches until integrated checks pass; record incomplete total criteria honestly.
+
+## Case B freeze (N4) — frozen 2026-12-04 by the integrator (chat-17)
+Contract: `docs/adr/0007-case-b-pose-yaw-mounted-spot-lights.md`. Spec: `case-b-vehicle-follow.md` B1–B6.
+Inputs: `docs/reports/engine-delivery/case-b/content/README.md` (content7 needs 1–5). Base main 4fe3604.
+
+### Frozen API (landed on main with tests)
+| Need (content7) | Frozen as | Where |
+|---|---|---|
+| 1 runtime pose + yaw, turn-rate limit | `Motion::Driven { speed, turn_rate }`; `Simulation::set_pose_target(id, EntityPose { pos, yaw })`, applied each fixed step: turn ≤ `turn_rate·FIXED_DT` (shortest arc), then move ≤ `speed·FIXED_DT` straight toward `pos` with the usual swept collision. `World::heading`, `World::entity_pose`, `Simulation::entity_pose` for every entity. `MAX_TURN_RATE` 720°/s. Errors: `UnknownObject`, `NotDriven` (new), `NonFinite` | `omni-core` `world.rs`, `simulation.rs`, `error.rs` |
+| turned visuals render and mark | the driven heading is written to `VisualInstance.yaw`, the same path as a load-time `yaw_deg`; core6's rule (object marks use the rest-pose local point and normal) is unchanged | `world.rs` `set_heading` |
+| 2 collision box turns | exact AABB of the authored footprint turned by the heading (`half = (|c|hx+|s|hy, |s|hx+|c|hy)`), conservative; a turn that would leave the world or newly overlap a solid is refused for that step | `World::turned_box`, `Simulation::turn_driven` |
+| 3 lights follow a parent | `World::set_light_mount(LightId, Option<LightMount { parent, offset }>)`; `pos = bottom_centre(parent box) + Rz(heading)·offset`, refreshed on set and after every step | `light.rs`, `world.rs` |
+| 4 spot headlamp | `World::set_light_spot(LightId, Option<Spot { dir, inner, outer }>)`; `dir` in the parent frame when mounted; weight `smoothstep(cos outer, cos inner, dot(−L, axis))`; `0 < inner ≤ outer ≤ 90°`; the strongest-8 ranking uses the cone-weighted amount | `light.rs` `irradiance_with` |
+| 5 light budget | unchanged: `MAX_LIGHTS` 32, `MAX_LIGHTS_PER_HIT` 8 (core6). Two cars × 2 spot headlamps + moon = 5 lights | — |
+| schema | scene `version: 3`: `motion {"type": "driven", "speed", "turn_rate_deg"}`, `lights[].mount {"entity", "offset"}`, `lights[].spot {"dir", "inner_deg", "outer_deg"}`. v1/v2 build unchanged; a v1/v2 file with a v3 field → `SceneError::NeedsV3`; version 4 → `SceneError::Version` | `omni-scene` `schema.rs`, `load.rs`, `visual.rs` |
+| ABI | v1 kept (`omni_abi_version() == 1`); additive revision 1: `omni_abi_revision()`, `OmniPose {x, y, z, yaw}` (16 bytes), `omni_engine_set_pose_target`, `omni_engine_entity_pose`, `omni_engine_light_set_pos`. C++ `Engine::set_pose_target/entity_pose`, Python `Engine.set_pose_target/entity_pose`, `abi_revision()`; on a revision-0 library both wrappers raise UNIMPLEMENTED | `omni-ffi`, `omni.h`, `omni.hpp`, `omni_ascii` |
+| moving lights from any language (R13-6) | `omni_engine_light_set_pos(engine, index, x, y, z)` (revision 1): moves an unmounted light; a mounted light returns `OMNI_E_INVALID_ARG` (move its entity). C++ `Engine::set_light_pos`, Python `Engine.light_set_pos`. With `set_pose_target` this lets Rust, C++ and Python drive B2/B3/B5 | `omni-ffi`, wrappers |
+
+Not frozen here (owned by the next items): runtime mount/spot changes through the ABI (scenes set them; `omni_engine_light_set` still switches and dims), oriented-box collision, light cookies.
+
+### Light-cut fade (designed here, implemented by the core motion/lights item; R13-5)
+The R13 review measured up to 40 popping cells per frame at 16 lights: where the 8th and 9th strongest lights swap, one light's whole contribution (with its shadow) appears or vanishes. Rule to implement in `irradiance_with`:
+- Rank by the unshadowed, cone-weighted amount `a` as now. Let `a₉` be the 9th largest amount at this point (0 when 8 or fewer lights reach it).
+- Each of the top 8 contributes `colour · a · visible · w`, with `w = smoothstep(0, 1, (a − a₉) / (CUT_FADE · a₉))` and `CUT_FADE = 0.25`; `w = 1` when `a₉ = 0`.
+- So a light fades out as it nears the cut and is at weight 0 when it swaps with the 9th: the sum is continuous across the swap. Scenes with ≤ 8 lights reaching a point are unchanged (all shipped scenes have ≤ 8 lights today: lantern-lane 8, hill-corner 7, case-b-static 7).
+- Shadow rays stay bounded at 8 per hit; `CUT_FADE` is a `pub const` next to `MAX_LIGHTS_PER_HIT`.
+- Required test (core item): a world with 16 point lights, 4 of them moving on fixed paths through `set_light` each step, 120 steps; compare against `MAX_LIGHTS_PER_HIT = 32` as reference. Pass: per frame at most 3 non-reference glyph changes and no fg luma jump > 16 where the reference changes < 4 (the R12 review method), and frames deterministic across two runs. Also: the 8-light lantern-lane frames stay byte-identical.
+
+### Sample follow controller (example layer, never in the core or render loop)
+Numbers the scene + controller item implements and B2 evidence checks. All in world units, seconds, fixed steps of 1/60 s; no RNG, no wall time.
+
+| Quantity | Value |
+|---|---|
+| leader (rover 4.4 × 2.0) scene limits | `speed` 2.5, `turn_rate_deg` 60 |
+| companion (pod 3.3 × 1.8) scene limits | `speed` 3.5 (catch-up margin 1.0), `turn_rate_deg` 90 |
+| follow distance (bottom centre to bottom centre, along the leader's trail) | target 6.0 |
+| trail | the controller records the leader pose every step (ring of 600 = 10 s); the companion target is the newest recorded pose whose trail length behind the leader is ≥ 6.0 |
+| stop | distance ≤ 6.25 → companion target = its own current pose (hold) |
+| go | distance > 6.75 → target = trail pose (hysteresis band 0.5) |
+| hard minimum | never below 4.6 centre distance; if reached, hold until > 6.75 |
+| settle after the leader stops | companion within 6.0 ± 0.75 and heading change < 0.5° over the last 30 steps, within 2.0 s (120 steps) |
+| B2 leader script | forward 6 s; turn left 90°; forward 4 s; turn right 45°; stop 3 s; restart forward 4 s (≥ 17 s) |
+| determinism | same scene, seed, script and step count → same poses and frames |
+
+Cross-language rule (B5): the controller runs once in the Rust sample and writes the per-step pose targets (f32 `object, x, y, z, yaw`) to a script file. The C++ and Python examples replay that file through `set_pose_target`; they do not re-run the controller (Python floats are f64, so a second implementation would not match cell for cell).
+
+### Ownership for the next parallel items
+| Item | Owner (chat assigned by the conductor) | Files it may change | Depends on |
+|---|---|---|---|
+| core motion/lights | core worktree | `crates/omni-core/src/{simulation.rs,light.rs,shading.rs,render.rs,surface.rs}`, new `crates/omni-core/tests/case_b_*.rs` (keep `case_b_freeze.rs` passing); `world.rs` only inside the Case B methods | this freeze; must not change frozen signatures, schema or ABI |
+| scene + controller example | content worktree | `assets/**` (v3 `case-b-drive.json`, vehicles, views), new `examples/case_b_follow.rs` (Rust sample controller writing the target script), `docs/reports/engine-delivery/case-b/**` | this freeze; uses only public `omni_core`/`omni_scene` API |
+| bindings parity | integrator (or a binding chat named by the conductor) | `bindings/cpp/examples/scene_example.cpp`, `bindings/python/examples/run_scene.py` (replay a target script), `crates/omni-ffi/tests/ffi_parity.rs`, `bindings/*/parity*.sh`, binding tests | the target-script format from the controller item |
+| integrator | integrator | `Cargo.toml`, `Cargo.lock`, `crates/omni-core/Cargo.toml` (example entry), `crates/omni-ffi/src/lib.rs`, `bindings/cpp/include/*`, `bindings/python/omni_ascii/*`, `crates/omni-scene/src/*`, ADRs, acceptance docs | — |
+
+One build at a time per worktree; parity runs use a frozen library copy and their own `CARGO_TARGET_DIR`.
