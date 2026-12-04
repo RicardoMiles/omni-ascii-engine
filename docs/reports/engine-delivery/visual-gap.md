@@ -44,7 +44,27 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 | Composition | Uncropped house, terrace and lamp in one default view; named views frame house, terrace, lamp-door and characters | Large dark margins around the diamond-shaped ground |
 | Continuous stability | Pan tiles shift one cell per frame with static surfaces keeping their glyphs; zoom tiles step evenly | mp4 playback not reviewed by the integrator; supervisor review needed |
 
-F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+F2 was UNVERIFIED when written; the supervisor's 2026-12-04 comparison made it FAIL for demo-vq-6 (see the top section).
+
+## F2 = FAIL for demo-vq-6 (c00234c): supervisor comparison, 2026-12-04 08:00 London
+Source: `morning-2026-12-04/README.md` (Codex supervisor reopened the reference
+and viewed R11's `full-lantern-lane`, `full-hill-corner` and `character-f90`).
+The R12 review (`r12-review.md`, R12-1) confirms the engine-side gaps. F2 is
+**FAIL** for demo-vq-6, not "waiting for the supervisor".
+
+| Dimension | Observed gap (supervisor) | Suggested focus (supervisor) | Slice on it |
+|---|---|---|---|
+| Character silhouette | Hat, coat, lantern, staff and legs readable; torso and limbs read as assembled blocks; the reference has curved volumes and finer outline | Tapered torso/coat hem, rounded brim, shoulder/hand/boot shapes and separation, same schema | content6 (merged fd8cc59): flared coat with hem/front trim, slit, folds, shoulder caps, round boots, cuffs/thumbs, round brim, dented crown |
+| Material and form | Large fields of repeated `X`, `A/v` and stripe glyphs flatten coat and roof | Bounded per-cell coverage/orientation, object-space material scale, authored folds/trim | content6: coat `X` rows → strand ramp `.:;!(){`, graded slate courses; core6 (not merged): form/tone shading, object-frame marks |
+| Architecture/composition | Roofs dominate both layouts; house/figure/ground hierarchy weak; wall/roof masses merge | Reduce roof dominance; separate eaves, arches, openings, rails | content6: pitch 30, lower ridge, roof/wall 0.71 → 0.59 (lane), 0.83 → 0.69 (hill); content8 (merged cd76aa5): house -X wall stone band, courses, posts, shuttered windows, planters; house gap 14 → 26 cols |
+| Lighting | Warm windows and pools visible; figures flat colour blocks with weak edge separation | Directional form shading and figure/background separation; the 8-light cap is a constraint, not an exemption | core6 (not merged): light budget 32 total, 8 per hit, form shading |
+| Animation | Walking poses differ; whole-cell stepping documented | Judge gait, foot contact, arm/lantern motion and stepping in playback | none yet; open |
+
+Also open from the R12 review: R12-5, hill-corner house-b's turned side wall is
+a large flat `#`/`*` field and the houses touch at the lower walls (content8
+adds the stone band, courses, posts, shutters and planters and widens the gap;
+not yet viewed by the supervisor). Figures measured 50–75 luma darker than
+their 3-cell ring at c00234c (`r12-review.md`).
 
 ## R11 integrator observations — build c00234c (demo-vq-6), viewed 2026-12-04 07:40–07:51 UTC
 Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r11-evidence/README.md`.
@@ -67,7 +87,7 @@ Observer: integrator chat-17 (not the supervisor). Engine output only, not a ref
 | R10-7 | partly: lantern flame warm in `character` and `square`; in the `lamplighter` view the chest block still reads grey |
 | new | no warm rim on figures: lantern-lane is at the 8-light cap (hill-corner uses 7); a material rim needs core work |
 
-F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+F2 was UNVERIFIED when written; the supervisor's 2026-12-04 comparison made it FAIL for demo-vq-6 (see the top section).
 
 ## R9 integrator observations — build 16fd8c9 (demo-vq-5), viewed 2026-12-04 04:45–05:09 UTC
 Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r9-evidence/README.md`.
@@ -81,7 +101,7 @@ Observer: integrator chat-17 (not the supervisor). Engine output only, not a ref
 | Composition | Full views show the whole house or both houses, nothing clipped | Large dark empty areas: top sky in full views, lower right in zoom tiles, upper right in `terrace` |
 | Stability | Pan x / pan y residue median 35 / 36; no thin-post flip seen on pan y; walker body, shadow and light move together (R8-1 addressed) | mp4 not played; supervisor review needed |
 
-F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+F2 was UNVERIFIED when written; the supervisor's 2026-12-04 comparison made it FAIL for demo-vq-6 (see the top section).
 
 ### Open F2 gaps from the R10 review (at demo-vq-5, `r10-review.md`)
 | ID | Gap | Where |
@@ -105,7 +125,7 @@ Observer: integrator chat-17 (not the supervisor). Engine output only, not a ref
 | Composition | Ground fills the frame; no black margins | — |
 | Stability | Pan y residue median 36 cells (walker), as pan x; zoom tiles step evenly | mp4 not played; supervisor review needed |
 
-F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+F2 was UNVERIFIED when written; the supervisor's 2026-12-04 comparison made it FAIL for demo-vq-6 (see the top section).
 
 ### Known motion trait at demo-vq-4 (R8 review R8-1)
 The walker is drawn on whole cells (core4 figure snap). At the default camera it

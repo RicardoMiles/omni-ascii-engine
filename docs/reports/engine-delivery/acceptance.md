@@ -4,6 +4,9 @@ Written by the integrator (Kiro Crew chat-17, claude-opus-5.5), 2026-12-03
 (time = this file's commit time). This is the integrator's claim; an independent reviewer checks it
 next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 
+- **Latest tag:** `demo-vq-7` → `77dbb2c95a48aaf45e75bb532297196b8d7e67ec` (R12; see
+  "R12" below). F1, F4–F6 cite R12 runs there; the visual rows below still
+  describe demo-vq-6 unless marked R12.
 - **Build judged:** `c00234cfb772bc277248053c54ea89dfe6324f5c`, annotated tag
   `demo-vq-6` (R11, 2026-12-04; see "R11" below). Before it: `16fd8c9`, tag
   `demo-vq-5` (R9). The earlier stable tags `demo-vq-1` → `3c98384`,
@@ -25,12 +28,12 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 | ID | Status |
 |---|---|
 | F1 Rust native-character engine | PASS |
-| F2 Visual quality comparable to reference | UNVERIFIED |
-| F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input on new layouts unverified) |
+| F2 Visual quality comparable to reference | **FAIL** for demo-vq-6 (supervisor's real comparison, 2026-12-04; R12-1) |
+| F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input on the integrated build unverified; candidate-bundle observations only) |
 | F4 C++ binding | PASS |
 | F5 Python package | PASS |
 | F6 Rust/C++/Python consistency | PASS |
-| F7 Integrated stable version verified per dimension | UNVERIFIED (correctness/release PASS; continuous viewing and real input open) |
+| F7 Integrated stable version verified per dimension | UNVERIFIED (correctness/release PASS; visual FAIL via F2; mp4 playable with motion seen, no no-flicker pass; real input open) |
 | F8 Delivery recorded, stable demo available | PASS (tags and delivery branch on origin; origin main fast-forward optional) |
 
 ## F1 — Rust native-character engine: PASS
@@ -51,7 +54,20 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   (output in `docs/reports/visual-quality-prototype/probes/`) and
   `examples/render_scene.rs`.
 
-## F2 — Visual quality comparable to reference: UNVERIFIED
+## F2 — Visual quality comparable to reference: FAIL (demo-vq-6)
+- **2026-12-04 supervisor comparison:** the supervisor reopened the reference
+  and viewed R11's `full-lantern-lane`, `full-hill-corner` and
+  `views-lantern-lane/character-f90`: **NOT PASSED**
+  (`morning-2026-12-04/README.md`). The R12 review confirms the engine-side
+  gaps (`r12-review.md`, R12-1). So F2 is **FAIL** for demo-vq-6, not
+  UNVERIFIED. The five gap rows (character silhouette, material and form,
+  architecture/composition, lighting, animation) and the slice working on
+  each are in `visual-gap.md`, "F2 = FAIL for demo-vq-6".
+- Since then on main: content6 (fd8cc59: figure form, strand coat material,
+  graded slate, lower roof share) and content8 (cd76aa5: house side wall
+  broken up, wider house gap). core6 (form shading, light budget) is not
+  merged yet. Nobody has compared these with the reference; F2 stays FAIL
+  until a new comparison says otherwise.
 - The supervisor viewed the reference: `visual-gap.md`.
 - The integrator viewed this build: `r3-evidence/README.md`, which also says
   which files were opened. The integrator's notes are in `visual-gap.md`
@@ -78,8 +94,7 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   observations" in `visual-gap.md`. Gaps the R8 review lists: whole-cell walker
   steps (R8-1), oversized hats with no head or face (R8-2), roofs dominate and the
   hill-corner houses merge (R8-3), faint ground pools (R8-6).
-- No new-build comparison against the reference has been made yet. F2 stays
-  UNVERIFIED until the supervisor does it.
+- (Superseded 2026-12-04: the supervisor's comparison made F2 FAIL, see the top of this section.)
 
 ## F3 — Reusable assets, two layouts, fixed oblique pan/zoom/reset: UNVERIFIED
 **Engineering: PASS**
@@ -95,7 +110,26 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 - Pan, zoom and reset paths are tested by scripts: `dense-lantern-lane.mp4`
   (input script) and the desktop tests.
 
-**Real input:** quoted only from the supervisor's observation on the native
+**Real input on the new layouts: UNVERIFIED.**
+- Morning check (2026-12-04): automation attach to the new-layout `.app`
+  timed out twice, so keyboard, wheel, resize, controlled movement and Esc
+  were not tested (`morning-2026-12-04/README.md`).
+- display2 (merged a3b1b3f, 242f833, 39eec66): per-build bundle id
+  `dev.omni-ascii-engine.<scene>.g<sha>`; slow v2 frames now leave the main
+  thread idle between redraws (the likely attach cause). Diagnosis in
+  `r12-display/README.md`.
+- Candidate-bundle evidence only (supervisor via CUA, about 09:15 UTC, on
+  `Omni hill-corner c3e4f89.app` built from `wt/vq-display2` before content6;
+  `r12-display/README.md` follow-up): attach succeeded; Right arrow pans
+  (observed); wheel down 2 pages then `-` twice shrinks to a tiny centre view
+  (observed, the two not isolated); `R` restores the default (observed);
+  Escape exits (observed). Still UNVERIFIED: wheel alone, `-` alone, drag
+  resize, IJKL movement, and every check on the integrated build. This is not
+  a PASS for the integrated build.
+- Integrated build ready for the supervisor's attach test: see "R12" below
+  for the `.app` path, executable sha256, bundle id and commit.
+
+**Old courtyard results (do not count for the new layouts):** quoted only from the supervisor's observation on the native
 .app (courtyard scene, display build 8a9f497):
 - arrow-key pan: PASS as observed
 - `=` zoom ×2: PASS as observed
@@ -116,6 +150,16 @@ V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
   65a8108: `r7-evidence/bindings-19ad5f6/run.txt` (reproduced by the R8 review),
   `r5-evidence/bindings-e1c13b9/run.txt`,
   `r3-evidence/bindings-65a8108/run.txt`.
+- **Frozen library (R12-3, fc78ebe):** cargo gives `libomni_ffi.dylib` the
+  install name `target/release/deps/libomni_ffi.dylib`, so before R12 the C++
+  programs loaded that path and a concurrent rebuild could remove it (the
+  morning dyld abort, `morning-2026-12-04/parallel-dylib-failure.log`).
+  `build.sh` now copies the library to `$OMNI_FROZEN_LIB_DIR` (default
+  `target/cpp/lib`), sets its id to `@rpath/libomni_ffi.dylib`, re-signs it,
+  and links with an rpath to that copy. `otool -D` on the copy and `otool -L`
+  on `test_omni`, `c_smoke`, `scene_example` show `@rpath/libomni_ffi.dylib`.
+  With both `target/release` copies removed, `test_omni`, `parity.sh` and the
+  Python example still ran (`r12-evidence/frozen-lib-removed-target.txt`).
 - **ABI:** version 1. The `OmniCell` size and offsets are checked.
 - **Limit (R4 review F4):** `build.sh` runs `test_omni` and `c_smoke` on
   `assets/scenes/spatial-test.json` (v1) only. The C++ path on v2 scenes
@@ -139,6 +183,13 @@ V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
   (reproduced by the R8 review), `r5-evidence/bindings-e1c13b9/run.txt`,
   `r3-evidence/bindings-65a8108/run.txt`.
 - **Example:** `bindings/python/examples/run_scene.py`, outputs in `python/<scene>/`.
+- **Python 3.9 (R12-2, R12-7; fixed in fc78ebe):** at c00234c the example
+  failed on the system CPython 3.9.6 (`Path.write_text(newline=)` is 3.10+;
+  `pyproject.toml` says `>=3.9`). It now writes with `open(newline="")`. New
+  `tests/test_example.py` runs the example as a script under the test
+  interpreter (lantern-lane, `--light lamp-door`) and checks every frame file.
+  It fails on 3.9.6 before the fix and passes after; 35 tests OK on 3.9.6 and
+  3.12.8 (`r12-evidence/python39-*.txt`, `python312-tests.txt`).
 
 ## F6 — Rust/C++/Python consistency: PASS
 The check is `bindings/python/parity3.sh <scene> <out> 60`. It
@@ -158,7 +209,7 @@ plus the text.
 | v2-uses fixture lantern | — | all 21 files identical |
 | lantern-lane | `lamp-door` (3) | all 21 files identical |
 | lantern-lane-lamp-blocked | `lamp-door` (3) | all 21 files identical |
-| hill-corner | `lamp-square` (6) | all 21 files identical |
+| hill-corner | `lamp-square` (5; was 6 at 9686cf1, content5 removed a light; R12-4) | all 21 files identical |
 
 **R9, at 16fd8c9 (demo-vq-5), 2026-12-04 04:29:49 UTC**
 (`r9-evidence/bindings-16fd8c9/`):
@@ -215,7 +266,12 @@ The scenario changes the output as expected:
   | hill-corner | `lamp-square` | 6 | all 21 files identical; `ids [36]` | 5070 cells |
   | lantern-lane (default) | — | 0 (`moon`) | all 21 files identical | 21056 cells |
 
-  The six default runs give the same sha256 lines as R9.
+  The six default runs give the same sha256 lines as R9. These counts are at
+  9686cf1; at c00234c the R12 review measured 6222 / 6013 / 6679 / 20473.
+  Scope (R12-6): the binding lamp stage switches one light. `--light lamp-door`
+  turns off `lamp-door` only; `lamp-door-pool` stays on, so this stage is not
+  the same frame as the `lantern-lane-lamp-off` scene (which turns off both;
+  602 glyph cells still differ at the same tick).
 - pan and zoom change cells
 - reset restores the frame
 
@@ -238,6 +294,8 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 |---|---|---|
 | Correctness | PASS | four checks at c00234c: fmt, clippy OK, 249 passed, 0 failed, 1 ignored (`r11-evidence/bindings-c00234c/checks.txt`). Same at 16fd8c9. At 19ad5f6: 247 passed (reproduced by R8) |
 | Release build | PASS | same |
+| Visual: continuous playback (morning check, c00234c) | UNVERIFIED (mp4 playable, motion visible; **not** a no-flicker pass) | The supervisor played `r11-evidence/out/dense-lantern-lane.mp4` in QuickTime from 0 to its 12 s end and replayed from 4 s: character pose/position and camera translation visibly change (`morning-2026-12-04/README.md`). Sampled screenshots only; the close-character movie and every transition were not reviewed; flicker, judder and gait are not judged. |
+| Real input, integrated build | UNVERIFIED | candidate-bundle observations only (F3); integrated `.app` ready for the supervisor's attach test ("R12" below) |
 | Visual: full view, assets, character close-ups (R11, build judged) | UNVERIFIED (captured; integrator viewed) | `r11-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`). Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The staff stands beside the walker's coat; the hill-corner figures are larger and no eave touches the frame edge. Quality judgement stays under F2. |
 | Visual: ≥10 s continuous sequence (R11, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r11-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Opened all six consecutive tiles. Residue after undoing the shift: pan x median 31 (R9 35), pan y median 25.5 (R9 36), max 288/244. The walker still moves in whole cells (9 jumps of 168–216 cells in ticks 101–130; 21–42 cells between jumps). Numbers on c00234c (R10 review scripts `r10_coat.py`, `r10_thin.py` rerun at 07:54 UTC; content5 renumbered the walker `wanderer` to entity 60, the door lamp stays entity 25): red-coat glyph change 4.4 % per frame raw, 4.3 % after the whole-cell shift (16fd8c9: 6.2 % / 5.8 %); 0 far cells change; door lamp post 3–4 cells wide above the base at every zoom step k=0..12, widest cage row 14 → 15 → 16 one cell at a time. |
 | Visual (R9, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r9-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`) and R7's `full-hill-corner` for comparison. Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The hill-corner houses now stand apart with a gap and a tree; in R7 they formed one roof mass. Quality judgement stays under F2. |
@@ -252,7 +310,8 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 
 ## F8 — Delivery recorded, stable demo available: PASS
 **Recorded:**
-- tags `demo-vq-1` to `demo-vq-6` with index `demo-index.md`
+- tags `demo-vq-1` to `demo-vq-7` with index `demo-index.md`
+- `r12-evidence/README.md` (R12 evidence)
 - `r11-evidence/README.md` (R11 media index)
 - `r9-evidence/README.md` (R9 media index)
 - `r7-evidence/README.md` (R7 media index)
@@ -313,6 +372,32 @@ Independent review: `r4-review.md` (chat-24). Changes applied:
 - stale `#[ignore]` removed (F1-1)
 
 The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
+
+## R12 — demo-vq-7 (77dbb2c)
+Tag `demo-vq-7` (tag object 33c4786) → 77dbb2c; demo-vq-6 unchanged as the fallback.
+Merged in series on main after the morning review (42f1eba), the coordination
+docs (5e90c4e) and the bindings fix (fc78ebe): display2 as a3b1b3f, 242f833,
+39eec66; content6 as fd8cc59; content8 as af5aead + cd76aa5 (its merge of
+content6 not replayed); core6 as 0101a8c + 77dbb2c (form shading, depth-break
+outlines, orientation marks in the object frame, 32 lights with the 8 strongest
+per hit). Evidence: `r12-evidence/README.md`. Review: `r12-review.md`.
+
+| Item | R12 result at 77dbb2c |
+|---|---|
+| F1 checks | fmt OK, clippy OK, **255 passed, 0 failed, 1 ignored**, release OK; v1 courtyard PNG byte-identical (`r12-evidence/checks-77dbb2c.txt`) |
+| F4 C++ | `build.sh` 14460 checks, 0 failures in every parity run, on a frozen `@rpath` library copy (R12-3) |
+| F5 Python | 35 tests OK on 3.9.6 and 3.12.8; the example runs end to end on 3.9 (R12-2, R12-7) |
+| F6 parity | all identical on six default scenes, three `--light` runs and `case-b-static` (21 files each, spatial-test 15), frozen library sha256 f6222d32…a86c (`r12-evidence/bindings-77dbb2c/run.txt`) |
+| F2 | **FAIL** for demo-vq-6 (supervisor). At 77dbb2c the integrator saw smaller roofs, shaped coats and a broken-up side wall, but a darker frame; no reference comparison yet |
+| F3 / F7 real input | UNVERIFIED. Integrated `.app` ready for the supervisor's attach test (below) |
+| Core6 note | its own probe: walker (entity 60) red-coat glyph change per frame rose 4.6 % → 5.3 %, after the whole-cell shift 6.7 % → 7.4 % (`probes/r12/README.md`) |
+| Performance | NOT MEASURED |
+
+**Integrated `.app` for the supervisor's attach test (built 10:26 UTC at 77dbb2c):**
+- path: `/Users/puhonghan/Desktop/omni-ascii-engine/target/macos/Omni hill-corner 77dbb2c.app`
+- executable `Contents/MacOS/omni-desktop` sha256 `e9edfbe1cf0d2817db238200ce44d90f65635d7e4533d4d2f6615276f731bb17` (after ad-hoc signing; `codesign --verify --deep` OK)
+- bundle id `dev.omni-ascii-engine.hill-corner.g77dbb2c`; default scene hill-corner
+- main commit `77dbb2c95a48aaf45e75bb532297196b8d7e67ec`
 
 ## R11 — demo-vq-6 (c00234c)
 Merged in series on main after the R10 fixes (eb2978a review, 9686cf1

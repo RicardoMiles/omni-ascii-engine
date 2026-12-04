@@ -62,7 +62,7 @@ scene's `lights` array, whose order is the ABI light index. The default stays
 |---|---|---|---|
 | lantern-lane | `lamp-door` | 3 | all 21 files identical |
 | lantern-lane-lamp-blocked | `lamp-door` | 3 | all 21 files identical |
-| hill-corner | `lamp-square` | 6 | all 21 files identical (hill-corner has no `lamp-door`) |
+| hill-corner | `lamp-square` | 5 | all 21 files identical (hill-corner has no `lamp-door`). Correction (R12-4): index 5 at c00234c (`effects` header `light5`); it was 6 at 9686cf1 |
 
 Cell counts per stage are in `bindings-c00234c/effects-*.txt`.
 

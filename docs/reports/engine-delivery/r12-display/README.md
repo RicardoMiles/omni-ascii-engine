@@ -84,3 +84,24 @@ investigated.
   the only cause.
 - Real keyboard, mouse wheel, drag-resize, controlled movement and Esc on the new
   scenes: UNVERIFIED until the supervisor tests.
+
+## Follow-up: supervisor real-UI check (Codex via CUA, about 09:15 UTC 2026-12-04)
+Recorded on main by the integrator (chat-17) from the supervisor's message; the
+display worker is closed. Observations are the supervisor's, not the integrator's.
+
+- Bundle: `/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/vq-display2/.local/target/macos/Omni hill-corner c3e4f89.app`
+  (built from `wt/vq-display2` at c3e4f89, before content6). Attach succeeded this
+  time, with no timeout; screenshots were viewed.
+
+| Input | Result |
+|---|---|
+| Right arrow | the composition pans sideways (observed) |
+| Wheel down 2 pages, then `-` twice | the scene shrinks to a tiny centre view (observed). Wheel and `-` were not isolated, so each alone is still UNVERIFIED; zoom feel not judged |
+| `R` | default composition restored (observed) |
+| Escape | the process exits; AX then returned procNotFound (observed) |
+| Wheel alone, `-` alone, drag resize, IJKL controlled movement | UNVERIFIED |
+| Any check on the newly integrated build | UNVERIFIED |
+
+The picture is the old pre-content6 look (X coat, big roofs). It is not evidence
+for the R12 visual fixes. This is candidate-bundle evidence only, not a PASS for
+the integrated build.

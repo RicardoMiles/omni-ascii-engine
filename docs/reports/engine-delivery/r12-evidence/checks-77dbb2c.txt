@@ -1,0 +1,7 @@
+merge.sh at 77dbb2c (core6 977dde7 + b30b8dc cherry-picked as 0101a8c + 77dbb2c), 2026-12-04T10:26:48Z
+FMT_OK
+CLIPPY_OK
+TESTS passed 255 failed 0 ignored 1
+RELEASE_OK
+PY OK
+v1 courtyard --dump-png byte-identical to the pre-round-2 smoke PNG (cmp)

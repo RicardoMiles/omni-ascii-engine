@@ -214,3 +214,24 @@ London; integration continues unattended; no auto-submission; repo stays private
   Python 34 OK; v1 courtyard PNG identical.
 - 07:52:08 (tagger date) — annotated tag `demo-vq-6` (c9dead7) → c00234c. demo-vq-1..5 unchanged.
 - 07:54 — F7 coat and thin-part numbers on c00234c with the R10 review scripts (walker entity 60, door lamp 25).
+
+### R12 (engine-delivery), integrator chat-17 — real UTC times
+- 08:12:05 — item start. 08:13:32 42f1eba supervisor morning review committed as written (logs force-added; `*.log` is ignored).
+- 08:16–08:26 — Python 3.9 example fix and `test_example.py` (fails on 3.9.6 before, passes after); frozen-library
+  `build.sh`/`parity3.sh`; parity with both `target/release` libraries removed still identical.
+- 08:31:42–08:53:42 — parity at 42f1eba on the frozen library: nine runs identical.
+- 08:57:08 — 5e90c4e coordination docs (supervisor handover); fc78ebe bindings fix.
+- 08:57:52 (commit time) — display2 merged as a3b1b3f, 242f833, 39eec66; 250 passed.
+- 09:01:52 (commit time) — content6 2b1359d merged as fd8cc59; fmt, clippy OK; 250 passed, 1 ignored; release OK;
+  Python 35 OK; v1 courtyard PNG identical. 09:12:05–09:36:14 parity on fd8cc59: nine runs identical.
+- 09:37:06 — `scripts/bundle-macos.sh` at fd8cc59 (superseded by the cd76aa5 bundle).
+- 09:47:00 / 09:47:12 (commit times) — content8 merged as af5aead (d80523f) + cd76aa5 (2ea5368); the 889a193 merge
+  of content6 was not replayed (content6 already on main; assets tree equal to 889a193 after af5aead). fmt, clippy OK;
+  250 passed, 1 ignored; release OK; Python OK; v1 PNG identical.
+- 09:52:13 — parity at cd76aa5 on the frozen library, nine runs plus case-b-static.
+- 10:12:22 (commit time) — core6 977dde7, b30b8dc merged as 0101a8c, 77dbb2c; fmt, clippy OK; 255 passed, 0 failed,
+  1 ignored; release OK; Python OK; v1 courtyard PNG identical.
+- 10:26 — `.app` built at 77dbb2c (bundle id dev.omni-ascii-engine.hill-corner.g77dbb2c).
+- 10:26:55–10:55:35 — parity at 77dbb2c, frozen library: ten runs identical incl. case-b-static.
+- 10:27–10:37 — named views and case-b still rendered; opened lantern-lane full and character, hill-corner full.
+- 10:56:13 (tagger date) — annotated tag `demo-vq-7` (33c4786) → 77dbb2c. demo-vq-1..6 unchanged.

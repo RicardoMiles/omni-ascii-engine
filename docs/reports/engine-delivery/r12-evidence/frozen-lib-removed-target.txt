@@ -1,0 +1,10 @@
+2026-12-04T08:22:49Z
+42f1eba
+build.sh exit 0
+removed: ls: target/release/deps/libomni_ffi.dylib: No such file or directory ls: target/release/libomni_ffi.dylib: No such file or directory 
+14460 checks, 0 failures
+test_omni exit 0
+parity.sh exit 0 RESULT: all frames identical
+run_scene.py (3.9) exit 0
+python vs rust: 21 files, 0 differ
+2026-12-04T08:25:45Z

@@ -1,0 +1,10 @@
+FMT_OK
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+CLIPPY_OK
+TESTS passed 250 failed 0 ignored 1
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.16s
+RELEASE_OK
+PY Ran 35 tests in 61.886s
+PY 
+PY OK
+DONE
