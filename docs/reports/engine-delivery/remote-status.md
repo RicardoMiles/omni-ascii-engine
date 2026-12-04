@@ -186,3 +186,39 @@ Meaning: `demo-vq-6` (tag object c9dead7 → c00234c) and `delivery/demo-vq-6` a
 with the R11 evidence and acceptance) are on origin. No force; demo-vq-1..5 unchanged; origin
 `main` still 52da712. Checkout: `git fetch origin tag demo-vq-6 && git checkout demo-vq-6`.
 This record itself is a later local commit and is not on origin.
+
+## R12 push — 2026-12-04 (integrator chat-17)
+Finished 2026-12-04T10:57:35Z from `/Users/puhonghan/Desktop/omni-ascii-engine`: main pushed as non-main branch
+`delivery/demo-vq-7` with tag `demo-vq-7`, exit 0, no force (`[new branch] main -> delivery/demo-vq-7`,
+`[new tag] demo-vq-7 -> demo-vq-7`).
+
+`git ls-remote origin` at 2026-12-04T10:57:35Z:
+
+```
+52da71200a8dc8c248261e37a6267f54fdf821aa	HEAD
+b4c9b79b42d1bbd1346d59972ff457c563e736c3	refs/heads/delivery/demo-vq-2
+50567edf38b81c0db7bcabbf16ce904c0c14c526	refs/heads/delivery/demo-vq-3
+9a20160c720cffce555897391db22567573b3115	refs/heads/delivery/demo-vq-4
+4fb65aa0ca8f46f2d44ce1b284d575fab6fac782	refs/heads/delivery/demo-vq-5
+6c52a7617212377ff82c0c93e2b82127e477e4e2	refs/heads/delivery/demo-vq-6
+726acaf0afad270bd3133c57e8d38bd9fe31875f	refs/heads/delivery/demo-vq-7
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/integration
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/main
+c7f87b7d6f65247d6dda679c8cc7a886cf5f7e7e	refs/tags/demo-vq-1
+3c983847cc32c1eaa139057490f38836befee8f9	refs/tags/demo-vq-1^{}
+be40a61520936f81d80101ad2996421330e3dde0	refs/tags/demo-vq-2
+65a8108ab99a2ff6728482c1c427307f024d4dbb	refs/tags/demo-vq-2^{}
+41c28d289b12eccb978b1f335904bde86d595031	refs/tags/demo-vq-3
+e1c13b9ff82e8f9aff0b80e10af5ff9c1ea9c024	refs/tags/demo-vq-3^{}
+525f57d9980df78a448bb080dda3c56ec9bbf8f9	refs/tags/demo-vq-4
+19ad5f62c48ff6b4cdd313467f805d759b7a5983	refs/tags/demo-vq-4^{}
+8f7040edbc3313e03d7707c1385fe73eb00bdd43	refs/tags/demo-vq-5
+16fd8c926193baa48b320f835a2d66a49fb460c9	refs/tags/demo-vq-5^{}
+c9dead7b5a010be9a23f899ee4dee7153d506c61	refs/tags/demo-vq-6
+c00234cfb772bc277248053c54ea89dfe6324f5c	refs/tags/demo-vq-6^{}
+33c47864760af5105e999ec0a77fd498b7a92516	refs/tags/demo-vq-7
+77dbb2c95a48aaf45e75bb532297196b8d7e67ec	refs/tags/demo-vq-7^{}
+```
+
+Meaning: `demo-vq-7` (tag object 33c4786 → 77dbb2c) and `delivery/demo-vq-7` at 726acaf are on origin.
+demo-vq-1..6 unchanged; origin `main` still 52da712. This record is a later local commit.
