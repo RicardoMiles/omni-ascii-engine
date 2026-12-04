@@ -52,13 +52,23 @@ Observer: integrator chat-17 (not the supervisor). Engine output only, not a ref
 | Dimension | Current build observed | Remaining gap (integrator view) |
 |---|---|---|
 | Silhouette and detail | Lantern-lane house: two dormers with lit windows, chimney with orange glow cells, shingle roof with ridge lines. Hill-corner: two separate houses with a dark gap and a tree between (R8-3 addressed) | Arch rings and keystones not distinct at the `terrace` zoom |
-| Character | Narrower brims; lit face rows under the hat; red or blue coat, legs in stride, boots, held lantern (R8-2 addressed) | No hands; a thin lamp post crosses the walker in `character` and `lamp-door`; figures small at default zoom |
+| Character | Narrower brims; lit face rows under the hat; red or blue coat, legs in stride, boots, held lantern (R8-2 addressed) | No hands; a vertical bar splits the walker in `character` and `lamp-door` (the R10 review shows it is the walker's own staff, object 45, not a lamp post: R10-2); figures small at default zoom |
 | Material | Shingle v/A roofs, timber planks, brick-rhythm path, hedges with red flowers | Path still mostly `+=-` |
 | Light | Door lamp pool and worn patch on the path; lit wall behind the door lamp; warm square in hill-corner (R8-6 addressed) | Default frame still dark overall |
 | Composition | Full views show the whole house or both houses, nothing clipped | Large dark empty areas: top sky in full views, lower right in zoom tiles, upper right in `terrace` |
 | Stability | Pan x / pan y residue median 35 / 36; no thin-post flip seen on pan y; walker body, shadow and light move together (R8-1 addressed) | mp4 not played; supervisor review needed |
 
 F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+
+### Open F2 gaps from the R10 review (at demo-vq-5, `r10-review.md`)
+| ID | Gap | Where |
+|---|---|---|
+| R10-1 | hill-corner houses were split by zooming out (zoom 15.5 → 13.0): figures about 40 % smaller (wanderer 245 → 146 cells, lamplighter 258 → 156), median fg luma 74 → 61, top ~18 % empty sky, both outer eaves touch the frame edge | `assets/scenes/hill-corner.json` camera and house layout |
+| R10-2 | the vertical bar through the walker's coat is its own `staff` part (object 45), drawn down the body's centre line; it splits the torso in `character`, `lamp-door` and `close-60-65`. R9 notes called it a lamp post | character asset (`characters.json`) |
+| R10-3 | lantern-lane roof still the largest plane (house 26.9 % of cells); small dormers (~6 cells); empty upper-left in `house`, upper-right in `terrace`, lower-right in zoom frames | lantern-lane layout and house asset |
+| R10-7 | the lamplighter's held lantern reads grey-white, while post lamp heads and the walker's lantern are warm | lamplighter asset lantern material |
+
+Content5 (`wt/vq-content5`) is working these four. F2 stays UNVERIFIED.
 
 ## R7 integrator observations — build 19ad5f6 (demo-vq-4), viewed 2026-12-04 03:08–03:10 UTC
 Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r7-evidence/README.md`.

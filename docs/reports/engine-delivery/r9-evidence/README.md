@@ -91,6 +91,8 @@ hill-corner roofs as one continuous mass; here they are two houses with a gap.
 Residue after pans is equal or lower, and no pan-y flip of thin posts was seen.
 Remaining visible gaps: large dark empty areas at the zoomed views and in the
 upper part of the full views; arch rings not distinct at the terrace zoom; a
-thin post crossing the walker in the close views. F2 (reference comparison)
+thin post crossing the walker in the close views (correction, R10-2: it is
+the walker's own staff, object 45, drawn down the body's centre line, not a
+lamp post). F2 (reference comparison)
 stays with the supervisor; mp4 playback is left to the supervisor; performance
 NOT MEASURED.

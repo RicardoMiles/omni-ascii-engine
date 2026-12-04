@@ -62,7 +62,8 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   addressed by content4/core5: smaller brims with lit heads and faces (R8-2),
   hill-corner houses apart (R8-3), lamp pools and worn patches (R8-6), shadow
   and body light move with the snapped walker (R8-1). Still visible: large dark
-  empty areas in zoomed and full views, a thin post crossing the walker in close views.
+  empty areas in zoomed and full views, the walker's own staff splitting its body in close views (R10-2;
+  first written as "a thin post").
 - R7 (demo-vq-4): `r7-evidence/README.md` and "R7 integrator
   observations" in `visual-gap.md`. Gaps the R8 review lists: whole-cell walker
   steps (R8-1), oversized hats with no head or face (R8-2), roofs dominate and the
@@ -175,7 +176,19 @@ identical, spatial-test all 15 (`r3-evidence/bindings-65a8108/`).
 Cell-change effects for each stage are in `effects-*.txt`.
 
 The scenario changes the output as expected:
-- lamp off and on change cells
+- light 0 off and on change cells. In lantern-lane and hill-corner light 0 is
+  `moon`, so the default lamp stages switch the moon, not a lamp (R10-5). The
+  binding scripts now take `--light <index|id>` (9686cf1). Runs with it, all
+  three languages identical per cell (`r11-evidence/bindings-9686cf1/`, 06:15–06:35 UTC):
+
+  | Scene | `--light` | Index | Result | moved → lamp-off |
+  |---|---|---|---|---|
+  | lantern-lane | `lamp-door` | 3 | all 21 files identical; lamp-on = moved | 7116 cells |
+  | lantern-lane-lamp-blocked | `lamp-door` | 3 | all 21 files identical; lamp-on = moved | 6864 cells |
+  | hill-corner | `lamp-square` | 6 | all 21 files identical; `ids [36]` | 5070 cells |
+  | lantern-lane (default) | — | 0 (`moon`) | all 21 files identical | 21056 cells |
+
+  The six default runs give the same sha256 lines as R9.
 - pan and zoom change cells
 - reset restores the frame
 
@@ -198,7 +211,7 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 | Correctness | PASS | four checks at 16fd8c9: fmt, clippy OK, 249 passed, 0 failed, 1 ignored (execution log). At 19ad5f6: 247 passed (reproduced by R8) |
 | Release build | PASS | same |
 | Visual: full view, assets, character close-ups (R9, build judged) | UNVERIFIED (captured; integrator viewed) | `r9-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`) and R7's `full-hill-corner` for comparison. Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The hill-corner houses now stand apart with a gap and a tree; in R7 they formed one roof mass. Quality judgement stays under F2. |
-| Visual: ≥10 s continuous sequence (R9, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r9-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Opened all six consecutive tiles (walk, pan x, pan y, zoom in, zoom out, close). Residue after undoing the shift: pan x median 35 (R7 36), pan y median 36 (R7 36), max 254/227. No thin-post light/dark flip seen on pan y (core5 test: 3 flips → 0, `probes/r9/README.md`). **R8-1 fixed in core5:** the walker is still drawn on whole cells (9 jumps of 158–197 cells in ticks 101–130), but body, shadow and body light now move in the same frame; held frames change 0–40 cells from other animation and frame 129 changes 0. Core5's own numbers: coat glyph churn median 6.6 % → 5.3 % (entity 43). |
+| Visual: ≥10 s continuous sequence (R9, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r9-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Opened all six consecutive tiles (walk, pan x, pan y, zoom in, zoom out, close). Residue after undoing the shift: pan x median 35 (R7 36), pan y median 36 (R7 36), max 254/227. No thin-post light/dark flip seen on pan y (core5 test: 3 flips → 0, `probes/r9/README.md`). **R8-1 fixed in core5:** the walker is still drawn on whole cells (9 jumps of 158–197 cells in ticks 101–130), but body, shadow and body light now move in the same frame; held frames change 0–40 cells from other animation and frame 129 changes 0. Numbers on 16fd8c9 (R10 review; content4 renumbered the scene: walker `wanderer` entity 45, door lamp entity 25): red-coat glyph change 6.2 % per frame raw, 5.8 % after the whole-cell shift (demo-vq-4: 6.3 % / 4.9 %, so after the shift slightly worse); door lamp post 3 cells wide at every zoom step k=0..12, widest cage row 14 → 16 one cell at a time. Core5's own probe (`probes/r9/README.md`, coat 6.6 % → 5.3 %, entity 43) ran on the pre-content4 base 510b49e, not on the tagged build (R10-4). |
 | Visual (R7, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r7-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: full lantern-lane, `house`, `character`, `lamplighter`, `square`. Opened by the R8 review only: `full-hill-corner`, `lamp-door`, `terrace`, lamp on/off/blocked. Opened by nobody: `houses-f121`, both `full-f121`. The R8 review reproduced all stills and named views byte for byte. Quality judgement stays under F2. |
 | Visual (R7, superseded): ≥10 s continuous sequence | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r7-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Pan-y residue after undoing the shift median 36 cells, same as pan x (R6: 152). Numbers on 19ad5f6 (R8 review, new entity ids): door lamp (entity 23) post 3 cells wide at every zoom step k=0..12, widest cage row 14 → 16 one cell at a time; walker (`wanderer`, entity 43) red-coat glyph change 6.3 % per frame raw, 4.9 % after the whole-cell shift (R6 at e1c13b9: 16.3 %). The R7 probe numbers in `probes/r7/` were measured on a23e941 with old ids (9, 29) (R8-5). **Known motion trait (R8-1):** the walker is drawn on whole cells: it holds 2–4 frames, then jumps one column or row (9 jumps in ticks 101–130), while its shadow and lantern light move smoothly, up to half a cell apart. The supervisor judges this in playback. |
 | Visual (R5, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r5-evidence/README.md` lists every file and whether it was opened. Opened: both full views, lamp-off, named views `house`, `lamp-door`, `terrace`, `character` (lantern-lane), `houses`, `lamplighter` (hill-corner). Not opened: `lamp-on`, `lamp-blocked`, `full-f121` ×2, `square-f121`. The R4 F7-4 crops are gone: the house is whole and the lamp-door view shows the pool with the walker in it. Quality judgement stays under F2. |
@@ -309,6 +322,19 @@ vertical pan, 4 new tests). Media index: `r7-evidence/README.md`.
 
 Status labels F1–F8 are unchanged by R7: F1, F4, F5, F6, F8 PASS; F2, F3, F7
 UNVERIFIED (real keyboard/mouse on the new layouts and supervisor viewing open).
+
+## R10 review
+Independent review: `r10-review.md` (chat-27, at demo-vq-5). No High findings;
+verdicts match this file. Changes applied:
+- F7 coat and thin-part numbers on 16fd8c9 with ids 45 (walker) and 25 (door
+  lamp): red coat 6.2 % raw, 5.8 % after shift; core5's probe was on 510b49e (R10-4)
+- F6 says the default lamp stage switches light 0 (`moon`); `--light
+  <index|id>` added to the Rust parity test, C++ example, Python example and
+  both parity scripts; parity rerun with `lamp-door` (R10-5, 9686cf1)
+- lamp-off sample test: pool lookup unwrapped, pool on in the base scene,
+  equal light counts (R10-6, 9686cf1)
+- "thin post crossing the walker" corrected to the walker's own staff (R10-2)
+- R10-1, R10-2, R10-3, R10-7 recorded as open F2 gaps in `visual-gap.md`
 
 ## R8 review
 Independent review: `r8-review.md` (chat-26, at demo-vq-4). No High findings;
