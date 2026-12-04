@@ -170,6 +170,11 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 - Origin `main`, `integration` and HEAD are still at `52da712`.
 - The repo stays private and nothing was submitted.
 
+**R5 (2026-12-04T01:12Z):** main pushed as non-main branch `delivery/demo-vq-3`
+with tag `demo-vq-3`, exit 0, no force. `git ls-remote origin` at 01:12:24Z shows
+`refs/tags/demo-vq-3` (→ e1c13b9) and `refs/heads/delivery/demo-vq-3` at 50567ed;
+demo-vq-1, demo-vq-2 and origin `main` (52da712) unchanged. Details in `remote-status.md`.
+
 The R4 reviewer read `git ls-remote origin` again at 23:01:40Z and saw the same
 refs. Local main from b52060c (the remote-status record) onwards is not on
 origin. The tags and `delivery/demo-vq-2` are the reproducible checkout path
