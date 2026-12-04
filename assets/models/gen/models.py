@@ -198,69 +198,80 @@ SURFACES = [
     # is band-limited flat at scene zooms, so the ramp does the mixing)
     # and a higher `dark` (so brightness comes from colour while the tone,
     # and so the glyph, sits mid-ramp and turns with the curve).
-    surface("coat", ".,:;!(/x)X(/xX", "#8a3c24", "#ffc094", STRANDS,
+    surface("coat", ".:;/xX", "#8a3c24", "#ffc094", STRANDS,
             feature=0.09, variation=0.45, seed=41),
     # Coat zones: darker side gores and fold valleys, seams and pocket
     # mouths, so the coat breaks into panels instead of one field.
-    surface("coat-shade", ".,:;!|;!i|", "#4a1a0e", "#f08a5c", STRANDS,
+    surface("coat-shade", ".i", "#4a1a0e", "#f08a5c", STRANDS,
             feature=0.09, variation=0.7, seed=62),
     surface("coat-seam", ".,_|", "#1a0804", "#8a4028", NOISE,
             feature=0.1, variation=0.2, seed=63),
     surface("button", ".oO", "#3a2808", "#ffd070", NOISE,
             feature=0.1, variation=0.1, seed=64, emissive=0.25),
     # Coat edging (hem, front edge, cuffs): pale braid on either coat.
-    surface("coat-trim", ".:-=~=-+", "#2a2010", "#e8d49c", NOISE,
+    surface("coat-trim", ".:-=~", "#2a2010", "#e8d49c", NOISE,
             feature=0.1, variation=0.45, seed=58),
     # Inside of the coat, seen in the front slit.
     surface("coat-lining", " .:;", "#0a0404", "#5a2a20", NOISE,
             feature=0.1, variation=0.2, seed=59),
-    surface("trousers", ".:;!|l!|I", "#10141e", "#9cacd8", NOISE,
+    surface("trousers", ".l", "#10141e", "#9cacd8", NOISE,
             feature=0.2, variation=0.45, seed=42),
-    surface("boots", ".:uUoU", "#140c08", "#906a44", NOISE,
+    surface("boots", ".U", "#140c08", "#906a44", NOISE,
             feature=0.12, variation=0.4, seed=43),
     # Skin keeps a small warm floor (emissive) so heads and hands read on
     # the dark ground away from lamps; the face is a step brighter, as if
     # lit by the held lantern.
     surface("skin", ".:oe", "#5a3020", "#f4c49c", NOISE,
             feature=0.12, variation=0.15, seed=44, emissive=0.2),
-    surface("face", ".:;ocoe", "#6a3a24", "#ffd8b0", NOISE,
+    surface("face", ".:oe", "#6a3a24", "#ffd8b0", NOISE,
             feature=0.08, variation=0.35, seed=56, emissive=0.22),
     # Shadow the brim casts on the brow and eyes (a band across the top of
     # the face), so the face is not one flat lit plate under the hat.
+    # Hair, cheek and hands (content12): dark hair that frames the face; a
+    # brighter, pinker cheek mark; pale mitts so the hands show against the
+    # sleeves and the coat; knee patches in a lighter trouser tone.
+    surface("hair", ".,:;", "#0c0806", "#5a4030", NOISE,
+            feature=0.1, variation=0.1, seed=68),
+    surface("cheek", ".:oO", "#7a4030", "#ffb090", NOISE,
+            feature=0.06, variation=0.1, seed=69, emissive=0.4),
+    surface("glove", ".O", "#5a4a38", "#ffe8c0", NOISE,
+            feature=0.08, variation=0.1, seed=70, emissive=0.3),
+    surface("knee", ".:;l", "#1c2234", "#c4d0f0", NOISE,
+            feature=0.1, variation=0.1, seed=71),
     surface("skin-shade", ".,:", "#1e0e08", "#7a4a34", NOISE,
             feature=0.1, variation=0.2, seed=67),
-    surface("hat-felt", ".-~=+#=+#", "#1a2414", "#a8c47e", NOISE,
+    surface("hat-felt", "-=+#", "#1a2414", "#a8c47e", NOISE,
             feature=0.2, variation=0.45, seed=45),
     # Pale felt edge of the brim: a ring that stays visible on dark ground
     # and against the warm pool (the brim top sits inside it).
-    surface("hat-rim", ".-~=-~=", "#3a3628", "#e8e0c0", NOISE,
+    surface("hat-rim", ".=", "#3a3628", "#e8e0c0", NOISE,
             feature=0.2, variation=0.4, seed=55),
     surface("hat-band", ".-~", "#2a1a08", "#f0b850", NOISE,
             feature=0.1, variation=0.2, seed=46),
     surface("scarf", ".:~s", "#2a2008", "#f0d060", rows(0.06),
             feature=0.1, variation=0.3, seed=47),
-    surface("canvas", ".:=o-=o:", "#1a160c", "#b8aa7c", rows(0.08),
+    surface("canvas", ".:=o", "#1a160c", "#b8aa7c", rows(0.08),
             feature=0.12, variation=0.7, seed=48),
     # Held lantern: a deeper orange than the post-lamp glass, so it reads
     # warm on either figure even far from any lamp (the pale lamp-glass
     # read grey-white on the lamplighter).
     surface("lantern-flame", "+*oO0", "#a04810", "#ffa840", NOISE,
             feature=0.12, variation=0.2, seed=57, emissive=1.0, bg="#5a2806"),
-    surface("staff-wood", ".:!|l|I!", "#1a1008", "#d0a070", NOISE,
-            feature=0.12, variation=0.2, seed=49),
+    surface("staff-wood", ".:!|lI", "#1a1008", "#d0a070", rows(0.22),
+            feature=0.5, variation=0.9, seed=49),
     # Sleeves: darker than the coat and a different ramp, so arms read as
     # separate strokes in front of the body.
-    surface("sleeve", ".,:;=|/=+", "#3a140c", "#f08458", rows(0.1),
+    surface("sleeve", ".=)", "#3a140c", "#f08458", rows(0.1),
             feature=0.2, variation=0.2, seed=53),
-    surface("sleeve-blue", ".,:;=|/=+", "#141c3a", "#88a4f0", rows(0.1),
+    surface("sleeve-blue", ".=)", "#141c3a", "#88a4f0", rows(0.1),
             feature=0.2, variation=0.2, seed=54),
     surface("coat-blue", ".,:;!(/x)X(/xX", "#3c4a76", "#c8dcff", STRANDS,
             feature=0.09, variation=0.45, seed=51),
-    surface("coat-blue-shade", ".,:;!|;!i|", "#1a2444", "#94b0ec", STRANDS,
+    surface("coat-blue-shade", ".:;/i", "#1a2444", "#94b0ec", STRANDS,
             feature=0.09, variation=0.7, seed=65),
     surface("coat-blue-seam", ".,_|", "#060a18", "#3a4a78", NOISE,
             feature=0.1, variation=0.2, seed=66),
-    surface("hat-brown", ".-~=+#=+#", "#24160c", "#c09466", NOISE,
+    surface("hat-brown", "-=#", "#24160c", "#c09466", NOISE,
             feature=0.2, variation=0.45, seed=52),
 ]
 
@@ -700,12 +711,14 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
     parts = [
         # Legs, boot shafts and rounded boots (each leg joint moves all
         # three). Legs are thin and apart so two strokes show below the hem.
-        cyl("leg_l", "trousers", 0.085, 0.4, (0, 0.13, hip - 0.42)),
-        cyl("shaft_l", "boots", 0.095, 0.07, (0, 0.13, 0.2)),
-        ell("boot_l", "boots", (0.16, 0.085, 0.075), (0.06, 0.13, 0.075)),
-        cyl("leg_r", "trousers", 0.085, 0.4, (0, -0.13, hip - 0.42)),
-        cyl("shaft_r", "boots", 0.095, 0.07, (0, -0.13, 0.2)),
-        ell("boot_r", "boots", (0.16, 0.085, 0.075), (0.06, -0.13, 0.075)),
+        cyl("leg_l", "trousers", 0.075, 0.4, (0, 0.17, hip - 0.42)),
+        ell("knee_l", "knee", (0.1, 0.085, 0.07), (0.03, 0.17, 0.62)),
+        cyl("shaft_l", "boots", 0.095, 0.07, (0, 0.17, 0.2)),
+        ell("boot_l", "boots", (0.16, 0.085, 0.075), (0.06, 0.17, 0.075)),
+        cyl("leg_r", "trousers", 0.075, 0.4, (0, -0.17, hip - 0.42)),
+        ell("knee_r", "knee", (0.1, 0.085, 0.07), (0.03, -0.17, 0.62)),
+        cyl("shaft_r", "boots", 0.095, 0.07, (0, -0.17, 0.2)),
+        ell("boot_r", "boots", (0.16, 0.085, 0.075), (0.06, -0.17, 0.075)),
         # Coat: a skirt flaring from a narrow belted waist to a wide hem
         # (cone), a rounder chest above it, and rounded shoulder caps.
         cone("coat_skirt", coat, 0.42, 0.4, (0, 0, 1.18)),
@@ -719,7 +732,6 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         box("buckle", "button", (0.02, 0.05, 0.045), (0.205, 0, 1.25)),
         # Three buttons beside the front edge.
         ell("button0", "button", (0.03, 0.03, 0.03), (0.172, 0.12, 1.4)),
-        ell("button1", "button", (0.03, 0.03, 0.03), (0.185, 0.12, 1.52)),
         ell("button2", "button", (0.03, 0.03, 0.03), (0.159, 0.12, 1.64)),
         # Pale hem band standing just proud of the skirt's lower edge, and
         # the coat's front edge: a thin band that follows the chest curve,
@@ -731,9 +743,6 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         box("slit", "coat-lining", (0.12, 0.04, 0.27), (0.38, 0, 1.01), role="carve"),
         # Bedroll pack on the back (-X), lying along Y.
         cyl("pack", "canvas", 0.08, 0.14, (-0.25, 0, 1.5), (90, 0, 0)),
-        # Two leather straps round the bedroll.
-        cyl("strap0", "boots", 0.088, 0.016, (-0.25, 0.075, 1.5), (90, 0, 0)),
-        cyl("strap1", "boots", 0.088, 0.016, (-0.25, -0.075, 1.5), (90, 0, 0)),
         # Scarf and head.
         cyl("scarf", "scarf", 0.17, 0.06, (0.0, 0, 1.79)),
         box("scarf_tail", "scarf", (0.03, 0.07, 0.16), (0.16, 0.08, 1.62), (0, -10, 0)),
@@ -744,6 +753,11 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         ell("face", "face", (0.08, 0.12, 0.13), (0.13, 0, 1.97)),
         ell("nose", "face", (0.045, 0.035, 0.04), (0.22, 0, 1.98)),
         ell("chin", "skin", (0.07, 0.09, 0.05), (0.12, 0, 1.85)),
+        # Dark hair at the back and sides of the head (shows under the
+        # brim and at the nape), and a lit cheek on each side of the face.
+        ell("hair", "hair", (0.15, 0.16, 0.17), (-0.05, 0, 2.03)),
+        ell("cheek_l", "cheek", (0.04, 0.045, 0.035), (0.185, 0.085, 1.92)),
+        ell("cheek_r", "cheek", (0.04, 0.045, 0.035), (0.185, -0.085, 1.92)),
         ell("brim_shadow", "skin-shade", (0.07, 0.13, 0.05), (0.16, 0, 2.06)),
         # Brimmed hat: a flat ellipsoid brim, so its edge is rounded and
         # its shading turns with the curve (pale rim, felt top inside it),
@@ -757,16 +771,16 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         # clear of the chest; right holds the staff).
         cyl("arm_l", sleeve, 0.085, 0.3, (0, 0.37, sh - 0.31), (8, 0, 0)),
         cyl("cuff_l", "coat-trim", 0.095, 0.035, (0, 0.41, 1.13), (8, 0, 0)),
-        ell("hand_l", "skin", (0.07, 0.06, 0.09), (0, 0.42, 1.03)),
-        ell("thumb_l", "skin", (0.03, 0.025, 0.04), (0.06, 0.4, 1.07)),
+        ell("hand_l", "glove", (0.085, 0.075, 0.1), (0, 0.42, 1.03)),
+        ell("thumb_l", "glove", (0.03, 0.025, 0.04), (0.06, 0.4, 1.07)),
         # Right arm held out to the side; the staff stands in that hand,
         # level with the body (x ≈ 0) and well outside the torso (|y| 0.55),
         # its top leaning out, so from the 45° camera it reads as a stroke
         # beside the figure instead of a line down the coat's middle.
         cyl("arm_r", sleeve, 0.085, 0.3, (0.0, -0.43, sh - 0.3), (-16, -3, 0)),
         cyl("cuff_r", "coat-trim", 0.095, 0.035, (-0.01, -0.51, 1.16), (-16, -3, 0)),
-        ell("hand_r", "skin", (0.07, 0.06, 0.09), (-0.02, -0.52, sh - 0.62)),
-        ell("thumb_r", "skin", (0.03, 0.025, 0.04), (0.05, -0.5, 1.13)),
+        ell("hand_r", "glove", (0.085, 0.075, 0.1), (-0.02, -0.52, sh - 0.62)),
+        ell("thumb_r", "glove", (0.03, 0.025, 0.04), (0.05, -0.5, 1.13)),
         cyl("staff", "staff-wood", 0.045, 1.0, (-0.02, -0.56, 1.08), (7, 0, 0)),
         ell("staff_knob", "staff-wood", (0.07, 0.07, 0.08), (-0.02, -0.69, 2.08)),
         box("staff_hook", "iron", (0.02, 0.1, 0.02), (-0.02, -0.79, 2.0)),
@@ -784,7 +798,7 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
     def skirt_r(z):
         return 0.42 * (1 - (z - 0.78) / 0.8)
 
-    for i, az in enumerate((35, -35, 85, -85, 140, -140, 165, -165)):
+    for i, az in enumerate((35, -35, 85, -85, 165, -165)):
         r = skirt_r(1.0) - 0.01
         a = math.radians(az)
         # The side folds (±85) are in the shade cloth: darker side panels.
@@ -811,9 +825,9 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         "stride": 1.7,
         "bob": 0.08,
         "joints": [
-            {"parts": ["leg_l", "shaft_l", "boot_l"], "pivot": [0, 0.13, hip],
+            {"parts": ["leg_l", "knee_l", "shaft_l", "boot_l"], "pivot": [0, 0.17, hip],
              "axis": [0, 1, 0], "amplitude_deg": 36},
-            {"parts": ["leg_r", "shaft_r", "boot_r"], "pivot": [0, -0.13, hip],
+            {"parts": ["leg_r", "knee_r", "shaft_r", "boot_r"], "pivot": [0, -0.17, hip],
              "axis": [0, 1, 0], "amplitude_deg": 36, "phase": 0.5},
             {"parts": ["arm_l", "cuff_l", "hand_l", "thumb_l"], "pivot": [0, 0.34, sh],
              "axis": [0, 1, 0], "amplitude_deg": 34, "phase": 0.5},

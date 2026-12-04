@@ -325,7 +325,7 @@
   },
   {
    "id": "coat",
-   "ramp": ".,:;!(/x)X(/xX",
+   "ramp": ".:;/xX",
    "dark": "#8a3c24",
    "lit": "#ffc094",
    "bg": "#261c16",
@@ -338,7 +338,7 @@
   },
   {
    "id": "coat-shade",
-   "ramp": ".,:;!|;!i|",
+   "ramp": ".i",
    "dark": "#4a1a0e",
    "lit": "#f08a5c",
    "bg": "#24140d",
@@ -378,7 +378,7 @@
   },
   {
    "id": "coat-trim",
-   "ramp": ".:-=~=-+",
+   "ramp": ".:-=~",
    "dark": "#2a2010",
    "lit": "#e8d49c",
    "bg": "#221f17",
@@ -404,7 +404,7 @@
   },
   {
    "id": "trousers",
-   "ramp": ".:;!|l!|I",
+   "ramp": ".l",
    "dark": "#10141e",
    "lit": "#9cacd8",
    "bg": "#171920",
@@ -417,7 +417,7 @@
   },
   {
    "id": "boots",
-   "ramp": ".:uUoU",
+   "ramp": ".U",
    "dark": "#140c08",
    "lit": "#906a44",
    "bg": "#150f0a",
@@ -444,7 +444,7 @@
   },
   {
    "id": "face",
-   "ramp": ".:;ocoe",
+   "ramp": ".:oe",
    "dark": "#6a3a24",
    "lit": "#ffd8b0",
    "bg": "#26201a",
@@ -455,6 +455,60 @@
    "variation": 0.35,
    "seed": 56,
    "emissive": 0.22
+  },
+  {
+   "id": "hair",
+   "ramp": ".,:;",
+   "dark": "#0c0806",
+   "lit": "#5a4030",
+   "bg": "#0d0907",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 68
+  },
+  {
+   "id": "cheek",
+   "ramp": ".:oO",
+   "dark": "#7a4030",
+   "lit": "#ffb090",
+   "bg": "#261a15",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.06,
+   "variation": 0.1,
+   "seed": 69,
+   "emissive": 0.4
+  },
+  {
+   "id": "glove",
+   "ramp": ".O",
+   "dark": "#5a4a38",
+   "lit": "#ffe8c0",
+   "bg": "#26221c",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.08,
+   "variation": 0.1,
+   "seed": 70,
+   "emissive": 0.3
+  },
+  {
+   "id": "knee",
+   "ramp": ".:;l",
+   "dark": "#1c2234",
+   "lit": "#c4d0f0",
+   "bg": "#1d1f24",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 71
   },
   {
    "id": "skin-shade",
@@ -471,7 +525,7 @@
   },
   {
    "id": "hat-felt",
-   "ramp": ".-~=+#=+#",
+   "ramp": "-=+#",
    "dark": "#1a2414",
    "lit": "#a8c47e",
    "bg": "#191d12",
@@ -484,7 +538,7 @@
   },
   {
    "id": "hat-rim",
-   "ramp": ".-~=-~=",
+   "ramp": ".=",
    "dark": "#3a3628",
    "lit": "#e8e0c0",
    "bg": "#22211c",
@@ -524,7 +578,7 @@
   },
   {
    "id": "canvas",
-   "ramp": ".:=o-=o:",
+   "ramp": ".:=o",
    "dark": "#1a160c",
    "lit": "#b8aa7c",
    "bg": "#1b1912",
@@ -552,20 +606,21 @@
   },
   {
    "id": "staff-wood",
-   "ramp": ".:!|l|I!",
+   "ramp": ".:!|lI",
    "dark": "#1a1008",
    "lit": "#d0a070",
    "bg": "#1f1810",
    "pattern": {
-    "type": "noise"
+    "type": "rows",
+    "period": 0.22
    },
-   "feature": 0.12,
-   "variation": 0.2,
+   "feature": 0.5,
+   "variation": 0.9,
    "seed": 49
   },
   {
    "id": "sleeve",
-   "ramp": ".,:;=|/=+",
+   "ramp": ".=)",
    "dark": "#3a140c",
    "lit": "#f08458",
    "bg": "#24130d",
@@ -579,7 +634,7 @@
   },
   {
    "id": "sleeve-blue",
-   "ramp": ".,:;=|/=+",
+   "ramp": ".=)",
    "dark": "#141c3a",
    "lit": "#88a4f0",
    "bg": "#141824",
@@ -606,7 +661,7 @@
   },
   {
    "id": "coat-blue-shade",
-   "ramp": ".,:;!|;!i|",
+   "ramp": ".:;/i",
    "dark": "#1a2444",
    "lit": "#94b0ec",
    "bg": "#161a23",
@@ -632,7 +687,7 @@
   },
   {
    "id": "hat-brown",
-   "ramp": ".-~=+#=+#",
+   "ramp": "-=#",
    "dark": "#24160c",
    "lit": "#c09466",
    "bg": "#1c160f",

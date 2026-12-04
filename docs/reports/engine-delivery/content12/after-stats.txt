@@ -1,0 +1,13 @@
+# churn (steps 100-106, the content11 measure; 90-150 longer window)
+wanderer churn steps 100-106: 39.5% 6.2% 7.8% 7.8% 43.7% 8.5% mean 18.9%
+wanderer churn steps 90-150: mean 17.1%
+== /tmp/num-lantern-lane.json 240x96 median fg luma 79.2
+  wanderer: cells 321, glyphs 22, top '~' 12%, run 9 '~', patch 14 ')', figure/ring luma 167/156
+== /tmp/num-hill-corner.json 240x96 median fg luma 78.7
+  wanderer: cells 259, glyphs 21, top 'X' 15%, run 8 'X', patch 21 'i', figure/ring luma 181/159
+  lamplighter: cells 269, glyphs 20, top '~' 14%, run 13 '~', patch 22 'i', figure/ring luma 187/181
+== /tmp/c12v2/lantern-lane/character.json 120x60 median fg luma 150.7
+  wanderer: cells 1331, glyphs 24, top 'X' 17%, run 20 '~', patch 105 'X', figure/ring luma 176/158
+== /tmp/c12v2/hill-corner/lamplighter.json 120x60 median fg luma 189.2
+  wanderer: cells 316, glyphs 16, top 'i' 25%, run 10 'i', patch 79 'i', figure/ring luma 172/192
+  lamplighter: cells 1368, glyphs 24, top '~' 11%, run 27 '~', patch 105 'i', figure/ring luma 185/181
