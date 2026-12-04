@@ -75,6 +75,9 @@ pub enum CoreError {
     /// Input was sent to an entity whose motion is not `Controlled`.
     #[error("object {0:?} is not controllable")]
     NotControllable(ObjectId),
+    /// A pose target was sent to an entity whose motion is not `Driven`.
+    #[error("object {0:?} is not driven")]
+    NotDriven(ObjectId),
     /// A visual shape or asset is malformed (bad extent, no solid part, bad rotation).
     #[error("invalid shape: {reason}")]
     InvalidShape {

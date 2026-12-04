@@ -32,7 +32,10 @@ pub mod world;
 pub use camera::{Basis, Camera, CameraDesc};
 pub use error::CoreError;
 pub use frame::{Cell, CharacterFrame};
-pub use light::{irradiance, Ambient, PointLight, MAX_LIGHTS, MAX_LIGHTS_PER_HIT, SHADOW_EPSILON};
+pub use light::{
+    irradiance, Ambient, LightMount, PointLight, Spot, MAX_LIGHTS, MAX_LIGHTS_PER_HIT,
+    MAX_SPOT_ANGLE, SHADOW_EPSILON,
+};
 pub use material::{FaceStyle, Material, Palette};
 pub use render::{render, RenderStats};
 pub use rig::{Joint, Pose, WalkCycle, MAX_JOINTS};
@@ -44,4 +47,4 @@ pub use types::{
     Aabb, Face, GridSize, LightId, MaterialId, ObjectId, Ray, Rgb, SurfaceMaterialId, Vec2, Vec3,
     VisualId,
 };
-pub use world::{Entity, EntityDesc, EntityKind, Limits, Motion, World};
+pub use world::{Entity, EntityDesc, EntityKind, EntityPose, Limits, Motion, World, MAX_TURN_RATE};

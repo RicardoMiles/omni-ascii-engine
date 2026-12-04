@@ -9,7 +9,7 @@ use crate::error::CoreError;
 use crate::material::{Material, Palette, MAX_PALETTE};
 use glam::Quat;
 
-use crate::light::{Ambient, PointLight, MAX_LIGHTS};
+use crate::light::{Ambient, LightMount, PointLight, Spot, MAX_LIGHTS};
 use crate::rig::Pose;
 use crate::shading::ProcMaterial;
 use crate::shape::{VisualAsset, VisualInstance, MAX_VISUALS};
@@ -34,6 +34,28 @@ pub const MAX_LABEL_BYTES: usize = 64;
 pub const MAX_WAYPOINTS: usize = 64;
 /// Largest speed (world units per second) any motion may use.
 pub const MAX_SPEED: f32 = 1000.0;
+/// Largest turn rate (radians per second) a [`Motion::Driven`] may use (720°/s).
+pub const MAX_TURN_RATE: f32 = 4.0 * std::f32::consts::PI;
+
+/// Position and heading of an entity (ADR 0007).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct EntityPose {
+    /// Bottom centre of the collision box, world units.
+    pub pos: Vec3,
+    /// Heading about +Z, radians (0 = asset +X along world +X).
+    pub yaw: f32,
+}
+
+impl EntityPose {
+    /// Checks numbers.
+    ///
+    /// # Errors
+    /// [`CoreError::NonFinite`].
+    pub fn validate(&self) -> Result<(), CoreError> {
+        check_vec3("pose.pos", self.pos)?;
+        check_scalar("pose.yaw", self.yaw)
+    }
+}
 
 /// Count limits for one world. Values above [`Limits::HARD`] are rejected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,6 +115,18 @@ pub enum Motion {
         /// World units per second at full input, `0..=MAX_SPEED`.
         speed: f32,
     },
+    /// Moves and turns toward a target pose set by
+    /// [`crate::Simulation::set_pose_target`] (ADR 0007): per step it turns
+    /// by at most `turn_rate · FIXED_DT` (shortest arc), then moves by at
+    /// most `speed · FIXED_DT` toward the target position. The authored box
+    /// is the footprint at heading 0; the collision box is the axis-aligned
+    /// bound of that footprint turned by the heading.
+    Driven {
+        /// Largest speed, world units per second, `0..=MAX_SPEED`.
+        speed: f32,
+        /// Largest turn rate, radians per second, `0..=MAX_TURN_RATE`.
+        turn_rate: f32,
+    },
 }
 
 impl Motion {
@@ -140,6 +174,15 @@ impl Motion {
                 check_speed(*speed)
             }
             Motion::Controlled { speed } => check_speed(*speed),
+            Motion::Driven { speed, turn_rate } => {
+                check_scalar("motion.turn_rate", *turn_rate)?;
+                if !(0.0..=MAX_TURN_RATE).contains(turn_rate) {
+                    return Err(CoreError::OutOfRange {
+                        field: "motion.turn_rate",
+                    });
+                }
+                check_speed(*speed)
+            }
         }
     }
 }
@@ -191,6 +234,14 @@ pub struct World {
     attached: Vec<Option<Attached>>,
     lights: Vec<PointLight>,
     ambient: Ambient,
+    /// Heading per entity (index-aligned with `entities`), radians.
+    headings: Vec<f32>,
+    /// Half-extents of each entity's authored box (its footprint at heading 0).
+    half_extents: Vec<Vec3>,
+    /// Mount per light (index-aligned with `lights`).
+    light_mounts: Vec<Option<LightMount>>,
+    /// Spot cone per light (index-aligned with `lights`).
+    light_spots: Vec<Option<Spot>>,
 }
 
 impl World {
@@ -224,6 +275,10 @@ impl World {
             attached: Vec::new(),
             lights: Vec::new(),
             ambient: Ambient::default(),
+            headings: Vec::new(),
+            half_extents: Vec::new(),
+            light_mounts: Vec::new(),
+            light_spots: Vec::new(),
         })
     }
 
@@ -311,6 +366,8 @@ impl World {
             label: desc.label,
         });
         self.attached.push(None);
+        self.headings.push(0.0);
+        self.half_extents.push((aabb.max - aabb.min) * 0.5);
         self.revision += 1;
         Ok(id)
     }
@@ -378,10 +435,19 @@ impl World {
         check_vec3("visual.offset", instance.offset)?;
         check_scalar("visual.yaw", instance.yaw)?;
         let joints = asset.walk().map_or(0, |w| w.joints.len());
+        let yaw = instance.yaw;
         self.attached[id.index()] = Some(Attached {
             instance,
             pose: Pose::rest(joints),
         });
+        self.headings[id.index()] = yaw;
+        // A driven entity's box turns with its heading from the start.
+        if matches!(self.entities[id.index()].motion, Motion::Driven { .. }) {
+            if let Some(b) = self.turned_box(id, yaw) {
+                self.entities[id.index()].aabb = b;
+            }
+        }
+        self.refresh_light_mounts();
         self.revision += 1;
         Ok(())
     }
@@ -400,6 +466,8 @@ impl World {
         light.validate()?;
         let id = LightId(self.lights.len() as u16);
         self.lights.push(light);
+        self.light_mounts.push(None);
+        self.light_spots.push(None);
         self.revision += 1;
         Ok(id)
     }
@@ -415,8 +483,128 @@ impl World {
             .get_mut(usize::from(id.0))
             .ok_or(CoreError::UnknownLight(id))?;
         *slot = light;
+        self.refresh_light_mounts();
         self.revision += 1;
         Ok(())
+    }
+
+    /// Mounts light `id` on an entity, or unmounts it with `None` (the light
+    /// then stays where it is). Sets the light's position at once.
+    ///
+    /// # Errors
+    /// [`CoreError::UnknownLight`], [`CoreError::UnknownObject`],
+    /// [`CoreError::NonFinite`].
+    pub fn set_light_mount(
+        &mut self,
+        id: LightId,
+        mount: Option<LightMount>,
+    ) -> Result<(), CoreError> {
+        let i = usize::from(id.0);
+        if i >= self.lights.len() {
+            return Err(CoreError::UnknownLight(id));
+        }
+        if let Some(m) = mount {
+            if self.entity(m.parent).is_none() {
+                return Err(CoreError::UnknownObject(m.parent));
+            }
+            check_vec3("mount.offset", m.offset)?;
+        }
+        self.light_mounts[i] = mount;
+        self.refresh_light_mounts();
+        self.revision += 1;
+        Ok(())
+    }
+
+    /// Gives light `id` a spot cone, or makes it a point light with `None`.
+    ///
+    /// # Errors
+    /// [`CoreError::UnknownLight`] or a [`Spot::validate`] error.
+    pub fn set_light_spot(&mut self, id: LightId, spot: Option<Spot>) -> Result<(), CoreError> {
+        let i = usize::from(id.0);
+        if i >= self.lights.len() {
+            return Err(CoreError::UnknownLight(id));
+        }
+        if let Some(s) = spot {
+            s.validate()?;
+        }
+        self.light_spots[i] = spot;
+        self.revision += 1;
+        Ok(())
+    }
+
+    /// Mount of light `id`, if any.
+    pub fn light_mount(&self, id: LightId) -> Option<LightMount> {
+        self.light_mounts.get(usize::from(id.0)).copied().flatten()
+    }
+
+    /// Spot cone of light `id`, if any.
+    pub fn light_spot(&self, id: LightId) -> Option<Spot> {
+        self.light_spots.get(usize::from(id.0)).copied().flatten()
+    }
+
+    /// Spot cone of light index `i` and its world beam axis (unit).
+    pub(crate) fn spot_axis(&self, i: usize) -> Option<(Spot, Vec3)> {
+        let spot = self.light_spots.get(i).copied().flatten()?;
+        let dir = match self.light_mounts.get(i).copied().flatten() {
+            Some(m) => Quat::from_rotation_z(self.headings[m.parent.index()]) * spot.dir,
+            None => spot.dir,
+        };
+        Some((spot, dir.normalize_or_zero()))
+    }
+
+    /// Heading of entity `id` (radians about +Z).
+    pub fn heading(&self, id: ObjectId) -> Option<f32> {
+        self.headings.get(id.index()).copied()
+    }
+
+    /// Position (bottom centre of the collision box) and heading of `id`.
+    pub fn entity_pose(&self, id: ObjectId) -> Option<EntityPose> {
+        let e = self.entity(id)?;
+        Some(EntityPose {
+            pos: bottom_centre(&e.aabb),
+            yaw: self.headings[id.index()],
+        })
+    }
+
+    /// Collision box of entity `id` if its authored footprint were turned to
+    /// `yaw` about the current box centre (axis-aligned bound, ADR 0007).
+    pub(crate) fn turned_box(&self, id: ObjectId, yaw: f32) -> Option<Aabb> {
+        let e = self.entity(id)?;
+        let h = self.half_extents[id.index()];
+        let (s, c) = yaw.sin_cos();
+        let hx = c.abs() * h.x + s.abs() * h.y;
+        let hy = s.abs() * h.x + c.abs() * h.y;
+        let centre = (e.aabb.min + e.aabb.max) * 0.5;
+        let half = Vec3::new(hx, hy, h.z);
+        Some(Aabb {
+            min: centre - half,
+            max: centre + half,
+        })
+    }
+
+    /// Sets entity `id`'s heading and its visual's facing (simulation use).
+    pub(crate) fn set_heading(&mut self, id: ObjectId, yaw: f32) {
+        if let Some(h) = self.headings.get_mut(id.index()) {
+            *h = yaw;
+        }
+        if let Some(Some(a)) = self.attached.get_mut(id.index()) {
+            a.instance.yaw = yaw;
+        }
+        self.revision += 1;
+    }
+
+    /// Moves every mounted light to its parent's current pose.
+    pub(crate) fn refresh_light_mounts(&mut self) {
+        for i in 0..self.lights.len() {
+            let Some(m) = self.light_mounts[i] else {
+                continue;
+            };
+            let Some(e) = self.entities.get(m.parent.index()) else {
+                continue;
+            };
+            let yaw = self.headings[m.parent.index()];
+            self.lights[i].pos = bottom_centre(&e.aabb) + Quat::from_rotation_z(yaw) * m.offset;
+        }
     }
 
     /// Sets the ambient light.
@@ -531,6 +719,7 @@ impl World {
         if let Some(Some(a)) = self.attached.get_mut(id.index()) {
             a.pose = pose;
             a.instance.yaw = yaw;
+            self.headings[id.index()] = yaw;
             self.revision += 1;
         }
     }
@@ -581,6 +770,15 @@ impl World {
         self.revision += 1;
         &mut self.entities
     }
+}
+
+/// Bottom centre of a box.
+fn bottom_centre(b: &Aabb) -> Vec3 {
+    Vec3::new(
+        (b.min.x + b.max.x) * 0.5,
+        (b.min.y + b.max.y) * 0.5,
+        b.min.z,
+    )
 }
 
 /// Most grid cells per axis in an [`Occupancy`] grid.

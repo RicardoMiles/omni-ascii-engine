@@ -11,8 +11,72 @@
 
 use crate::error::CoreError;
 use crate::surface::{occluded_with, SurfaceHit};
-use crate::types::{check_scalar, check_vec3, Rgb, Vec3};
+use crate::types::{check_scalar, check_vec3, ObjectId, Rgb, Vec3};
 use crate::world::World;
+
+/// Fixes a light to an entity (ADR 0007): the light's position is
+/// `anchor + Rz(heading) · offset`, where the anchor is the bottom centre of
+/// the parent's collision box and the heading is [`World::heading`].
+/// Recomputed when set and after every [`crate::Simulation::step`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LightMount {
+    /// Entity the light moves with.
+    pub parent: ObjectId,
+    /// Position in the parent's frame (asset +X forward, +Z up), world units.
+    pub offset: Vec3,
+}
+
+/// Cone of a spot light (ADR 0007). The contribution is multiplied by
+/// `smoothstep(cos outer, cos inner, dot(-L, dir))`, `L` pointing from the
+/// surface to the light.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Spot {
+    /// Beam axis: in the parent's frame for a mounted light, world frame
+    /// otherwise. Non-zero; normalised on use.
+    pub dir: Vec3,
+    /// Half-angle of full intensity, radians, `0 < inner <= outer`.
+    pub inner: f32,
+    /// Half-angle where the beam reaches zero, radians, `<= MAX_SPOT_ANGLE`.
+    pub outer: f32,
+}
+
+/// Widest spot half-angle (90°): wider cones are point lights.
+pub const MAX_SPOT_ANGLE: f32 = std::f32::consts::FRAC_PI_2;
+
+impl Spot {
+    /// Checks numbers.
+    ///
+    /// # Errors
+    /// [`CoreError::NonFinite`] or [`CoreError::InvalidLight`].
+    pub fn validate(&self) -> Result<(), CoreError> {
+        check_vec3("spot.dir", self.dir)?;
+        check_scalar("spot.inner", self.inner)?;
+        check_scalar("spot.outer", self.outer)?;
+        if self.dir.length_squared() < 1e-12 {
+            return Err(CoreError::InvalidLight {
+                field: "spot dir must be non-zero",
+            });
+        }
+        if !(self.inner > 0.0 && self.inner <= self.outer && self.outer <= MAX_SPOT_ANGLE) {
+            return Err(CoreError::InvalidLight {
+                field: "spot 0 < inner <= outer <= 90 deg",
+            });
+        }
+        Ok(())
+    }
+
+    /// Cone weight for a world beam axis `axis` (unit) and the unit vector
+    /// `from_light` from the light to the surface.
+    pub(crate) fn weight(&self, axis: Vec3, from_light: Vec3) -> f32 {
+        let c = axis.dot(from_light);
+        let (lo, hi) = (self.outer.cos(), self.inner.cos());
+        if hi - lo <= 1e-6 {
+            return if c >= hi { 1.0 } else { 0.0 };
+        }
+        let x = ((c - lo) / (hi - lo)).clamp(0.0, 1.0);
+        x * x * (3.0 - 2.0 * x)
+    }
+}
 
 /// Most point lights one world may hold. Raised from 8 (round 2) so
 /// scenes can give figures and corners their own local lights; shadow work
@@ -173,7 +237,11 @@ pub(crate) fn irradiance_with(
         }
         let x = d / light.radius;
         let falloff = (1.0 - x * x) * (1.0 - x * x);
-        let amount = light.intensity * falloff * ndotl;
+        let cone = match world.spot_axis(i) {
+            Some((spot, axis)) if d > 1e-6 => spot.weight(axis, -to / d),
+            _ => 1.0,
+        };
+        let amount = light.intensity * falloff * ndotl * cone;
         if amount > 0.0 && n < MAX_LIGHTS {
             reach[n] = (amount, i);
             n += 1;
