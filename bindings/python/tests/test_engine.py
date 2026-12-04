@@ -6,12 +6,15 @@ from __future__ import annotations
 
 import ctypes
 import gc
+import json
 import math
+import tempfile
 import unittest
 from ctypes import byref, c_size_t
+from pathlib import Path
 
 from _support import V1_SCENE, V2_MISSING_LIB_SCENE, V2_USES_SCENE, needs_engine, scenes
-from run_scene import controlled_ids, light0_intensity
+from run_scene import controlled_ids, light_index, light_intensity
 
 import omni_ascii
 from omni_ascii import Engine
@@ -274,10 +277,10 @@ class DeterminismAndControlTests(unittest.TestCase):
         for scene in lit:
             with self.subTest(scene=scene.name), run(scene, 0) as eng:
                 on = eng.cells_bytes()
-                eng.light_set(0, False, light0_intensity(scene))
+                eng.light_set(0, False, light_intensity(scene, 0))
                 eng.render()
                 off = eng.cells_bytes()
-                eng.light_set(0, True, light0_intensity(scene))
+                eng.light_set(0, True, light_intensity(scene, 0))
                 eng.render()
                 self.assertTrue(on != off, "light 0 off did not change the frame")
                 self.assertTrue(on == eng.cells_bytes(), "light 0 back on did not restore the frame")
@@ -286,6 +289,22 @@ class DeterminismAndControlTests(unittest.TestCase):
     def _lights(scene) -> int:
         with Engine.load_path(scene) as eng:
             return eng.light_count()
+
+
+class LightChoice(unittest.TestCase):
+    """run_scene --light: an index, or a scene light id looked up in order."""
+
+    def test_index_or_id(self):
+        lights = [{"id": "moon", "intensity": 0.5}, {"intensity": 1.0}, {"id": "lamp-door", "intensity": 1.8}]
+        with tempfile.TemporaryDirectory() as d:
+            scene = Path(d) / "s.json"
+            scene.write_text(json.dumps({"lights": lights}), encoding="utf-8")
+            self.assertEqual(light_index(scene, "0"), 0)
+            self.assertEqual(light_index(scene, "lamp-door"), 2)
+            self.assertEqual(light_intensity(scene, 2), 1.8)
+            self.assertIsNone(light_intensity(scene, 3))
+            with self.assertRaises(SystemExit):
+                light_index(scene, "no-such-light")
 
 
 if __name__ == "__main__":

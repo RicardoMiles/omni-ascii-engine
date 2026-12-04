@@ -9,9 +9,12 @@
 //! - `OMNI_PARITY_SCENE` scene path (default: both `assets/scenes/spatial-test.json`
 //!   and the v2 `uses` + light fixture `crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json`)
 //! - `OMNI_PARITY_STEPS` steps (default 60)
+//! - `OMNI_PARITY_LIGHT` light switched off and on in the lamp stages: an
+//!   index or a scene light `id` such as `lamp-door` (default 0, which is
+//!   `moon` in lantern-lane and hill-corner)
 //! - `OMNI_PARITY_DIR`   if set (with one scene), writes the Rust frames as
 //!   `NAME.{txt,cells,size}` there, plus `params.txt` (arguments for the C++
-//!   example: controlled ids and light 0 intensity) and `effects.txt`.
+//!   example: controlled ids, light index and its intensity) and `effects.txt`.
 #![allow(unsafe_code)]
 
 use std::ffi::CString;
@@ -83,6 +86,8 @@ struct Scenario {
     scene: PathBuf,
     steps: u32,
     ids: Vec<u32>,
+    /// Light index switched in the lamp stages.
+    light: u32,
     intensity: Option<f32>,
 }
 
@@ -90,7 +95,23 @@ fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn scenario(scene: PathBuf, steps: u32) -> Scenario {
+/// `light` is an index or a scene light id; ids are looked up in the
+/// scene's own `lights` array, whose order is the ABI light index.
+fn light_index(loaded: &omni_scene::LoadedScene, light: Option<&str>) -> u32 {
+    let Some(light) = light else { return 0 };
+    if let Ok(i) = light.parse::<u32>() {
+        return i;
+    }
+    let i = loaded
+        .desc
+        .lights
+        .iter()
+        .position(|l| l.id.as_deref() == Some(light))
+        .unwrap_or_else(|| panic!("no light with id {light:?}"));
+    u32::try_from(i).expect("index")
+}
+
+fn scenario(scene: PathBuf, steps: u32, light: Option<&str>) -> Scenario {
     let loaded = omni_scene::load_path(&scene).expect("scene loads");
     let ids = loaded
         .world
@@ -100,11 +121,19 @@ fn scenario(scene: PathBuf, steps: u32) -> Scenario {
         .filter(|(_, e)| matches!(e.motion, Motion::Controlled { .. }))
         .map(|(i, _)| u32::try_from(i).expect("id"))
         .collect();
-    let intensity = loaded.world.lights().first().map(|l| l.intensity);
+    let light = light_index(&loaded, light);
+    let lights = loaded.world.lights();
+    assert!(
+        lights.is_empty() || (light as usize) < lights.len(),
+        "light {light} out of range ({} lights)",
+        lights.len()
+    );
+    let intensity = lights.get(light as usize).map(|l| l.intensity);
     Scenario {
         scene,
         steps,
         ids,
+        light,
         intensity,
     }
 }
@@ -151,9 +180,10 @@ fn run_rust(s: &Scenario) -> (Snap, Vec<Snap>) {
             let light = PointLight {
                 enabled,
                 intensity,
-                ..sim.world().lights()[0]
+                ..sim.world().lights()[s.light as usize]
             };
-            sim.set_light(LightId(0), light).expect("light");
+            sim.set_light(LightId(u16::try_from(s.light).expect("light index")), light)
+                .expect("light");
         };
         set(&mut sim, false);
         snaps.push(shot("lamp-off", &sim, &camera));
@@ -222,9 +252,9 @@ fn run_ffi(s: &Scenario) -> Vec<Snap> {
         ok(omni_engine_step(e, s.steps));
         snaps.push(snap("moved", e));
         if let Some(intensity) = s.intensity {
-            ok(omni_engine_light_set(e, 0, 0, intensity));
+            ok(omni_engine_light_set(e, s.light, 0, intensity));
             snaps.push(snap("lamp-off", e));
-            ok(omni_engine_light_set(e, 0, 1, intensity));
+            ok(omni_engine_light_set(e, s.light, 1, intensity));
             snaps.push(snap("lamp-on", e));
         }
         ok(omni_engine_camera_pan(e, PAN[0], PAN[1]));
@@ -287,10 +317,11 @@ fn check(s: &Scenario) -> (Vec<Snap>, String) {
     }
 
     let mut effects = format!(
-        "scene {}\nsteps {} move {MOVE:?} pan {PAN:?} zoom {ZOOM} ids {:?} light0 intensity {:?}\n",
+        "scene {}\nsteps {} move {MOVE:?} pan {PAN:?} zoom {ZOOM} ids {:?} light{} intensity {:?}\n",
         s.scene.display(),
         s.steps,
         s.ids,
+        s.light,
         s.intensity
     );
     let mut line = |a: &Snap, b: &Snap| {
@@ -325,8 +356,9 @@ fn rust_api_and_c_abi_give_identical_frames() {
             repo().join("crates/omni-desktop/tests/fixtures/v2-uses/scenes/lantern.json"),
         ],
     };
+    let light = env("OMNI_PARITY_LIGHT");
     for scene in scenes {
-        let s = scenario(scene, steps);
+        let s = scenario(scene, steps, light.as_deref());
         let (rust, effects) = check(&s);
         eprint!("{effects}");
         if let Some(dir) = std::env::var_os("OMNI_PARITY_DIR") {
@@ -346,6 +378,9 @@ fn rust_api_and_c_abi_give_identical_frames() {
             let mut params = format!("--steps {}", s.steps);
             if !ids.is_empty() {
                 let _ = write!(params, " --ids {}", ids.join(","));
+            }
+            if s.light != 0 {
+                let _ = write!(params, " --light {}", s.light);
             }
             if let Some(i) = s.intensity {
                 let _ = write!(params, " --intensity {i}");

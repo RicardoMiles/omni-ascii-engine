@@ -4,14 +4,16 @@
 // crates/omni-ffi/tests/ffi_parity.rs).
 //
 //   scene_example <scene.json> <out-dir> [--ids 4,7] [--steps 60]
-//       [--move 1,0,0] [--pan 4,-2] [--zoom 1.5] [--intensity 3]
+//       [--move 1,0,0] [--pan 4,-2] [--zoom 1.5] [--light 0] [--intensity 3]
 //
 // --ids are the controlled entities (indices in the scene's entities
-// array; ABI v1 cannot list them), --intensity is used to switch light 0
-// back on (ABI v1 has no light getter; pass the scene's value).
+// array; ABI v1 cannot list them), --light is the index of the light the
+// lamp stages switch (default 0; in lantern-lane and hill-corner light 0 is
+// the moon), --intensity is used to switch it back on (ABI v1 has no light
+// getter; pass the scene's value).
 //
 // Stages: set_input(id, MOVE) for every id, step STEPS -> moved;
-// if lights: light 0 off -> lamp-off, light 0 on at INTENSITY -> lamp-on;
+// if lights: light LIGHT off -> lamp-off, light LIGHT on at INTENSITY -> lamp-on;
 // pan -> pan; zoom -> zoom; reset -> reset; unknown-id error (engine keeps
 // working) -> after-error; then explicit release by move.
 // Each stage NAME writes NAME.txt (frame text), NAME.cells (raw 16-byte
@@ -45,6 +47,7 @@ struct Args {
     std::vector<float> move{1.0f, 0.0f, 0.0f};
     std::vector<float> pan{4.0f, -2.0f};
     float zoom = 1.5f;
+    std::uint32_t light = 0;
     float intensity = 1.0f;
 };
 
@@ -64,6 +67,8 @@ bool parse(int argc, char **argv, Args &a) {
             a.pan = floats(v);
         } else if (k == "--zoom") {
             a.zoom = std::stof(v);
+        } else if (k == "--light") {
+            a.light = static_cast<std::uint32_t>(std::stoul(v));
         } else if (k == "--intensity") {
             a.intensity = std::stof(v);
         } else {
@@ -90,7 +95,7 @@ int main(int argc, char **argv) {
     Args a;
     if (!parse(argc, argv, a)) {
         std::cerr << "usage: scene_example <scene.json> <out-dir> [--ids 4,7] [--steps 60]"
-                     " [--move 1,0,0] [--pan 4,-2] [--zoom 1.5] [--intensity 3]\n";
+                     " [--move 1,0,0] [--pan 4,-2] [--zoom 1.5] [--light 0] [--intensity 3]\n";
         return 2;
     }
     std::cout << "omni ABI header " << OMNI_ABI_VERSION << ", library " << omni_abi_version()
@@ -125,9 +130,9 @@ int main(int argc, char **argv) {
         snap("moved");
 
         if (lights > 0) {
-            engine.set_light(0, false, a.intensity);
+            engine.set_light(a.light, false, a.intensity);
             snap("lamp-off");
-            engine.set_light(0, true, a.intensity);
+            engine.set_light(a.light, true, a.intensity);
             snap("lamp-on");
         }
         engine.pan(a.pan[0], a.pan[1]);

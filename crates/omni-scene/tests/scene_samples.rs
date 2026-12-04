@@ -88,7 +88,9 @@ fn lamp_variants_differ_only_where_intended() {
         .desc
         .lights
         .iter()
-        .position(|l| l.id.as_deref() == Some("lamp-door-pool"));
+        .position(|l| l.id.as_deref() == Some("lamp-door-pool"))
+        .unwrap();
+    assert_eq!(base.world.lights().len(), off.world.lights().len());
     for (i, (a, b)) in base
         .world
         .lights()
@@ -96,11 +98,12 @@ fn lamp_variants_differ_only_where_intended() {
         .zip(off.world.lights())
         .enumerate()
     {
-        let switched = i == door || Some(i) == pool;
+        let switched = i == door || i == pool;
         assert_eq!(a.enabled && !switched, b.enabled, "light {i}");
         assert_eq!(a.pos, b.pos);
     }
     assert!(base.world.lights()[door].enabled);
+    assert!(base.world.lights()[pool].enabled);
     assert_eq!(base.world.lights(), blocked.world.lights());
     assert_eq!(
         blocked.desc.entities.len(),

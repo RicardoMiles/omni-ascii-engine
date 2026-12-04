@@ -5,13 +5,18 @@
 # NAME.size and NAME.cells (raw OmniCell records: glyph, fg, bg, object,
 # depth bits) for every stage.
 #
-#   bindings/python/parity3.sh <scene.json> <out-dir> [steps] [python]
+#   bindings/python/parity3.sh [--light <index|id>] <scene.json> <out-dir> [steps] [python]
+#
+# --light picks the light the lamp stages switch (default 0, the moon in
+# lantern-lane and hill-corner; e.g. --light lamp-door).
 #
 # Runs bindings/cpp/build.sh and bindings/cpp/parity.sh unchanged for the
 # Rust and C++ sides, then Python with the same params.txt arguments.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
+light=()
+if [ "${1:-}" = "--light" ]; then light=(--light "$2"); shift 2; fi
 scene="$1" out="$2" steps="${3:-60}" py="${4:-python3}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
@@ -26,7 +31,7 @@ esac
 export OMNI_FFI_LIB="$target/release/$lib"
 
 "$repo/bindings/cpp/build.sh" > "$out/cpp-build.log" 2>&1
-"$repo/bindings/cpp/parity.sh" "$scene" "$out" "$steps" > "$out/rust-cpp-parity.log" 2>&1
+"$repo/bindings/cpp/parity.sh" ${light[@]+"${light[@]}"} "$scene" "$out" "$steps" > "$out/rust-cpp-parity.log" 2>&1
 read -r -a params < "$out/rust/params.txt"
 echo "+ run_scene.py $scene --out $out/py ${params[*]}"
 "$py" "$here/examples/run_scene.py" "$scene" --out "$out/py" "${params[@]}" | tee "$out/py-stdout.txt"
