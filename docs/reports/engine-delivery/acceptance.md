@@ -440,16 +440,16 @@ closed in ee41f6f. Evidence: `r14-evidence/README.md`.
 
 ## Tonight's stable build vs long-term F1–F8 (2026-12-04 evening)
 Two records, kept apart (`.kiro/steering/release-validation.md`):
-- **Tonight's stable build (candidate for demo-vq-9, NOT tagged):** must be better than demo-vq-8,
+- **Tonight's stable build (candidate for demo-vq-9, not tagged until the release checks pass):** must be better than demo-vq-8,
   run, and be verified on one frozen source hash. Character fine detail is DEFERRED by the user's
   decision; this is not an F2 PASS. Status per item is in `r15-evidence/README.md` and is filled in at the freeze.
 - **Long-term F1–F8:** unchanged. F2 stays **FAIL**; F3/F7 real input stay UNVERIFIED for every build the
   supervisor has not run.
-- **content11 vs content12 is the user's choice** (same-frame shots). content12 (0d078d5) is on main as the
-  candidate. Trade-off: walker churn 27.4 % → 18.9 %, hands, knees, leg gap, hair, cheeks; but the largest
+- **content12 chosen by the user** ("就用新版", 20:5x UTC, after same-frame shots): 0d078d5 stays on main.
+  Trade-off accepted as known: walker churn 27.4 % → 18.9 %, hands, knees, leg gap, hair, cheeks; but the largest
   same-glyph patch grew (hill-corner 17 → 21/22 cells, close-ups 66 → 105), roofs not done. Moving the
   close-up from f90 to f60 picks a moment without the lamp post in front; it does not fix occlusion over the run.
-  If the user picks content11, one new commit reverts 0d078d5. No tag before the choice.
+  Character detail moves to the next stage; long-term F2 stays FAIL.
 - **core8 reverted (efa1ac3)** because frames became about 3.6x slower (89 s vs 25 s CPU for three frames
   of hill-corner) and so too slow for a real window. Its turn-flicker gain (Case B A-B-A 29.9 → 16.4 cells per
   step) is not in this build and is not counted. Branch `wt/vq-core8` (e7ecfe7) is kept for a later fix.
