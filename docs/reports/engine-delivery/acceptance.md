@@ -333,7 +333,7 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 
 ## F8 — Delivery recorded, stable demo available: PASS
 **Recorded:**
-- tags `demo-vq-1` to `demo-vq-7` with index `demo-index.md`
+- tags `demo-vq-1` to `demo-vq-8` with index `demo-index.md`
 - `r12-evidence/README.md` (R12 evidence)
 - `r11-evidence/README.md` (R11 media index)
 - `r9-evidence/README.md` (R9 media index)
@@ -353,6 +353,11 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
   `refs/tags/demo-vq-2` (→ 65a8108) and `refs/heads/delivery/demo-vq-2` at b4c9b79.
 - Origin `main`, `integration` and HEAD are still at `52da712`.
 - The repo stays private and nothing was submitted.
+
+**R14 (2026-12-04T14:54Z):** main (b7d804f) pushed as non-main branch `delivery/demo-vq-8`
+with tag `demo-vq-8`, exit 0, no force. `git ls-remote origin` at 14:54:23Z shows
+`refs/tags/demo-vq-8` (tag object bf1a788 → ee41f6f) and `refs/heads/delivery/demo-vq-8`
+at b7d804f; demo-vq-1..7, their branches and origin `main` (52da712) unchanged. Details in `remote-status.md`.
 
 **R12 (2026-12-04T10:57Z):** main pushed as non-main branch `delivery/demo-vq-7`
 with tag `demo-vq-7`, exit 0, no force. `git ls-remote origin` at 10:57:35Z shows

@@ -222,3 +222,26 @@ c00234cfb772bc277248053c54ea89dfe6324f5c	refs/tags/demo-vq-6^{}
 
 Meaning: `demo-vq-7` (tag object 33c4786 → 77dbb2c) and `delivery/demo-vq-7` at 726acaf are on origin.
 demo-vq-1..6 unchanged; origin `main` still 52da712. This record is a later local commit.
+
+## R14 push — 2026-12-04 (integrator chat-17)
+Pushed main (b7d804f) as non-main branch `delivery/demo-vq-8` with tag `demo-vq-8`, exit 0, no force. `git ls-remote origin` at 14:54:23Z:
+```
+b4c9b79b42d1bbd1346d59972ff457c563e736c3	refs/heads/delivery/demo-vq-2
+50567edf38b81c0db7bcabbf16ce904c0c14c526	refs/heads/delivery/demo-vq-3
+9a20160c720cffce555897391db22567573b3115	refs/heads/delivery/demo-vq-4
+4fb65aa0ca8f46f2d44ce1b284d575fab6fac782	refs/heads/delivery/demo-vq-5
+6c52a7617212377ff82c0c93e2b82127e477e4e2	refs/heads/delivery/demo-vq-6
+726acaf0afad270bd3133c57e8d38bd9fe31875f	refs/heads/delivery/demo-vq-7
+b7d804f8fe06b9785bcb51fd8349119acc8392e1	refs/heads/delivery/demo-vq-8
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/integration
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/main
+c9dead7b5a010be9a23f899ee4dee7153d506c61	refs/tags/demo-vq-6
+c00234cfb772bc277248053c54ea89dfe6324f5c	refs/tags/demo-vq-6^{}
+33c47864760af5105e999ec0a77fd498b7a92516	refs/tags/demo-vq-7
+77dbb2c95a48aaf45e75bb532297196b8d7e67ec	refs/tags/demo-vq-7^{}
+bf1a788e27c885a0b59a24fa1e184453d1173252	refs/tags/demo-vq-8
+ee41f6f82992cb000032045d6a61a602731219fe	refs/tags/demo-vq-8^{}
+```
+
+Meaning: `demo-vq-8` (tag object bf1a788 → ee41f6f) and `delivery/demo-vq-8` at b7d804f are on origin.
+demo-vq-1..7 and their branches unchanged; origin `main` still 52da712. This record is a later local commit.
