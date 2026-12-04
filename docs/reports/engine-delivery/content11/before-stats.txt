@@ -1,0 +1,10 @@
+== docs/reports/engine-delivery/content11/before/lantern-lane/f120.json 240x96 median fg luma 79.0
+  wanderer: cells 317, glyphs 19, top '{' 19%, run 12 '=', patch 45 '{', figure/ring luma 169/161
+== docs/reports/engine-delivery/content11/before/lantern-lane/character.json 120x60 median fg luma 151.5
+  wanderer: cells 1255, glyphs 20, top ')' 16%, run 20 '#', patch 146 '|', figure/ring luma 168/168
+== docs/reports/engine-delivery/content11/before/hill-corner/f120.json 240x96 median fg luma 78.6
+  wanderer: cells 253, glyphs 18, top '{' 28%, run 12 '{', patch 48 '{', figure/ring luma 217/184
+  lamplighter: cells 269, glyphs 17, top '{' 28%, run 13 '{', patch 72 '{', figure/ring luma 223/204
+== docs/reports/engine-delivery/content11/before/hill-corner/lamplighter.json 120x60 median fg luma 205.6
+  wanderer: cells 306, glyphs 10, top '{' 33%, run 11 '{', patch 79 '{', figure/ring luma 217/204
+  lamplighter: cells 1357, glyphs 18, top '{' 25%, run 27 '{', patch 232 '{', figure/ring luma 225/198

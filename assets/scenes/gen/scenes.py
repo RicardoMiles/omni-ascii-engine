@@ -104,7 +104,7 @@ def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True, pool=0.0):
 
 # World bounds and the cold ambient shared by both v2 layouts.
 WORLD_MIN, WORLD_MAX = (-14, -14, -1), (30, 30, 10)
-AMBIENT = {"color": "#56689e", "intensity": 0.42}
+AMBIENT = {"color": "#56689e", "intensity": 0.45}
 
 
 def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=1.25, radius=70.0):
@@ -115,7 +115,7 @@ def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=1.25, radius=70.0):
                             "intensity": intensity, "radius": radius})
 
 
-def fill(scene, id, pos, intensity=2.8, radius=3.2):
+def fill(scene, id, pos, intensity=1.3, radius=3.2):
     """Warm rim/fill light at figure height on the camera side of a
     figure's path: it lights the figure's camera-facing side more than the
     ground round it (which it meets at a grazing angle), so walkers read

@@ -448,7 +448,7 @@
  ],
  "ambient": {
   "color": "#56689e",
-  "intensity": 0.42
+  "intensity": 0.45
  },
  "lights": [
   {
@@ -554,7 +554,7 @@
     1.7
    ],
    "color": "#ffc488",
-   "intensity": 2.8,
+   "intensity": 1.3,
    "radius": 3.2,
    "shadows": false
   },
@@ -566,7 +566,7 @@
     1.7
    ],
    "color": "#ffc488",
-   "intensity": 2.8,
+   "intensity": 1.3,
    "radius": 3.2,
    "shadows": false
   },
@@ -578,7 +578,7 @@
     1.7
    ],
    "color": "#ffc488",
-   "intensity": 2.8,
+   "intensity": 1.3,
    "radius": 3.2,
    "shadows": false
   },
@@ -590,7 +590,7 @@
     1.7
    ],
    "color": "#ffc488",
-   "intensity": 2.8,
+   "intensity": 1.3,
    "radius": 3.2,
    "shadows": false
   }
