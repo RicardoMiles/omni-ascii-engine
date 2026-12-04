@@ -66,6 +66,14 @@ inline void require_abi() {
     }
 }
 
+/// Throws Error(OMNI_E_UNIMPLEMENTED) unless the library reports ABI v1
+/// revision 1 or later (pose calls, ADR 0007).
+inline void need_revision_1() {
+    if (omni_abi_revision() < 1) {
+        throw Error(OMNI_E_UNIMPLEMENTED, "pose calls need omni-ffi ABI revision 1");
+    }
+}
+
 /// A copied frame: size, every cell, and the text form.
 struct Frame {
     std::uint16_t width = 0;
@@ -128,6 +136,20 @@ public:
 
     void set_input(std::uint32_t object, float x, float y, float z = 0.0f) {
         check(omni_engine_set_input(raw_, object, x, y, z));
+    }
+
+    // ABI v1 revision 1 (ADR 0007). Throws Error(OMNI_E_UNIMPLEMENTED) on an
+    // older library that reports revision 0.
+    void set_pose_target(std::uint32_t object, float x, float y, float z, float yaw) {
+        need_revision_1();
+        check(omni_engine_set_pose_target(raw_, object, x, y, z, yaw));
+    }
+
+    OmniPose entity_pose(std::uint32_t object) const {
+        need_revision_1();
+        OmniPose p{};
+        check(omni_engine_entity_pose(raw_, object, &p));
+        return p;
     }
 
     void pan(float dx_cells, float dy_cells) { check(omni_engine_camera_pan(raw_, dx_cells, dy_cells)); }

@@ -9,7 +9,13 @@ from ctypes import byref, c_size_t, c_uint16, c_uint32, c_uint64, c_void_p
 from typing import Any
 
 from . import _native as n
-from .errors import EngineClosedError, InvalidArgumentError, OmniError, error_for
+from .errors import (
+    EngineClosedError,
+    InvalidArgumentError,
+    OmniError,
+    UnimplementedError,
+    error_for,
+)
 
 _U32_MAX = 0xFFFF_FFFF
 
@@ -35,6 +41,14 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
 def library_path() -> str:
     """File path of the loaded library (loads it if needed)."""
     return str(load_library()._omni_path)
+
+
+def abi_revision() -> int:
+    """Additive ABI v1 revision of the loaded library (0 if it predates
+    `omni_abi_revision`)."""
+    lib = load_library()
+    fn = getattr(lib, "omni_abi_revision", None)
+    return int(fn()) if fn is not None else 0
 
 
 def abi_version() -> int:
@@ -172,6 +186,29 @@ class Engine:
         """Set the move direction of controlled entity `object_id` (applies
         from the next step). Object ids are entity indices in scene order."""
         self._call("omni_engine_set_input", _u32("object_id", object_id), x, y, z)
+
+    # -- pose (ABI revision 1, ADR 0007) ----------------------------------
+
+    def _r1(self, fn_name: str) -> None:
+        if abi_revision() < 1 or not hasattr(self._lib, fn_name):
+            raise UnimplementedError(
+                n.OMNI_E_UNIMPLEMENTED, "OMNI_E_UNIMPLEMENTED", f"{fn_name} needs omni-ffi ABI revision 1"
+            )
+
+    def set_pose_target(self, object_id: int, x: float, y: float, z: float, yaw: float) -> None:
+        """Target pose of driven entity `object_id`: it turns toward `yaw`
+        (radians) and moves toward `(x, y, z)` (bottom centre of its box)
+        from the next step, within its scene speed and turn-rate limits."""
+        self._r1("omni_engine_set_pose_target")
+        self._call("omni_engine_set_pose_target", _u32("object_id", object_id), x, y, z, yaw)
+
+    def entity_pose(self, object_id: int) -> tuple[float, float, float, float]:
+        """`(x, y, z, yaw)` of any entity: bottom centre of its box, heading
+        in radians."""
+        self._r1("omni_engine_entity_pose")
+        out = n.OmniPose()
+        self._call("omni_engine_entity_pose", _u32("object_id", object_id), byref(out))
+        return (out.x, out.y, out.z, out.yaw)
 
     # -- camera -----------------------------------------------------------
 

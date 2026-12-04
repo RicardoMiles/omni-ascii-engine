@@ -34,14 +34,35 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
 use omni_core::{
-    render, Camera, Cell, CharacterFrame, CoreError, Input, LightId, ObjectId, SimConfig,
-    Simulation, Vec3, World,
+    render, Camera, Cell, CharacterFrame, CoreError, EntityPose, Input, LightId, ObjectId,
+    SimConfig, Simulation, Vec3, World,
 };
 use omni_scene::{SceneDesc, SceneError};
 
 /// ABI version returned by [`omni_abi_version`]. Bumped on any breaking
 /// change to a symbol, struct layout or status meaning.
 pub const OMNI_ABI_VERSION: u32 = 1;
+
+/// Additive revision of ABI v1 returned by [`omni_abi_revision`] (ADR 0007).
+/// Revision 1 adds [`omni_abi_revision`], [`OmniPose`],
+/// [`omni_engine_set_pose_target`] and [`omni_engine_entity_pose`]; no v1
+/// symbol changes. Callers that need them check `omni_abi_revision() >= 1`.
+pub const OMNI_ABI_REVISION: u32 = 1;
+
+/// Entity pose (ABI revision 1): bottom centre of the collision box and
+/// heading about +Z in radians (0 = asset +X along world +X). 16 bytes.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct OmniPose {
+    /// World X.
+    pub x: f32,
+    /// World Y.
+    pub y: f32,
+    /// World Z.
+    pub z: f32,
+    /// Heading, radians.
+    pub yaw: f32,
+}
 
 /// Status code returned by every fallible function.
 pub type OmniStatus = i32;
@@ -155,6 +176,7 @@ fn guard(body: impl FnOnce() -> Res) -> OmniStatus {
 fn core_status(e: &CoreError) -> OmniStatus {
     match e {
         CoreError::UnknownObject(_) | CoreError::UnknownLight(_) => OMNI_E_NOT_FOUND,
+        // NotDriven, NotControllable, NonFinite, ... (non_exhaustive enum).
         _ => OMNI_E_INVALID_ARG,
     }
 }
@@ -279,6 +301,74 @@ unsafe fn hand_out(out: *mut *mut OmniEngine, engine: OmniEngine) {
 #[no_mangle]
 pub extern "C" fn omni_abi_version() -> u32 {
     OMNI_ABI_VERSION
+}
+
+/// Additive revision of ABI v1 ([`OMNI_ABI_REVISION`]; revision 1).
+#[no_mangle]
+pub extern "C" fn omni_abi_revision() -> u32 {
+    OMNI_ABI_REVISION
+}
+
+/// Sets the target pose of driven entity `object` (revision 1, ADR 0007):
+/// from the next step it turns toward `yaw` and moves toward `(x, y, z)`
+/// (bottom centre of its box) within its scene speed and turn-rate limits.
+/// Unknown object: `OMNI_E_NOT_FOUND`; not driven or non-finite:
+/// `OMNI_E_INVALID_ARG`.
+///
+/// # Safety
+/// `engine` must be null or a live handle.
+#[no_mangle]
+pub unsafe extern "C" fn omni_engine_set_pose_target(
+    engine: *mut OmniEngine,
+    object: u32,
+    x: f32,
+    y: f32,
+    z: f32,
+    yaw: f32,
+) -> OmniStatus {
+    guard(|| {
+        // SAFETY: caller contract.
+        let e = unsafe { engine_mut(engine) }?;
+        let target = EntityPose {
+            pos: Vec3::new(x, y, z),
+            yaw,
+        };
+        e.sim
+            .set_pose_target(ObjectId(object), target)
+            .map_err(|err| Failure(core_status(&err), err.to_string()))
+    })
+}
+
+/// Writes the current pose of any entity `object` to `*out` (revision 1).
+/// Unknown object: `OMNI_E_NOT_FOUND`.
+///
+/// # Safety
+/// `engine` must be null or a live handle; `out` null or valid for a write.
+#[no_mangle]
+pub unsafe extern "C" fn omni_engine_entity_pose(
+    engine: *const OmniEngine,
+    object: u32,
+    out: *mut OmniPose,
+) -> OmniStatus {
+    guard(|| {
+        // SAFETY: caller contract.
+        let e = unsafe { engine_ref(engine) }?;
+        if out.is_null() {
+            return fail(OMNI_E_NULL, "out is null");
+        }
+        let Some(p) = e.sim.entity_pose(ObjectId(object)) else {
+            return fail(OMNI_E_NOT_FOUND, format!("object {object} does not exist"));
+        };
+        let pose = OmniPose {
+            x: p.pos.x,
+            y: p.pos.y,
+            z: p.pos.z,
+            yaw: p.yaw,
+        };
+        // SAFETY: non-null, valid for a write (caller contract).
+        unsafe { out.write(pose) };
+        Ok(())
+    })
 }
 
 /// Static NUL-terminated name of `status` (e.g. `"OMNI_E_SCENE"`); never

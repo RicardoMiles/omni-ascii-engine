@@ -103,6 +103,30 @@ _SIGNATURES = {
 SYMBOLS = tuple(_SIGNATURES)
 
 
+class OmniPose(Structure):
+    """Entity pose (ABI v1 revision 1, ADR 0007): bottom centre of the
+    collision box and heading in radians; 16 bytes."""
+
+    _fields_ = [("x", c_float), ("y", c_float), ("z", c_float), ("yaw", c_float)]
+
+
+#: Additive ABI v1 revision this package can use (`OMNI_ABI_REVISION`).
+ABI_REVISION = 1
+
+# Revision-1 symbols (ADR 0007). Declared when the library has them; an
+# older v1 library still loads, and the calls then raise UnimplementedError.
+_SIGNATURES_R1 = {
+    "omni_abi_revision": (c_uint32, []),
+    "omni_engine_set_pose_target": (
+        _Status,
+        [_EnginePtr, c_uint32, c_float, c_float, c_float, c_float],
+    ),
+    "omni_engine_entity_pose": (_Status, [_EnginePtr, c_uint32, POINTER(OmniPose)]),
+}
+
+SYMBOLS_R1 = tuple(_SIGNATURES_R1)
+
+
 def _lib_file_name() -> str:
     if sys.platform == "darwin":
         return "libomni_ffi.dylib"
@@ -167,6 +191,11 @@ def open_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
             raise AbiMismatchError(f"{file} lacks ABI v1 symbol {name}") from e
         fn.restype = restype
         fn.argtypes = argtypes
+    for name, (restype, argtypes) in _SIGNATURES_R1.items():
+        fn = getattr(lib, name, None)
+        if fn is not None:
+            fn.restype = restype
+            fn.argtypes = argtypes
     found = lib.omni_abi_version()
     if found != ABI_VERSION:
         raise AbiMismatchError(

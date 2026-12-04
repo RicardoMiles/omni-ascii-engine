@@ -11,9 +11,18 @@ renders or simulates anything itself.
         print(eng.text())
 """
 
-from ._native import ABI_VERSION, CELL_OFFSETS, LIB_ENV, NO_OBJECT, SYMBOLS, OmniCell
+from ._native import (
+    ABI_REVISION,
+    ABI_VERSION,
+    CELL_OFFSETS,
+    LIB_ENV,
+    NO_OBJECT,
+    SYMBOLS,
+    OmniCell,
+    OmniPose,
+)
 from ._native import AbiMismatchError, LibraryNotFoundError
-from .engine import Engine, abi_version, library_path, load_library, status_name
+from .engine import Engine, abi_revision, abi_version, library_path, load_library, status_name
 from .errors import (
     BufferTooSmallError,
     EngineClosedError,
@@ -28,6 +37,7 @@ from .errors import (
 )
 
 __all__ = [
+    "ABI_REVISION",
     "ABI_VERSION",
     "CELL_OFFSETS",
     "LIB_ENV",
@@ -42,11 +52,13 @@ __all__ = [
     "NotFoundError",
     "NullPointerError",
     "OmniCell",
+    "OmniPose",
     "OmniError",
     "OmniIOError",
     "PanicError",
     "SceneError",
     "UnimplementedError",
+    "abi_revision",
     "abi_version",
     "library_path",
     "load_library",

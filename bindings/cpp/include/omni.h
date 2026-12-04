@@ -66,6 +66,29 @@ _Static_assert(sizeof(OmniCell) == 16, "OmniCell must be 16 bytes");
 /* ABI version of the loaded library (OMNI_ABI_VERSION). */
 uint32_t omni_abi_version(void);
 
+/* ---- ABI v1 revision 1 (ADR 0007), additive: no v1 call changes. ----
+ * Check omni_abi_revision() >= 1 before calling the functions below; a
+ * library older than revision 1 does not export them. */
+#define OMNI_ABI_REVISION 1u
+
+/* Entity pose: bottom centre of the collision box and heading about +Z in
+ * radians (0 = asset +X along world +X). 16 bytes. */
+typedef struct OmniPose {
+    float x;
+    float y;
+    float z;
+    float yaw;
+} OmniPose;
+
+#if defined(__cplusplus)
+static_assert(sizeof(OmniPose) == 16, "OmniPose must be 16 bytes");
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(OmniPose) == 16, "OmniPose must be 16 bytes");
+#endif
+
+/* Additive revision of ABI v1 (OMNI_ABI_REVISION). */
+uint32_t omni_abi_revision(void);
+
 /* Static name of a status, e.g. "OMNI_E_SCENE"; "OMNI_E_UNKNOWN" for unknown
  * codes. Never NULL, never free it. */
 const char *omni_status_name(omni_status status);
@@ -95,6 +118,16 @@ omni_status omni_engine_tick(const OmniEngine *engine, uint64_t *out);
 /* Move direction (world axes, normalised; 0 = stop) of controlled entity
  * `object` (= index in the scene's entities array); applies next step. */
 omni_status omni_engine_set_input(OmniEngine *engine, uint32_t object, float x, float y, float z);
+
+/* Revision 1: target pose of driven entity `object` (scene motion type
+ * "driven"); from the next step it turns toward `yaw` and moves toward
+ * (x, y, z) within its scene speed and turn-rate limits. Not driven or
+ * non-finite: OMNI_E_INVALID_ARG; unknown object: OMNI_E_NOT_FOUND. */
+omni_status omni_engine_set_pose_target(OmniEngine *engine, uint32_t object, float x, float y,
+                                        float z, float yaw);
+
+/* Revision 1: *out = current pose of any entity. Unknown: OMNI_E_NOT_FOUND. */
+omni_status omni_engine_entity_pose(const OmniEngine *engine, uint32_t object, OmniPose *out);
 
 /* Pans by character cells (dy positive = screen down). */
 omni_status omni_engine_camera_pan(OmniEngine *engine, float dx_cells, float dy_cells);

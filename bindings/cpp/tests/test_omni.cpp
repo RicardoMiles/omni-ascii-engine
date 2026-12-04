@@ -221,6 +221,32 @@ void test_determinism(const std::string &scene) {
           std::memcmp(x.cells.data(), y.cells.data(), x.cells.size() * sizeof(OmniCell)) == 0);
 }
 
+// ABI v1 revision 1 (ADR 0007): pose target and entity pose on a v3 scene.
+void test_pose_revision_1() {
+    CHECK(omni_abi_revision() == OMNI_ABI_REVISION);
+    CHECK(sizeof(OmniPose) == 16);
+    const char *json = R"({"schema": "omni-scene", "version": 3, "name": "cpp-pose",
+      "world": {"min": [-20, -20, -1], "max": [20, 20, 6]}, "palette": ["#000000", "#ffffff"],
+      "materials": [{"id": "m", "top": {"glyph": "#", "fg": 1, "bg": 0},
+        "side_x": {"glyph": "|", "fg": 1, "bg": 0}, "side_y": {"glyph": "-", "fg": 1, "bg": 0}}],
+      "entities": [
+        {"id": "ground", "material": "m", "min": [-20, -20, -1], "max": [20, 20, 0], "kind": "decor"},
+        {"id": "car", "material": "m", "min": [-2, -1, 0], "max": [2, 1, 1],
+         "motion": {"type": "driven", "speed": 3, "turn_rate_deg": 90}}]})";
+    omni::Engine e = omni::Engine::load_json(json);
+    OmniPose p = e.entity_pose(1);
+    CHECK(p.x == 0.0f && p.y == 0.0f && p.yaw == 0.0f);
+    e.set_pose_target(1, 0.0f, 3.0f, 0.0f, 1.5707964f);
+    e.step(120);
+    p = e.entity_pose(1);
+    CHECK(std::fabs(p.y - 3.0f) < 1e-3f);
+    CHECK(std::fabs(p.yaw - 1.5707964f) < 1e-3f);
+    CHECK(status_of([&] { e.set_pose_target(0, 0, 0, 0, 0); }) == OMNI_E_INVALID_ARG);
+    CHECK(status_of([&] { e.set_pose_target(9, 0, 0, 0, 0); }) == OMNI_E_NOT_FOUND);
+    CHECK(status_of([&] { (void)e.entity_pose(9); }) == OMNI_E_NOT_FOUND);
+    CHECK(omni_engine_entity_pose(e.raw(), 1, nullptr) == OMNI_E_NULL);
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -236,6 +262,7 @@ int main(int argc, char **argv) {
         test_buffers(scene);
         test_move_and_destroy(scene);
         test_determinism(scene);
+        test_pose_revision_1();
     } catch (const std::exception &e) {
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());
         return 1;

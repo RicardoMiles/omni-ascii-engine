@@ -405,3 +405,76 @@ fn errors_are_per_thread() {
     assert!(here.contains("/no/such/file.json"));
     assert_eq!(there, "");
 }
+
+/// A v3 scene with one driven car (entity 1) and a mounted spot lamp.
+const DRIVEN_SCENE: &str = r##"{
+  "schema": "omni-scene", "version": 3, "name": "abi-r1",
+  "world": { "min": [-20, -20, -1], "max": [20, 20, 6] },
+  "palette": ["#000000", "#ffffff"],
+  "materials": [ { "id": "m", "top": { "glyph": "#", "fg": 1, "bg": 0 },
+    "side_x": { "glyph": "|", "fg": 1, "bg": 0 }, "side_y": { "glyph": "-", "fg": 1, "bg": 0 } } ],
+  "entities": [
+    { "id": "ground", "material": "m", "min": [-20, -20, -1], "max": [20, 20, 0], "kind": "decor" },
+    { "id": "car", "material": "m", "min": [-2, -1, 0], "max": [2, 1, 1],
+      "motion": { "type": "driven", "speed": 3, "turn_rate_deg": 90 } } ],
+  "lights": [ { "id": "lamp", "pos": [0, 0, 0], "color": "#ffffff", "intensity": 4, "radius": 9,
+    "mount": { "entity": "car", "offset": [2, 0, 0.5] },
+    "spot": { "dir": [1, 0, -0.3], "inner_deg": 15, "outer_deg": 30 } } ]
+}"##;
+
+#[test]
+fn revision_1_pose_calls() {
+    assert_eq!(omni_abi_version(), 1);
+    assert_eq!(omni_abi_revision(), 1);
+    assert_eq!(std::mem::size_of::<OmniPose>(), 16);
+    let mut out = null_mut();
+    // SAFETY: valid UTF-8 buffer and length, valid out slot.
+    let s =
+        unsafe { omni_engine_load_scene_json(DRIVEN_SCENE.as_ptr(), DRIVEN_SCENE.len(), &mut out) };
+    assert_eq!(s, OMNI_OK, "{}", last_error());
+    let e = Engine(out);
+    let mut p = OmniPose::default();
+    // SAFETY: live handle, valid out pointer.
+    e.ok(unsafe { omni_engine_entity_pose(e.0, 1, &mut p) });
+    assert_eq!((p.x, p.y, p.z, p.yaw), (0.0, 0.0, 0.0, 0.0));
+    let start = e.text();
+    // SAFETY: live handle.
+    e.ok(unsafe {
+        omni_engine_set_pose_target(e.0, 1, 0.0, 3.0, 0.0, std::f32::consts::FRAC_PI_2)
+    });
+    // SAFETY: live handle.
+    e.ok(unsafe { omni_engine_step(e.0, 120) });
+    // SAFETY: live handle, valid out pointer.
+    e.ok(unsafe { omni_engine_entity_pose(e.0, 1, &mut p) });
+    assert!(
+        (p.y - 3.0).abs() < 1e-3 && (p.yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-3,
+        "{p:?}"
+    );
+    // SAFETY: live handle.
+    e.ok(unsafe { omni_engine_render(e.0) });
+    assert_ne!(e.text(), start);
+    // Errors: static entity, unknown entity, non-finite, null out.
+    // SAFETY: live handle; null out is reported, not written.
+    unsafe {
+        assert_eq!(
+            omni_engine_set_pose_target(e.0, 0, 0.0, 0.0, 0.0, 0.0),
+            OMNI_E_INVALID_ARG
+        );
+        assert!(last_error().contains("not driven"));
+        assert_eq!(
+            omni_engine_set_pose_target(e.0, 9, 0.0, 0.0, 0.0, 0.0),
+            OMNI_E_NOT_FOUND
+        );
+        assert_eq!(
+            omni_engine_set_pose_target(e.0, 1, f32::NAN, 0.0, 0.0, 0.0),
+            OMNI_E_INVALID_ARG
+        );
+        assert_eq!(omni_engine_entity_pose(e.0, 9, &mut p), OMNI_E_NOT_FOUND);
+        assert_eq!(omni_engine_entity_pose(e.0, 1, null_mut()), OMNI_E_NULL);
+        assert_eq!(omni_engine_entity_pose(null(), 1, &mut p), OMNI_E_NULL);
+        assert_eq!(
+            omni_engine_set_pose_target(null_mut(), 1, 0.0, 0.0, 0.0, 0.0),
+            OMNI_E_NULL
+        );
+    }
+}
