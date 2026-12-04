@@ -16,7 +16,7 @@ use winit::window::{Window, WindowId};
 
 use crate::args::Bench;
 use crate::blit::{blit_frame, Surface};
-use crate::clock::Accumulator;
+use crate::clock::{next_redraw, Accumulator};
 use crate::dump::write_png;
 use crate::fit::{cell_h_for, fit_grid, Fit, MIN_CELL_W};
 use crate::glyphs::{bundled_font, cell_w_for_px, pack, GlyphAtlas, TileCache};
@@ -368,6 +368,7 @@ impl App {
         if arg_dump.is_some() || quit {
             el.exit();
         }
+        self.next_frame = next_redraw(start, start.elapsed(), FRAME_INTERVAL);
         Ok(())
     }
 
@@ -480,6 +481,9 @@ impl ApplicationHandler for App {
             Ok(s) => s,
             Err(e) => return self.fail(el, format!("softbuffer surface: {e}")),
         };
+        // Bring the titled window to the front so the app is the active one
+        // and UI automation finds a focused window right after launch.
+        window.focus_window();
         window.request_redraw();
         self.gpu = Some(Gpu {
             window,
@@ -549,7 +553,8 @@ impl ApplicationHandler for App {
             if let Some(g) = &self.gpu {
                 g.window.request_redraw();
             }
-            self.next_frame = (self.next_frame + FRAME_INTERVAL).max(now);
+            // Provisional; `redraw` sets the real next time from its cost.
+            self.next_frame = now + FRAME_INTERVAL;
         }
         el.set_control_flow(ControlFlow::WaitUntil(self.next_frame));
     }

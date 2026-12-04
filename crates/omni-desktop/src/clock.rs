@@ -1,6 +1,6 @@
 //! Fixed-step accumulator: wall time in, whole simulation ticks out.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use omni_core::simulation::MAX_STEPS_PER_FRAME;
 use omni_core::FIXED_DT;
@@ -53,9 +53,31 @@ impl Accumulator {
     }
 }
 
+/// When the next redraw may start after a frame that began at `start` and
+/// kept the main thread busy for `busy`: one `interval` later, but never
+/// sooner than `busy` after it ended. Slow frames (v2 scenes take hundreds
+/// of ms) then leave the main run loop idle at least half the time, so input
+/// and accessibility queries are answered between frames.
+pub fn next_redraw(start: Instant, busy: Duration, interval: Duration) -> Instant {
+    start + interval.max(busy * 2)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn slow_frames_leave_the_main_thread_idle() {
+        let t = Instant::now();
+        let iv = Duration::from_millis(16);
+        // Fast frame: normal cadence.
+        assert_eq!(next_redraw(t, Duration::from_millis(5), iv), t + iv);
+        // Busy 500 ms: next start 1 s after this start = 500 ms idle.
+        assert_eq!(
+            next_redraw(t, Duration::from_millis(500), iv),
+            t + Duration::from_millis(1000)
+        );
+    }
 
     const STEP: Duration = Duration::from_nanos(16_666_667);
 
