@@ -157,7 +157,6 @@ impl ProcMaterial {
             marks,
             view,
             local_normal,
-            curved_centre,
         } = *cell;
         // Texture point and texture normal in the same frame: asset-local
         // rest pose for Object (the renderer supplies the local normal; a
@@ -198,19 +197,13 @@ impl ProcMaterial {
         let threshold = if self.emissive >= 1.0 || !marks {
             0.5
         } else {
-            let centre = curved_centre.filter(|_| matches!(self.anchor, Anchor::Object));
-            mark_threshold(p, tn, centre, self.feature, footprint, self.seed)
+            mark_threshold(p, tn, self.feature, footprint, self.seed)
         };
         let level = shaded * last as f32;
         let index = (level + threshold).floor().max(0.0) as usize;
 
         let glyph = self.ramp.get(index.min(last)).copied().unwrap_or(b'?');
 
-        // Note (R14-6): irradiance never drops when a light is added, but the
-        // final colour can: the hue is normalised to mean 1, so a light of
-        // another colour near full tone shifts the channels (measured: fg
-        // luma down by at most 5.5 of 255 on a 13th light). Decided to keep
-        // it: normalising only above tone 1 would add a visible kink.
         // Hue of the arriving light, normalised to mean 1 so a coloured light
         // tints without darkening (a cold blue ambient leaves green grass
         // readable, a warm lamp pushes red up); emissive surfaces keep their
@@ -406,10 +399,6 @@ pub(crate) struct CellShade {
     pub view: Vec3,
     /// Hit normal in asset-local rest pose, for object-anchored texture.
     pub local_normal: Option<Vec3>,
-    /// Centre of a curved part (ellipsoid, cylinder, cone) in the frame of
-    /// the texture point: its mark stripes are measured from there (see
-    /// `mark_threshold`). `None` for flat-faced parts and v1 boxes.
-    pub curved_centre: Option<Vec3>,
 }
 
 impl CellShade {
@@ -420,7 +409,6 @@ impl CellShade {
         marks: true,
         view: Vec3::ZERO,
         local_normal: None,
-        curved_centre: None,
     };
 }
 
@@ -452,14 +440,7 @@ const HALO_DARKEN: f32 = 0.6;
 /// (object or world) with the material seed: stable under pan, glued to a
 /// moving object, and following its curvature, since a curved surface
 /// turns its slope and so its stripes.
-fn mark_threshold(
-    p: Vec3,
-    n: Vec3,
-    centre: Option<Vec3>,
-    feature: f32,
-    footprint: f32,
-    seed: u64,
-) -> f32 {
+fn mark_threshold(p: Vec3, n: Vec3, feature: f32, footprint: f32, seed: u64) -> f32 {
     let mut size = feature.max(1e-3);
     if footprint > 0.0 && footprint.is_finite() {
         while size < 1.5 * footprint && size < 1e3 {
@@ -489,15 +470,7 @@ fn mark_threshold(
         // Flat faces have no slope: patches only.
         return patch.clamp(0.0, 0.999);
     };
-    // On a curved part the slope turns with the normal, so measuring the
-    // stripe phase from the asset origin makes its spatial frequency grow
-    // with the part's distance from that origin (a tail lamp 1.4 units
-    // out: about one stripe per cell, which boils as the object moves).
-    // Measured from the part's own centre the phase gradient stays about
-    // 1 / size: an upright cylinder keeps height stripes, and a sphere
-    // or a wheel (normal ⟂ slope everywhere) keeps the patches only.
-    let rel = centre.map_or(pp, |c| p - c);
-    let phase = (rel.dot(slope) / size + LATTICE_OFFSET).rem_euclid(1.0);
+    let phase = (pp.dot(slope) / size + LATTICE_OFFSET).rem_euclid(1.0);
     let stripe = 1.0 - (2.0 * phase - 1.0).abs();
     (0.6 * stripe + 0.4 * patch).clamp(0.0, 0.999)
 }

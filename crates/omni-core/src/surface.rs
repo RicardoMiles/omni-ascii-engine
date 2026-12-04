@@ -374,19 +374,6 @@ impl<'w> Posed<'w> {
         (p.rotation * (f.inv * n)).try_normalize()
     }
 
-    /// Asset-local centre of part `i` when its surface is curved
-    /// (ellipsoid, cylinder, cone); `None` for flat-faced parts.
-    pub(crate) fn curved_centre(&self, i: u16) -> Option<Vec3> {
-        let p = self.asset.parts().get(usize::from(i))?;
-        matches!(
-            p.shape,
-            crate::shape::Shape::Ellipsoid { .. }
-                | crate::shape::Shape::Cylinder { .. }
-                | crate::shape::Shape::Cone { .. }
-        )
-        .then_some(p.offset)
-    }
-
     /// Whether part `i`'s longest half extent is at least `aspect` times its
     /// shortest (bars, rails, poles, brims; not a lantern or a head).
     pub(crate) fn is_elongated(&self, i: u16, aspect: f32) -> bool {
@@ -417,24 +404,6 @@ impl<'w> Posed<'w> {
                 }
                 (i as u16, Aabb { min: lo, max: hi })
             })
-    }
-
-    /// Part `i`'s thinnest dimension as a world vector (full thickness
-    /// along its shortest local axis): a plate's thickness, a bar's
-    /// diameter. The renderer projects it to find bands (belts, trims)
-    /// thinner than a cell that a projected box does not reveal.
-    pub(crate) fn thin_axis(&self, i: u16) -> Option<Vec3> {
-        let p = self.asset.parts().get(usize::from(i))?;
-        let f = self.frames.get(usize::from(i))?;
-        let h = p.shape.half_extents();
-        let local = if h.x <= h.y && h.x <= h.z {
-            Vec3::new(2.0 * h.x, 0.0, 0.0)
-        } else if h.y <= h.z {
-            Vec3::new(0.0, 2.0 * h.y, 0.0)
-        } else {
-            Vec3::new(0.0, 0.0, 2.0 * h.z)
-        };
-        Some(f.rot * local)
     }
 
     /// Nearest visible surface with `t_min <= t <= t_max`. Ties within
