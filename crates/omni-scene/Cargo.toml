@@ -22,3 +22,7 @@ omni-core = { workspace = true, features = ["serde"] }
 [[example]]
 name = "render_scene"
 path = "../../examples/render_scene.rs"
+
+[[example]]
+name = "case_b_follow"
+path = "../../examples/case_b_follow.rs"
