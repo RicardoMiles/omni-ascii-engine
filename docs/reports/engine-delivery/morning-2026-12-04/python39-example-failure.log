@@ -1,0 +1,9 @@
++ run_scene.py assets/scenes/lantern-lane.json --out /tmp/omni-morning-parity/py --steps 60 --light 3 --intensity 1.8
+Traceback (most recent call last):
+  File "/Users/puhonghan/Desktop/omni-ascii-engine/bindings/python/examples/run_scene.py", line 175, in <module>
+    sys.exit(main())
+  File "/Users/puhonghan/Desktop/omni-ascii-engine/bindings/python/examples/run_scene.py", line 112, in main
+    snap(eng, "moved")
+  File "/Users/puhonghan/Desktop/omni-ascii-engine/bindings/python/examples/run_scene.py", line 97, in snap
+    (args.out / f"{name}.txt").write_text(text, encoding="utf-8", newline="")
+TypeError: write_text() got an unexpected keyword argument 'newline'
