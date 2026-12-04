@@ -438,6 +438,14 @@ closed in ee41f6f. Evidence: `r14-evidence/README.md`.
   bundle id `dev.omni-ascii-engine.case-b-drive.gee41f6f`. The desktop has no pose-target
   driver: the cars stand at their start poses (`r14-evidence/out/desktop-case-b-drive-f120.png`).
 
+## R15 — content11 and desktop pose replay on main (not tagged yet)
+`r15-evidence/README.md`. content11 (07e20cc) merged as f6cc67b, assets only: the coat glyph
+fields are broken up (content's numbers: largest same-glyph figure patch 45/48/72 → 15/17/17 cells).
+**Known regression:** walker frame-to-frame glyph churn 19 % → 27 %; the face is still flat; the lamp post
+still crosses the walker in `character-f90`. Case A rerendered and two views opened; luma within ±3
+of demo-vq-8. `omni-desktop --pose-script` (41baa32) replays the Case B drive in the desktop path
+(headless frames equal the replay cells); window, OS input and live playback UNVERIFIED. F2 stays FAIL.
+
 ## N4 — Case B freeze and content9 on main (not tagged)
 - Freeze (ADR 0007, design.md "Case B freeze (N4)"): 910e8a3, 585215e, bb3aa33,
   03cc2b3, dd542d8, 30557b3; evidence `case-b/freeze/README.md`. 271 passed,
