@@ -71,6 +71,29 @@ points there get 9+ weak lights. Frames opened: `frames/lantern-lane/*.png`,
 as before. v1 goldens: `git diff --stat 45a4d71 -- crates/omni-scene/tests/golden`
 is empty.
 
+## P2: Case B core gap (commit 978cdce)
+
+Found: a mounted spot headlamp whose centre sits more than the bulb radius
+(0.1) inside its car body lit nothing. Probe: lamp offset x 1.95 in a
+4-long car lit the ground ahead (0.86); x 1.85 and 1.7 gave 0. The car's
+own body blocked every shadow ray. Fix: a mounted light's shadow test
+ignores its parent entity (`bulb_visibility(.., ignore)`); everything else
+still shadows it. No shipped scene mounts a light, so Case A and
+case-b-static frames are unchanged by this.
+
+Tests (`crates/omni-core/tests/case_b_render.rs`):
+- `headlamps_inside_the_nose_still_light_the_ground_ahead`: nose 1.95 and
+  1.7 both light the ground ahead, nothing behind; a post ahead still
+  shadows the pool (< 5 %).
+- `the_headlamp_pool_is_drawn_ahead_and_follows_a_run_time_turn`: rendered
+  frames (lamps on vs off) during a 90° turn by `set_pose_target`; the pool
+  centroid stays within 0.05 rad of the heading at every 10th step and
+  turns one way (yaw 0 → 1.571, pool −0.005 → 1.576, ~310 cells).
+
+Not checked separately: orientation marks under run-time yaw (they read
+the instance yaw that `set_heading` updates); case-b-drive.json was not
+available on this branch.
+
 ## Commands
 
 ```
