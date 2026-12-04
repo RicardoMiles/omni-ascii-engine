@@ -1,0 +1,10 @@
+# frame 480x256, steps 1200, leader object 4, companion 5
+forward        n= 359 leader A-B-A/step mean   0.1 max   2 (cells ~1253) | companion mean   0.4 max   3 (cells ~1035)
+turn-left-90   n=  90 leader A-B-A/step mean   1.8 max   7 (cells ~1221) | companion mean   0.2 max   2 (cells ~779)
+forward-2      n= 240 leader A-B-A/step mean   0.2 max   4 (cells ~1405) | companion mean   0.7 max   4 (cells ~1005)
+turn-right-45  n=  45 leader A-B-A/step mean   2.1 max   7 (cells ~1216) | companion mean   0.4 max   3 (cells ~1077)
+stop           n= 180 leader A-B-A/step mean   0.0 max   0 (cells ~1038) | companion mean   0.0 max   0 (cells ~1075)
+restart        n= 240 leader A-B-A/step mean   0.0 max   0 (cells ~1056) | companion mean   0.4 max   5 (cells ~938)
+end            n=  44 leader A-B-A/step mean   0.0 max   0 (cells ~1073) | companion mean   0.0 max   0 (cells ~814)
+min car margin to frame edge: 7 cells (step 0)
+min headlamp-pool margin (every 10 steps, fg diff >= 30 vs lamps off): 19 cells (step 1160)

@@ -4,10 +4,10 @@
  "surfaces": [
   {
    "id": "rover-paint",
-   "ramp": ".:-=",
-   "dark": "#2a1206",
-   "lit": "#f08c30",
-   "bg": "#241507",
+   "ramp": "=",
+   "dark": "#4a2410",
+   "lit": "#ffa048",
+   "bg": "#26180a",
    "pattern": {
     "type": "rows",
     "period": 0.16
@@ -15,54 +15,56 @@
    "feature": 0.2,
    "variation": 0.3,
    "seed": 71,
-   "emissive": 0.3
+   "emissive": 0.45
   },
   {
    "id": "rover-hood",
-   "ramp": " .,/",
-   "dark": "#2a1206",
-   "lit": "#f0a048",
-   "bg": "#24180a",
+   "ramp": "/",
+   "dark": "#4a2a10",
+   "lit": "#ffb860",
+   "bg": "#261b0e",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.25,
    "variation": 0.25,
    "seed": 72,
-   "emissive": 0.3
+   "emissive": 0.5
   },
   {
    "id": "rover-roof",
-   "ramp": ".:+#",
-   "dark": "#1a0c08",
-   "lit": "#9a5c30",
-   "bg": "#170d07",
+   "ramp": "#",
+   "dark": "#3a2010",
+   "lit": "#d08848",
+   "bg": "#1f140a",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.25,
    "variation": 0.3,
-   "seed": 73
+   "seed": 73,
+   "emissive": 0.4
   },
   {
    "id": "rover-stripe",
-   "ramp": ".-=",
-   "dark": "#2a2414",
-   "lit": "#f0e4b8",
-   "bg": "#24221b",
+   "ramp": "~",
+   "dark": "#4a4430",
+   "lit": "#fff4d0",
+   "bg": "#26241f",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.2,
    "variation": 0.1,
-   "seed": 74
+   "seed": 74,
+   "emissive": 0.5
   },
   {
    "id": "pod-paint",
-   "ramp": ".:-=",
-   "dark": "#3a2c14",
-   "lit": "#ffdc98",
-   "bg": "#262116",
+   "ramp": "=",
+   "dark": "#5a4a24",
+   "lit": "#fff0c0",
+   "bg": "#26241c",
    "pattern": {
     "type": "rows",
     "period": 0.16
@@ -70,14 +72,14 @@
    "feature": 0.2,
    "variation": 0.3,
    "seed": 75,
-   "emissive": 0.4
+   "emissive": 0.5
   },
   {
    "id": "pod-lower",
-   "ramp": ".:-=",
-   "dark": "#06140e",
-   "lit": "#5cbc96",
-   "bg": "#0d1c16",
+   "ramp": "%",
+   "dark": "#123828",
+   "lit": "#78e0b4",
+   "bg": "#12211b",
    "pattern": {
     "type": "rows",
     "period": 0.12
@@ -85,136 +87,139 @@
    "feature": 0.2,
    "variation": 0.3,
    "seed": 76,
-   "emissive": 0.12
+   "emissive": 0.4
   },
   {
    "id": "pod-hood",
-   "ramp": " .,/",
-   "dark": "#3a2c14",
-   "lit": "#ffe0a0",
-   "bg": "#262118",
+   "ramp": "/",
+   "dark": "#5a4a24",
+   "lit": "#fff4c8",
+   "bg": "#26241e",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.25,
    "variation": 0.25,
    "seed": 77,
-   "emissive": 0.4
+   "emissive": 0.5
   },
   {
    "id": "pod-roof",
-   "ramp": ".:+#",
-   "dark": "#2a2010",
-   "lit": "#e0c488",
-   "bg": "#211d14",
+   "ramp": "o",
+   "dark": "#4a3c20",
+   "lit": "#fce0a8",
+   "bg": "#252119",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.25,
    "variation": 0.3,
    "seed": 78,
-   "emissive": 0.3
+   "emissive": 0.45
   },
   {
    "id": "car-glass",
-   "ramp": " .:|",
-   "dark": "#0a1418",
-   "lit": "#a8dcf0",
-   "bg": "#0a161c",
+   "ramp": "|",
+   "dark": "#1a3440",
+   "lit": "#c8f0ff",
+   "bg": "#0e2028",
    "pattern": {
     "type": "strands"
    },
    "feature": 0.1,
    "variation": 0.5,
    "seed": 79,
-   "emissive": 0.3
+   "emissive": 0.45
   },
   {
    "id": "tyre",
-   "ramp": ".:oO",
-   "dark": "#18181a",
-   "lit": "#a0a09c",
-   "bg": "#181817",
+   "ramp": "O",
+   "dark": "#3a3a3c",
+   "lit": "#d0d0cc",
+   "bg": "#1f1f1e",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.1,
    "variation": 0.2,
    "seed": 80,
-   "emissive": 0.2
+   "emissive": 0.4
   },
   {
    "id": "wheel-arch",
-   "ramp": ".:;=",
-   "dark": "#121214",
-   "lit": "#8a8e98",
-   "bg": "#141516",
+   "ramp": "(",
+   "dark": "#2a2c30",
+   "lit": "#b8bcc8",
+   "bg": "#1b1c1e",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.12,
    "variation": 0.2,
    "seed": 91,
-   "emissive": 0.1
+   "emissive": 0.3
   },
   {
    "id": "hub",
-   "ramp": ".:*",
-   "dark": "#2a2a28",
-   "lit": "#e8e8e0",
-   "bg": "#222221",
+   "ramp": "*",
+   "dark": "#4a4a48",
+   "lit": "#ffffff",
+   "bg": "#262626",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.1,
    "variation": 0.1,
    "seed": 81,
-   "emissive": 0.2
+   "emissive": 0.4
   },
   {
    "id": "car-trim",
-   "ramp": " .:;",
-   "dark": "#030303",
-   "lit": "#30343a",
-   "bg": "#070708",
+   "ramp": ":",
+   "dark": "#0a0a0c",
+   "lit": "#50565e",
+   "bg": "#0c0c0e",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.15,
    "variation": 0.2,
-   "seed": 82
+   "seed": 82,
+   "emissive": 0.15
   },
   {
    "id": "chrome",
-   "ramp": "._-=",
-   "dark": "#202226",
-   "lit": "#e0e4ec",
-   "bg": "#212223",
+   "ramp": "-",
+   "dark": "#3a3c42",
+   "lit": "#f0f4fc",
+   "bg": "#242425",
    "pattern": {
     "type": "rows",
     "period": 0.05
    },
    "feature": 0.1,
    "variation": 0.2,
-   "seed": 83
+   "seed": 83,
+   "emissive": 0.35
   },
   {
    "id": "grille",
-   "ramp": " .-",
-   "dark": "#020202",
-   "lit": "#7a7c80",
-   "bg": "#121213",
+   "ramp": "H",
+   "dark": "#101012",
+   "lit": "#9a9ca0",
+   "bg": "#171718",
    "pattern": {
     "type": "rows",
     "period": 0.045
    },
    "feature": 0.1,
    "variation": 0.3,
-   "seed": 84
+   "seed": 84,
+   "emissive": 0.25
   },
   {
    "id": "headlamp",
-   "ramp": "+*oO",
+   "ramp": "O",
    "dark": "#a08020",
    "lit": "#fff0a0",
    "bg": "#5a4a10",
@@ -228,7 +233,7 @@
   },
   {
    "id": "taillamp",
-   "ramp": ".:=",
+   "ramp": "#",
    "dark": "#400806",
    "lit": "#ff4030",
    "bg": "#300404",
@@ -242,29 +247,31 @@
   },
   {
    "id": "plate",
-   "ramp": ".:=",
-   "dark": "#1a1a14",
-   "lit": "#d8d4b4",
-   "bg": "#201f1b",
+   "ramp": "=",
+   "dark": "#2a2a24",
+   "lit": "#e8e4c4",
+   "bg": "#22221d",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.1,
    "variation": 0.1,
-   "seed": 87
+   "seed": 87,
+   "emissive": 0.3
   },
   {
    "id": "rack",
-   "ramp": ".:!|",
-   "dark": "#0a0a0c",
-   "lit": "#8a8e98",
-   "bg": "#141516",
+   "ramp": "!",
+   "dark": "#1a1a1c",
+   "lit": "#aaaeb8",
+   "bg": "#191a1b",
    "pattern": {
     "type": "noise"
    },
    "feature": 0.1,
    "variation": 0.2,
-   "seed": 88
+   "seed": 88,
+   "emissive": 0.3
   },
   {
    "id": "gravel",
@@ -376,7 +383,7 @@
       "half": [
        0.9850000000000001,
        0.94,
-       0.05
+       0.06
       ]
      },
      "surface": "rover-hood",
@@ -398,14 +405,14 @@
       "half": [
        1.9000000000000001,
        1.005,
-       0.025
+       0.07
       ]
      },
      "surface": "chrome",
      "offset": [
       0,
       0,
-      1.1
+      1.06
      ]
     },
     {
@@ -413,16 +420,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
+       0.14,
        1.02,
-       0.09
+       0.14
       ]
      },
      "surface": "chrome",
      "offset": [
-      2.24,
+      2.22,
       0,
-      0.519
+      0.539
      ]
     },
     {
@@ -430,16 +437,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
+       0.14,
        1.02,
-       0.09
+       0.14
       ]
      },
      "surface": "chrome",
      "offset": [
-      -2.22,
+      -2.18,
       0,
-      0.519
+      0.539
      ]
     },
     {
@@ -447,16 +454,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.015,
-       0.22,
-       0.06
+       0.02,
+       0.26,
+       0.1
       ]
      },
      "surface": "plate",
      "offset": [
-      2.33,
+      2.37,
       0,
-      0.529
+      0.559
      ]
     },
     {
@@ -464,14 +471,14 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
+       0.06,
        0.4,
-       0.13
+       0.16
       ]
      },
      "surface": "grille",
      "offset": [
-      2.2,
+      2.18,
       0,
       0.7995
      ]
@@ -499,13 +506,13 @@
      "name": "hub0",
      "shape": {
       "type": "cylinder",
-      "radius": 0.189,
-      "half_height": 0.02
+      "radius": 0.21,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       1.43,
-      1.13,
+      1.11,
       0.42
      ],
      "rotation_deg": [
@@ -518,13 +525,13 @@
      "name": "arch0",
      "shape": {
       "type": "cylinder",
-      "radius": 0.53,
-      "half_height": 0.04
+      "radius": 0.56,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       1.43,
-      1.06,
+      1.04,
       0.48
      ],
      "rotation_deg": [
@@ -556,13 +563,13 @@
      "name": "hub1",
      "shape": {
       "type": "cylinder",
-      "radius": 0.189,
-      "half_height": 0.02
+      "radius": 0.21,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       1.43,
-      -1.13,
+      -1.11,
       0.42
      ],
      "rotation_deg": [
@@ -575,13 +582,13 @@
      "name": "arch1",
      "shape": {
       "type": "cylinder",
-      "radius": 0.53,
-      "half_height": 0.04
+      "radius": 0.56,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       1.43,
-      -1.06,
+      -1.04,
       0.48
      ],
      "rotation_deg": [
@@ -613,13 +620,13 @@
      "name": "hub2",
      "shape": {
       "type": "cylinder",
-      "radius": 0.189,
-      "half_height": 0.02
+      "radius": 0.21,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       -1.43,
-      1.13,
+      1.11,
       0.42
      ],
      "rotation_deg": [
@@ -632,13 +639,13 @@
      "name": "arch2",
      "shape": {
       "type": "cylinder",
-      "radius": 0.53,
-      "half_height": 0.04
+      "radius": 0.56,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       -1.43,
-      1.06,
+      1.04,
       0.48
      ],
      "rotation_deg": [
@@ -670,13 +677,13 @@
      "name": "hub3",
      "shape": {
       "type": "cylinder",
-      "radius": 0.189,
-      "half_height": 0.02
+      "radius": 0.21,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       -1.43,
-      -1.13,
+      -1.11,
       0.42
      ],
      "rotation_deg": [
@@ -689,13 +696,13 @@
      "name": "arch3",
      "shape": {
       "type": "cylinder",
-      "radius": 0.53,
-      "half_height": 0.04
+      "radius": 0.56,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       -1.43,
-      -1.06,
+      -1.04,
       0.48
      ],
      "rotation_deg": [
@@ -726,7 +733,7 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
+       0.07,
        0.84,
        0.37
       ]
@@ -748,7 +755,7 @@
      "shape": {
       "type": "box",
       "half": [
-       0.06,
+       0.1,
        0.87,
        0.33
       ]
@@ -765,14 +772,14 @@
      "shape": {
       "type": "box",
       "half": [
-       0.13,
+       0.16,
        0.87,
        0.33
       ]
      },
      "surface": "rover-paint",
      "offset": [
-      -1.352,
+      -1.332,
       0,
       1.43
      ]
@@ -782,15 +789,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
-       0.05,
+       0.07,
+       0.08,
        0.37
       ]
      },
      "surface": "rover-paint",
      "offset": [
       0.43,
-      0.83,
+      0.82,
       1.41
      ],
      "rotation_deg": [
@@ -804,15 +811,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
-       0.05,
+       0.07,
+       0.08,
        0.37
       ]
      },
      "surface": "rover-paint",
      "offset": [
       0.43,
-      -0.83,
+      -0.82,
       1.41
      ],
      "rotation_deg": [
@@ -826,50 +833,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.8110000000000002,
-       0.7,
-       0.05
+       0.8510000000000001,
+       0.78,
+       0.08
       ]
      },
      "surface": "rover-roof",
      "offset": [
       -0.561,
       0,
-      1.8
-     ]
-    },
-    {
-     "name": "roof_rim",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.8710000000000001,
-       0.75,
-       0.02
-      ]
-     },
-     "surface": "car-trim",
-     "offset": [
-      -0.561,
-      0,
-      1.765
-     ]
-    },
-    {
-     "name": "seam_l",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.015,
-       0.012,
-       0.35050000000000003
-      ]
-     },
-     "surface": "car-trim",
-     "offset": [
-      -0.5319,
-      0.995,
-      0.7495
+      1.82
      ]
     },
     {
@@ -877,16 +850,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
-       0.015,
-       0.02
+       0.14,
+       0.02,
+       0.06
       ]
      },
      "surface": "chrome",
      "offset": [
       -0.1719,
       0.995,
-      0.98
+      0.9
      ]
     },
     {
@@ -894,9 +867,9 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
        0.1,
-       0.06
+       0.12,
+       0.1
       ]
      },
      "surface": "rover-paint",
@@ -911,16 +884,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
-       0.12,
-       0.09
+       0.06,
+       0.2,
+       0.14
       ]
      },
      "surface": "taillamp",
      "offset": [
-      -2.2,
-      0.8,
-      0.94
+      -2.18,
+      0.74,
+      0.88
      ]
     },
     {
@@ -928,15 +901,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
-       0.2,
-       0.11
+       0.05,
+       0.24,
+       0.15
       ]
      },
      "surface": "car-trim",
      "offset": [
       2.2,
-      0.73,
+      0.7,
       0.8195
      ]
     },
@@ -945,33 +918,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
-       0.16,
-       0.08
+       0.04,
+       0.2,
+       0.11
       ]
      },
      "surface": "headlamp",
      "offset": [
       2.24,
-      0.73,
+      0.7,
       0.8195
-     ]
-    },
-    {
-     "name": "seam_r",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.015,
-       0.012,
-       0.35050000000000003
-      ]
-     },
-     "surface": "car-trim",
-     "offset": [
-      -0.5319,
-      -0.995,
-      0.7495
      ]
     },
     {
@@ -979,16 +935,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
-       0.015,
-       0.02
+       0.14,
+       0.02,
+       0.06
       ]
      },
      "surface": "chrome",
      "offset": [
       -0.1719,
       -0.995,
-      0.98
+      0.9
      ]
     },
     {
@@ -996,9 +952,9 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
        0.1,
-       0.06
+       0.12,
+       0.1
       ]
      },
      "surface": "rover-paint",
@@ -1013,16 +969,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
-       0.12,
-       0.09
+       0.06,
+       0.2,
+       0.14
       ]
      },
      "surface": "taillamp",
      "offset": [
-      -2.2,
-      -0.8,
-      0.94
+      -2.18,
+      -0.74,
+      0.88
      ]
     },
     {
@@ -1030,15 +986,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
-       0.2,
-       0.11
+       0.05,
+       0.24,
+       0.15
       ]
      },
      "surface": "car-trim",
      "offset": [
       2.2,
-      -0.73,
+      -0.7,
       0.8195
      ]
     },
@@ -1047,15 +1003,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
-       0.16,
-       0.08
+       0.04,
+       0.2,
+       0.11
       ]
      },
      "surface": "headlamp",
      "offset": [
       2.24,
-      -0.73,
+      -0.7,
       0.8195
      ]
     },
@@ -1066,14 +1022,14 @@
       "half": [
        1.7500000000000002,
        1.006,
-       0.07
+       0.1
       ]
      },
      "surface": "car-trim",
      "offset": [
       0,
       0,
-      0.479
+      0.499
      ]
     },
     {
@@ -1083,14 +1039,14 @@
       "half": [
        1.85,
        1.004,
-       0.035
+       0.08
       ]
      },
      "surface": "rover-stripe",
      "offset": [
       0,
       0,
-      0.8095
+      0.7695
      ]
     },
     {
@@ -1099,15 +1055,15 @@
       "type": "box",
       "half": [
        0.7710000000000001,
-       0.025,
-       0.025
+       0.06,
+       0.06
       ]
      },
      "surface": "rack",
      "offset": [
       -0.561,
       0.66,
-      1.92
+      1.96
      ]
     },
     {
@@ -1116,15 +1072,15 @@
       "type": "box",
       "half": [
        0.7710000000000001,
-       0.025,
-       0.025
+       0.06,
+       0.06
       ]
      },
      "surface": "rack",
      "offset": [
       -0.561,
       -0.66,
-      1.92
+      1.96
      ]
     },
     {
@@ -1132,16 +1088,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.025,
+       0.07,
        0.6799999999999999,
-       0.02
+       0.05
       ]
      },
      "surface": "rack",
      "offset": [
       -1.2293,
       0,
-      1.95
+      1.98
      ]
     },
     {
@@ -1149,16 +1105,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.025,
+       0.07,
        0.6799999999999999,
-       0.02
+       0.05
       ]
      },
      "surface": "rack",
      "offset": [
       0.1073,
       0,
-      1.95
+      1.98
      ]
     }
    ]
@@ -1241,7 +1197,7 @@
       "half": [
        0.5780000000000001,
        0.8400000000000001,
-       0.05
+       0.06
       ]
      },
      "surface": "pod-hood",
@@ -1263,14 +1219,14 @@
       "half": [
        1.3499999999999999,
        0.905,
-       0.025
+       0.07
       ]
      },
      "surface": "chrome",
      "offset": [
       0,
       0,
-      1.05
+      1.01
      ]
     },
     {
@@ -1278,16 +1234,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
+       0.14,
        0.92,
-       0.09
+       0.14
       ]
      },
      "surface": "chrome",
      "offset": [
-      1.69,
+      1.67,
       0,
-      0.481
+      0.501
      ]
     },
     {
@@ -1295,16 +1251,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
+       0.14,
        0.92,
-       0.09
+       0.14
       ]
      },
      "surface": "chrome",
      "offset": [
-      -1.67,
+      -1.63,
       0,
-      0.481
+      0.501
      ]
     },
     {
@@ -1312,16 +1268,16 @@
      "shape": {
       "type": "box",
       "half": [
-       0.015,
-       0.22,
-       0.06
+       0.02,
+       0.26,
+       0.1
       ]
      },
      "surface": "plate",
      "offset": [
-      1.78,
+      1.82,
       0,
-      0.491
+      0.521
      ]
     },
     {
@@ -1329,14 +1285,14 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
+       0.06,
        0.36000000000000004,
-       0.13
+       0.16
       ]
      },
      "surface": "grille",
      "offset": [
-      1.65,
+      1.63,
       0,
       0.7555
      ]
@@ -1364,13 +1320,13 @@
      "name": "hub0",
      "shape": {
       "type": "cylinder",
-      "radius": 0.171,
-      "half_height": 0.02
+      "radius": 0.19,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       0.92,
-      1.03,
+      1.01,
       0.38
      ],
      "rotation_deg": [
@@ -1383,13 +1339,13 @@
      "name": "arch0",
      "shape": {
       "type": "cylinder",
-      "radius": 0.49,
-      "half_height": 0.04
+      "radius": 0.52,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       0.92,
-      0.96,
+      0.94,
       0.44
      ],
      "rotation_deg": [
@@ -1421,13 +1377,13 @@
      "name": "hub1",
      "shape": {
       "type": "cylinder",
-      "radius": 0.171,
-      "half_height": 0.02
+      "radius": 0.19,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       0.92,
-      -1.03,
+      -1.01,
       0.38
      ],
      "rotation_deg": [
@@ -1440,13 +1396,13 @@
      "name": "arch1",
      "shape": {
       "type": "cylinder",
-      "radius": 0.49,
-      "half_height": 0.04
+      "radius": 0.52,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       0.92,
-      -0.96,
+      -0.94,
       0.44
      ],
      "rotation_deg": [
@@ -1478,13 +1434,13 @@
      "name": "hub2",
      "shape": {
       "type": "cylinder",
-      "radius": 0.171,
-      "half_height": 0.02
+      "radius": 0.19,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       -0.92,
-      1.03,
+      1.01,
       0.38
      ],
      "rotation_deg": [
@@ -1497,13 +1453,13 @@
      "name": "arch2",
      "shape": {
       "type": "cylinder",
-      "radius": 0.49,
-      "half_height": 0.04
+      "radius": 0.52,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       -0.92,
-      0.96,
+      0.94,
       0.44
      ],
      "rotation_deg": [
@@ -1535,13 +1491,13 @@
      "name": "hub3",
      "shape": {
       "type": "cylinder",
-      "radius": 0.171,
-      "half_height": 0.02
+      "radius": 0.19,
+      "half_height": 0.05
      },
      "surface": "hub",
      "offset": [
       -0.92,
-      -1.03,
+      -1.01,
       0.38
      ],
      "rotation_deg": [
@@ -1554,13 +1510,13 @@
      "name": "arch3",
      "shape": {
       "type": "cylinder",
-      "radius": 0.49,
-      "half_height": 0.04
+      "radius": 0.52,
+      "half_height": 0.06
      },
      "surface": "wheel-arch",
      "offset": [
       -0.92,
-      -0.96,
+      -0.94,
       0.44
      ],
      "rotation_deg": [
@@ -1591,7 +1547,7 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
+       0.07,
        0.74,
        0.44
       ]
@@ -1613,7 +1569,7 @@
      "shape": {
       "type": "box",
       "half": [
-       0.06,
+       0.1,
        0.77,
        0.4
       ]
@@ -1630,14 +1586,14 @@
      "shape": {
       "type": "box",
       "half": [
-       0.13,
+       0.16,
        0.77,
        0.4
       ]
      },
      "surface": "pod-paint",
      "offset": [
-      -1.319,
+      -1.299,
       0,
       1.45
      ]
@@ -1647,15 +1603,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
-       0.05,
+       0.07,
+       0.08,
        0.44
       ]
      },
      "surface": "pod-paint",
      "offset": [
       0.694,
-      0.73,
+      0.72,
       1.43
      ],
      "rotation_deg": [
@@ -1669,15 +1625,15 @@
      "shape": {
       "type": "box",
       "half": [
-       0.04,
-       0.05,
+       0.07,
+       0.08,
        0.44
       ]
      },
      "surface": "pod-paint",
      "offset": [
       0.694,
-      -0.73,
+      -0.72,
       1.43
      ],
      "rotation_deg": [
@@ -1704,37 +1660,20 @@
      ]
     },
     {
-     "name": "seam_l",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.015,
-       0.012,
-       0.34450000000000003
-      ]
-     },
-     "surface": "car-trim",
-     "offset": [
-      -0.3718,
-      0.895,
-      0.7055
-     ]
-    },
-    {
      "name": "handle_l",
      "shape": {
       "type": "box",
       "half": [
-       0.08,
-       0.015,
-       0.02
+       0.14,
+       0.02,
+       0.06
       ]
      },
      "surface": "chrome",
      "offset": [
       -0.0118,
       0.895,
-      0.93
+      0.85
      ]
     },
     {
@@ -1742,9 +1681,9 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
        0.1,
-       0.06
+       0.12,
+       0.1
       ]
      },
      "surface": "pod-paint",
@@ -1759,29 +1698,29 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
-       0.12,
-       0.09
+       0.06,
+       0.2,
+       0.14
       ]
      },
      "surface": "taillamp",
      "offset": [
-      -1.65,
-      0.7,
-      0.89
+      -1.63,
+      0.64,
+      0.83
      ]
     },
     {
      "name": "lamp_rim_l",
      "shape": {
       "type": "cylinder",
-      "radius": 0.16,
-      "half_height": 0.04
+      "radius": 0.2,
+      "half_height": 0.05
      },
      "surface": "car-trim",
      "offset": [
       1.65,
-      0.63,
+      0.6,
       0.7755
      ],
      "rotation_deg": [
@@ -1794,13 +1733,13 @@
      "name": "lamp_l",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.03
+      "radius": 0.15,
+      "half_height": 0.04
      },
      "surface": "headlamp",
      "offset": [
       1.69,
-      0.63,
+      0.6,
       0.7755
      ],
      "rotation_deg": [
@@ -1810,37 +1749,20 @@
      ]
     },
     {
-     "name": "seam_r",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.015,
-       0.012,
-       0.34450000000000003
-      ]
-     },
-     "surface": "car-trim",
-     "offset": [
-      -0.3718,
-      -0.895,
-      0.7055
-     ]
-    },
-    {
      "name": "handle_r",
      "shape": {
       "type": "box",
       "half": [
-       0.08,
-       0.015,
-       0.02
+       0.14,
+       0.02,
+       0.06
       ]
      },
      "surface": "chrome",
      "offset": [
       -0.0118,
       -0.895,
-      0.93
+      0.85
      ]
     },
     {
@@ -1848,9 +1770,9 @@
      "shape": {
       "type": "box",
       "half": [
-       0.08,
        0.1,
-       0.06
+       0.12,
+       0.1
       ]
      },
      "surface": "pod-paint",
@@ -1865,29 +1787,29 @@
      "shape": {
       "type": "box",
       "half": [
-       0.03,
-       0.12,
-       0.09
+       0.06,
+       0.2,
+       0.14
       ]
      },
      "surface": "taillamp",
      "offset": [
-      -1.65,
-      -0.7,
-      0.89
+      -1.63,
+      -0.64,
+      0.83
      ]
     },
     {
      "name": "lamp_rim_r",
      "shape": {
       "type": "cylinder",
-      "radius": 0.16,
-      "half_height": 0.04
+      "radius": 0.2,
+      "half_height": 0.05
      },
      "surface": "car-trim",
      "offset": [
       1.65,
-      -0.63,
+      -0.6,
       0.7755
      ],
      "rotation_deg": [
@@ -1900,13 +1822,13 @@
      "name": "lamp_r",
      "shape": {
       "type": "cylinder",
-      "radius": 0.12,
-      "half_height": 0.03
+      "radius": 0.15,
+      "half_height": 0.04
      },
      "surface": "headlamp",
      "offset": [
       1.69,
-      -0.63,
+      -0.6,
       0.7755
      ],
      "rotation_deg": [
@@ -1922,14 +1844,14 @@
       "half": [
        1.2,
        0.906,
-       0.07
+       0.1
       ]
      },
      "surface": "car-trim",
      "offset": [
       0,
       0,
-      0.441
+      0.461
      ]
     },
     {
@@ -1972,12 +1894,12 @@
      "name": "spare_hub",
      "shape": {
       "type": "cylinder",
-      "radius": 0.15,
-      "half_height": 0.02
+      "radius": 0.17,
+      "half_height": 0.04
      },
      "surface": "hub",
      "offset": [
-      -1.82,
+      -1.83,
       0,
       0.9055
      ],

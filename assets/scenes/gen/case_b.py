@@ -26,7 +26,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                                 "models", "gen"))
-from scenes import USES, grass, place, scene_base, slab, write  # noqa: E402
+from scenes import USES, grass, lamp, place, scene_base, slab, write  # noqa: E402
 from vehicles import POD, ROVER  # noqa: E402
 
 HEADINGS = {"front": 225, "oblique": 180, "side": 315}
@@ -154,13 +154,13 @@ def case_b_drive():
     camera side of the first leg hide the cars as they pass behind (B4)."""
     s = scene_base(
         "case-b-drive", 1205, (-30, -30, -1), (46, 46, 10),
-        {"target": [5.9, 5.3, 1.0], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.0,
+        {"target": [10.56, 5.18, 1.0], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 17.5,
          "char_aspect": 2},
-        {"color": "#56705e", "intensity": 0.32}, frame=(480, 192))
+        {"color": "#56705e", "intensity": 0.4}, frame=(480, 256))
     s["version"] = 3
     s["uses"] = USES + ["../models/vehicles.json"]
     s["lights"].append({"id": "moon", "pos": [-14.0, -6.0, 26.0], "color": "#b4c0e0",
-                        "intensity": 1.1, "radius": 70.0})
+                        "intensity": 1.3, "radius": 70.0})
     slab(s, "ground", "grass-ground", (8, 8), (37, 37))
     p1, p2, p3, p4, p5 = drive_route()
     sx, sy = DRIVE_START
@@ -189,6 +189,17 @@ def case_b_drive():
         place(s, f"bush-{i}", "bush", (x, y), (1.0, 0.8, 0.7), kind="decor")
     grass(s, "grass-", [(0.0, 1.5), (8.0, -4.5), (13.6, 3.0), (9.4, 13.0), (15.2, 9.0),
                          (4.0, 10.0), (-6.0, 1.0), (20.0, 15.0)])
+    # R14-3: the screen's lower left (the start of the first leg) was empty
+    # ground. Two roadside lamp posts with warm pools, a bench and a bush
+    # give it lit detail; more pines fill the upper left. Their lights come
+    # after the moon and the four headlamps, so light indices 0-4 keep
+    # their meaning for the C++/Python replays.
+    lamp(s, "post-0", (-9.0, -4.2), intensity=1.6, radius=6.0, pool=1.2)
+    lamp(s, "post-1", (14.0, -4.8), intensity=1.6, radius=6.0, pool=1.2)
+    place(s, "bench", "bench", (-6.5, -4.6), (1.4, 0.5, 0.8))
+    place(s, "bush-4", "bush", (-11.5, -5.2), (1.0, 0.8, 0.7), kind="decor")
+    for i, (x, y) in enumerate([(-6.0, 12.0), (2.0, 19.0), (-10.0, 7.0)], start=7):
+        place(s, f"pine-{i}", "conifer", (x, y), (0.4, 0.4, 3.2))
     for i, (x, y, z) in enumerate([(2.0, 4.5, 1.1), (6.5, -4.0, 0.7), (14.0, 6.5, 1.5),
                                    (8.0, 12.0, 1.2), (19.0, 12.0, 1.8), (-4.0, 4.0, 0.9),
                                    (11.0, 18.0, 1.3), (0.0, 10.0, 1.4), (17.0, 1.0, 0.6),
