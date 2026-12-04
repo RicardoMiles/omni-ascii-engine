@@ -1,0 +1,40 @@
+# cwd=/private/tmp launched with: open -b dev.omni-ascii-engine.hill-corner.gc3e4f89
+# pid=10833 2026-12-04T08:23:06Z
+{
+ "app": {
+  "bundle_id": "dev.omni-ascii-engine.hill-corner.gc3e4f89",
+  "name": "Omni hill-corner c3e4f89",
+  "active": true,
+  "activation_policy_regular": true,
+  "finished_launching": true
+ },
+ "cg_windows": [
+  {
+   "owner": "Omni hill-corner c3e4f89",
+   "title": "",
+   "layer": 3,
+   "bounds": {
+    "X": 518,
+    "Height": 77,
+    "Y": 39,
+    "Width": 84
+   },
+   "onscreen": true
+  },
+  {
+   "owner": "Omni hill-corner c3e4f89",
+   "title": "Omni ASCII Engine — hill-corner",
+   "layer": 0,
+   "bounds": {
+    "X": 560,
+    "Height": 1050,
+    "Y": 30,
+    "Width": 1320
+   },
+   "onscreen": true
+  }
+ ],
+ "ax_trusted": false,
+ "ax_windows_err": -25211,
+ "ax_ms": 30
+}

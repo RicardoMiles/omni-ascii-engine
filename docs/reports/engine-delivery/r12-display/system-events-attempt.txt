@@ -1,0 +1,2 @@
+# System Events attempt from this worker shell, 2026-12-04T08:23:13Z
+exit 124
