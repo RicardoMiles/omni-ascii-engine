@@ -45,3 +45,26 @@ class RunSceneExampleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+REPLAY = PY_ROOT / "examples" / "replay_targets.py"
+FIXTURE = PY_ROOT.parents[1] / "crates" / "omni-ffi" / "tests" / "fixtures" / "replay"
+
+
+@needs_engine
+class ReplayExampleTests(unittest.TestCase):
+    def test_replay_example_runs_on_the_fixture_script(self):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(PY_ROOT), env.get("PYTHONPATH")]))
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            args = [sys.executable, str(REPLAY), str(FIXTURE / "drive.json"),
+                    str(FIXTURE / "drive.targets"), str(out), "--every", "120",
+                    "--lamp", "2", "5", "2.5", "2.5", "--mounted", "1", "--static", "0"]
+            proc = subprocess.run(args, capture_output=True, text=True, env=env)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            names = sorted(p.stem for p in out.glob("*.cells"))
+            self.assertEqual(names, ["after-error", "lamp-moved", "r00000", "r00120", "r00240"])
+            self.assertNotEqual((out / "r00000.cells").read_bytes(), (out / "r00240.cells").read_bytes())
+            self.assertEqual((out / "lamp-moved.cells").read_bytes(), (out / "after-error.cells").read_bytes())

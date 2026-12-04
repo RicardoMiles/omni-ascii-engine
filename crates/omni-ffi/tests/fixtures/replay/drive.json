@@ -1,0 +1,41 @@
+{
+  "schema": "omni-scene", "version": 3, "name": "replay-fixture", "seed": 7,
+  "world": { "min": [-30, -30, -1], "max": [30, 30, 8] },
+  "palette": ["#000000", "#ffffff", "#40a040", "#c08030", "#3050c0"],
+  "materials": [
+    { "id": "grass", "top": { "glyph": ",", "fg": 2, "bg": 0 },
+      "side_x": { "glyph": "|", "fg": 2, "bg": 0 }, "side_y": { "glyph": "-", "fg": 2, "bg": 0 } },
+    { "id": "crate", "top": { "glyph": "#", "fg": 3, "bg": 0 },
+      "side_x": { "glyph": "H", "fg": 3, "bg": 0 }, "side_y": { "glyph": "=", "fg": 3, "bg": 0 } },
+    { "id": "car", "top": { "glyph": "@", "fg": 4, "bg": 0 },
+      "side_x": { "glyph": "O", "fg": 4, "bg": 0 }, "side_y": { "glyph": "0", "fg": 4, "bg": 0 } }
+  ],
+  "camera": { "target": [2, 2, 0.5], "zoom": 5 },
+  "frame": { "width": 96, "height": 48 },
+  "surfaces": [
+    { "id": "paint", "ramp": ".:=#", "dark": "#101830", "lit": "#c0d0ff",
+      "pattern": { "type": "rows", "period": 0.25 }, "anchor": "object" }
+  ],
+  "assets": [
+    { "id": "body", "parts": [
+      { "shape": { "type": "box", "half": [2, 1, 0.5] }, "surface": "paint", "offset": [0, 0, 0.5] },
+      { "shape": { "type": "box", "half": [0.8, 0.8, 0.35] }, "surface": "paint", "offset": [-0.3, 0, 1.3] }
+    ]}
+  ],
+  "entities": [
+    { "id": "ground", "material": "grass", "min": [-30, -30, -1], "max": [30, 30, 0], "kind": "decor" },
+    { "id": "crate", "material": "crate", "min": [6, -1, 0], "max": [7, 0, 1.2] },
+    { "id": "leader", "material": "car", "min": [-2, -1, 0], "max": [2, 1, 1],
+      "motion": { "type": "driven", "speed": 2.5, "turn_rate_deg": 60 }, "visual": { "asset": "body" } },
+    { "id": "follower", "material": "car", "min": [-9, -1, 0], "max": [-5, 1, 1],
+      "motion": { "type": "driven", "speed": 3.5, "turn_rate_deg": 90 }, "visual": { "asset": "body" } }
+  ],
+  "lights": [
+    { "id": "moon", "pos": [0, 0, 20], "color": "#8090c0", "intensity": 0.6, "radius": 60, "shadows": false },
+    { "id": "lamp-l", "pos": [0, 0, 0], "color": "#ffe0a0", "intensity": 4, "radius": 10,
+      "mount": { "entity": "leader", "offset": [2.1, 0.6, 0.5] },
+      "spot": { "dir": [1, 0, -0.3], "inner_deg": 15, "outer_deg": 35 } },
+    { "id": "post", "pos": [3, 4, 2.5], "color": "#ffb060", "intensity": 2, "radius": 7 }
+  ],
+  "ambient": { "color": "#203040", "intensity": 0.3 }
+}

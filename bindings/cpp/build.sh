@@ -6,7 +6,7 @@
 #   CXX=g++ bindings/cpp/build.sh    # another compiler (unverified)
 #
 # Outputs: $CARGO_TARGET_DIR (default <repo>/target)/release/libomni_ffi.*
-#          <target>/cpp/{scene_example,test_omni,c_smoke}
+#          <target>/cpp/{scene_example,replay_example,test_omni,c_smoke}
 #          a frozen copy of the library in $OMNI_FROZEN_LIB_DIR (default
 #          <target>/cpp/lib); the C++ programs link and load that copy, so a
 #          later or concurrent `cargo build --release` that rewrites
@@ -46,6 +46,7 @@ link=(-L"$frozen" -lomni_ffi -Wl,-rpath,"$frozen")
 
 set -x
 "$cxx" "${flags[@]}" "$here/examples/scene_example.cpp" "${link[@]}" -o "$out/scene_example"
+"$cxx" "${flags[@]}" "$here/examples/replay_example.cpp" "${link[@]}" -o "$out/replay_example"
 "$cxx" "${flags[@]}" "$here/tests/test_omni.cpp" "${link[@]}" -o "$out/test_omni"
 "$cc" -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -I"$here/include" "$here/tests/c_smoke.c" "${link[@]}" -o "$out/c_smoke"
 "$out/test_omni" "$repo/assets/scenes/spatial-test.json"
