@@ -49,7 +49,7 @@ headlamps that move with the car and light the ground ahead. At 4fe3604:
    strongest-8 ranking uses the spot-weighted amount, so a light outside its cone
    costs one distance test and does not take a slot.
 6. **Light budget unchanged:** `MAX_LIGHTS` 32 per world, `MAX_LIGHTS_PER_HIT` 8
-   (core6). Above 8 lights at a point, the cut must fade: each of the top 8 is
+   (core6). [WITHDRAWN 2026-12-04, see "Amendments"] Above 8 lights at a point, the cut must fade: each of the top 8 is
    weighted by `smoothstep((a − a₉) / (0.25 · a₉))`, `a₉` the 9th strongest
    amount, so a swap at the cut is continuous (R13-5; implemented by the core
    motion/lights item, test spec in design.md). No shipped scene has more than 8
@@ -92,3 +92,14 @@ headlamps that move with the car and light the ground ahead. At 4fe3604:
 - ABI/wrappers: `ffi_api.rs`, `test_omni.cpp`, Python `test_engine.py` pose tests.
 - Regressions: round-1 goldens, v1 courtyard PNG, three-language parity on a
   frozen library.
+
+## Amendments
+- **2026-12-04 13:20 UTC — `CUT_FADE 0.25` rule WITHDRAWN.** Decision 6's fade
+  (`w = smoothstep((a − a₉) / (0.25 · a₉))`) gives every top-8 light weight 0
+  when 9 or more contributions are equal, so adding a light removes all direct
+  light (`docs/reports/engine-delivery/supervisor-light-cut-review.md`). It must
+  not be implemented or rebuilt. core7 replaces it with a bounded scheme (all
+  lights up to 32, or an energy-preserving approximation) and regression tests
+  (9/12 equal and near-equal lights, irradiance never drops when a light is
+  added, pan continuity, the 12-light Case A scenes). The rule it chooses is
+  added here as a further dated amendment. Until then demo-vq-8 is not tagged.

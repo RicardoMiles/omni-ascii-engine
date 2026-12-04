@@ -63,6 +63,11 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   UNVERIFIED. The five gap rows (character silhouette, material and form,
   architecture/composition, lighting, animation) and the slice working on
   each are in `visual-gap.md`, "F2 = FAIL for demo-vq-6".
+- **Supervisor midday (2026-12-04, `supervisor-2026-12-04-midday.md`): F2
+  stays FAIL.** demo-vq-7 is dark and its figures flat. content9 (45a4d71)
+  improved brightness and figure separation, but the coats still show large
+  bracket-glyph fields. The Case B cars read as cars, but a static scene is not
+  follow or moving-light acceptance (B2/B3 open).
 - **demo-vq-7 (77dbb2c): F2 = FAIL as well** (R13 review, `r13-review.md`,
   R13-1/R13-2). It adds content6 (figure form, strand coat material, graded
   slate, lower roof share), content8 (house side wall broken up, wider house
@@ -131,6 +136,17 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   Escape exits (observed). Still UNVERIFIED: wheel alone, `-` alone, drag
   resize, IJKL movement, and every check on the integrated build. This is not
   a PASS for the integrated build.
+- **Integrated build, hill-corner only (supervisor via CUA, 2026-12-04 midday,
+  `supervisor-2026-12-04-midday.md`):** app
+  `target/macos/Omni hill-corner 77dbb2c.app`, executable sha256
+  `e9edfbe1…731bb17` (matched independently to the R12 record). Observed:
+  `-` alone zooms out; wheel up 0.1 page alone zooms in; `R` resets; Left
+  pans; holding `L` for 3 s moves the blue-coat lamplighter with a walk gait;
+  dragging the bottom-right corner from 2640×2100 to 2056×1556 keeps the full
+  view; Esc quits (the id is gone from the app inventory). Scope: this
+  hill-corner 77dbb2c build only. Lantern-lane, case-b, later builds (incl.
+  45a4d71 and successors), other movement directions and collision paths stay
+  UNVERIFIED.
 - Integrated build ready for the supervisor's attach test: see "R12" below
   for the `.app` path, executable sha256, bundle id and commit.
 
@@ -300,7 +316,8 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 | Correctness | PASS | four checks at c00234c: fmt, clippy OK, 249 passed, 0 failed, 1 ignored (`r11-evidence/bindings-c00234c/checks.txt`). Same at 16fd8c9. At 19ad5f6: 247 passed (reproduced by R8) |
 | Release build | PASS | same |
 | Visual: continuous playback (morning check, c00234c) | UNVERIFIED (mp4 playable, motion visible; **not** a no-flicker pass) | The supervisor played `r11-evidence/out/dense-lantern-lane.mp4` in QuickTime from 0 to its 12 s end and replayed from 4 s: character pose/position and camera translation visibly change (`morning-2026-12-04/README.md`). Sampled screenshots only; the close-character movie and every transition were not reviewed; flicker, judder and gait are not judged. |
-| Real input, integrated build | UNVERIFIED | candidate-bundle observations only (F3); integrated `.app` ready for the supervisor's attach test ("R12" below) |
+| Real input, integrated hill-corner 77dbb2c (supervisor, midday) | observed for this build only: `-` zoom out, wheel zoom in, `R` reset, Left pan, `L` held moves the lamplighter with a walk gait, corner-drag resize keeps the full view, Esc quits (F3). Not a PASS for other layouts, later builds or all movement/collision paths | `supervisor-2026-12-04-midday.md` |
+| Real input, integrated build | UNVERIFIED (outside the scoped hill-corner 77dbb2c result above) | candidate-bundle observations only (F3); integrated `.app` ready for the supervisor's attach test ("R12" below) |
 | Visual: full view, assets, character close-ups (R11, build judged) | UNVERIFIED (captured; integrator viewed) | `r11-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`). Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The staff stands beside the walker's coat; the hill-corner figures are larger and no eave touches the frame edge. Quality judgement stays under F2. |
 | Visual: ≥10 s continuous sequence (R11, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r11-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Opened all six consecutive tiles. Residue after undoing the shift: pan x median 31 (R9 35), pan y median 25.5 (R9 36), max 288/244. The walker still moves in whole cells (9 jumps of 168–216 cells in ticks 101–130; 21–42 cells between jumps). Numbers on c00234c (R10 review scripts `r10_coat.py`, `r10_thin.py` rerun at 07:54 UTC; content5 renumbered the walker `wanderer` to entity 60, the door lamp stays entity 25): red-coat glyph change 4.4 % per frame raw, 4.3 % after the whole-cell shift (16fd8c9: 6.2 % / 5.8 %); 0 far cells change; door lamp post 3–4 cells wide above the base at every zoom step k=0..12, widest cage row 14 → 15 → 16 one cell at a time. |
 | Visual (R9, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r9-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`) and R7's `full-hill-corner` for comparison. Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The hill-corner houses now stand apart with a gap and a tree; in R7 they formed one roof mass. Quality judgement stays under F2. |
@@ -402,6 +419,12 @@ The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
   12-light scenes has been rendered or viewed.
 - No new tag: the next demo tag waits for the freeze plus this merge plus the
   following items. F2 stays FAIL until a new comparison.
+- **Tag gate (light cut):** the frozen `CUT_FADE 0.25` fade rule is WITHDRAWN
+  (`supervisor-light-cut-review.md`: 9 or 12 equal lights would give zero
+  direct light). **demo-vq-8 is not tagged** until core7's replacement rule
+  lands with its regression tests (9/12 equal and near-equal lights, monotone
+  irradiance when a light is added, pan continuity, the 12-light Case A
+  scenes), or until this item is written here as FAIL.
 
 ## R12 — demo-vq-7 (77dbb2c)
 Tag `demo-vq-7` (tag object 33c4786) → 77dbb2c; demo-vq-6 unchanged as the fallback.

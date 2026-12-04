@@ -47,7 +47,19 @@ Inputs: `docs/reports/engine-delivery/case-b/content/README.md` (content7 needs 
 
 Not frozen here (owned by the next items): runtime mount/spot changes through the ABI (scenes set them; `omni_engine_light_set` still switches and dims), oriented-box collision, light cookies.
 
-### Light-cut fade (designed here, implemented by the core motion/lights item; R13-5)
+### Amendment 2026-12-04 13:20 UTC — light-cut fade WITHDRAWN
+The `CUT_FADE 0.25` rule below (`w = smoothstep((a − a₉) / (0.25 · a₉))`) is
+**WITHDRAWN**; do not implement or rebuild it. Counterexample
+(`docs/reports/engine-delivery/supervisor-light-cut-review.md`): with 9 or more
+equal contributions `a = a₉`, every top-8 weight is 0, so adding a 9th light
+removes all direct light. core7 (wt/vq-core7) replaces it with a bounded scheme
+(all-light evaluation up to 32, or an energy-preserving approximation) and
+regression tests: 9 and 12 equal and near-equal lights, irradiance never drops
+when a light is added, pan continuity, the 12-light Case A scenes. The 8-shadow
+cap may change; core7 records why. The chosen rule is recorded here as a new
+dated amendment when it lands. The original text stays below as history.
+
+### Light-cut fade (designed here, implemented by the core motion/lights item; R13-5) — WITHDRAWN 2026-12-04, see the amendment above
 The R13 review measured up to 40 popping cells per frame at 16 lights: where the 8th and 9th strongest lights swap, one light's whole contribution (with its shadow) appears or vanishes. Rule to implement in `irradiance_with`:
 - Rank by the unshadowed, cone-weighted amount `a` as now. Let `a₉` be the 9th largest amount at this point (0 when 8 or fewer lights reach it).
 - Each of the top 8 contributes `colour · a · visible · w`, with `w = smoothstep(0, 1, (a − a₉) / (CUT_FADE · a₉))` and `CUT_FADE = 0.25`; `w = 1` when `a₉ = 0`.
