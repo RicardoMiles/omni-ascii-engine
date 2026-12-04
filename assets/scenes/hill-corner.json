@@ -41,13 +41,13 @@
  ],
  "camera": {
   "target": [
-   8.5,
-   7.3,
-   2.6
+   7.5,
+   8.1,
+   2.0
   ],
   "yaw_deg": 45,
   "pitch_deg": 35.264,
-  "zoom": 13.0,
+  "zoom": 15.7,
   "char_aspect": 2
  },
  "frame": {
@@ -301,7 +301,7 @@
  ],
  "ambient": {
   "color": "#4e66b4",
-  "intensity": 0.24
+  "intensity": 0.28
  },
  "lights": [
   {
@@ -312,14 +312,14 @@
     26.0
    ],
    "color": "#8aa4ff",
-   "intensity": 0.95,
+   "intensity": 1.05,
    "radius": 70.0
   },
   {
    "id": "house-a-win-left",
    "pos": [
-    3.8,
-    9.3,
+    4.65,
+    8.45,
     1.45
    ],
    "color": "#ffa850",
@@ -329,8 +329,8 @@
   {
    "id": "house-a-win-right",
    "pos": [
-    7.0,
-    9.3,
+    7.85,
+    8.45,
     1.45
    ],
    "color": "#ffa850",
@@ -340,8 +340,8 @@
   {
    "id": "house-a-win-side",
    "pos": [
-    2.1,
-    12.0,
+    2.95,
+    11.15,
     1.45
    ],
    "color": "#ffa850",
@@ -349,21 +349,10 @@
    "radius": 3.0
   },
   {
-   "id": "house-b-win-left",
+   "id": "house-b-win-side",
    "pos": [
-    10.7,
-    6.0,
-    1.45
-   ],
-   "color": "#ffa850",
-   "intensity": 1.0,
-   "radius": 3.0
-  },
-  {
-   "id": "house-b-win-right",
-   "pos": [
-    10.7,
-    2.8,
+    9.867,
+    4.267,
     1.45
    ],
    "color": "#ffa850",
@@ -598,13 +587,13 @@
    "id": "house-a",
    "material": "none",
    "min": [
-    2.6,
-    9.8,
+    3.45,
+    8.95,
     0.0
    ],
    "max": [
-    8.2,
-    14.2,
+    9.05,
+    13.35,
     2.9
    ],
    "kind": "solid",
@@ -616,13 +605,13 @@
    "id": "house-a-roof",
    "material": "none",
    "min": [
-    2.6,
-    9.8,
+    3.45,
+    8.95,
     0.0
    ],
    "max": [
-    8.2,
-    14.2,
+    9.05,
+    13.35,
     2.9
    ],
    "kind": "decor",
@@ -634,38 +623,38 @@
    "id": "house-b",
    "material": "none",
    "min": [
-    11.2,
-    1.6,
+    8.6645,
+    3.0645,
     0.0
    ],
    "max": [
-    15.6,
-    7.2,
+    15.7355,
+    10.1355,
     2.9
    ],
    "kind": "solid",
    "visual": {
     "asset": "steep-house",
-    "yaw_deg": -90
+    "yaw_deg": 45
    }
   },
   {
    "id": "house-b-roof",
    "material": "none",
    "min": [
-    11.2,
-    1.6,
+    8.6645,
+    3.0645,
     0.0
    ],
    "max": [
-    15.6,
-    7.2,
+    15.7355,
+    10.1355,
     2.9
    ],
    "kind": "decor",
    "visual": {
     "asset": "steep-house-roof",
-    "yaw_deg": -90
+    "yaw_deg": 45
    }
   },
   {
@@ -780,13 +769,13 @@
    "id": "pine-2",
    "material": "none",
    "min": [
-    14.25,
-    9.65,
+    17.05,
+    8.85,
     0.0
    ],
    "max": [
-    14.55,
-    9.95,
+    17.35,
+    9.15,
     1.0
    ],
    "kind": "solid",
@@ -798,13 +787,13 @@
    "id": "bush-0",
    "material": "none",
    "min": [
-    8.5,
-    9.0,
+    2.5,
+    8.0,
     0.0
    ],
    "max": [
-    9.5,
-    9.8,
+    3.5,
+    8.8,
     0.7
    ],
    "kind": "decor",
@@ -1054,12 +1043,12 @@
       0.0
      ],
      [
-      8.2,
+      8.0,
       4.4,
       0.0
      ],
      [
-      8.2,
+      8.0,
       7.8,
       0.0
      ],

@@ -192,6 +192,11 @@ SURFACES = [
             feature=0.1, variation=0.3, seed=47),
     surface("canvas", ".:=O", "#1a160c", "#b8aa7c", rows(0.08),
             feature=0.12, variation=0.4, seed=48),
+    # Held lantern: a deeper orange than the post-lamp glass, so it reads
+    # warm on either figure even far from any lamp (the pale lamp-glass
+    # read grey-white on the lamplighter).
+    surface("lantern-flame", "+*oO0", "#a04810", "#ffa840", NOISE,
+            feature=0.12, variation=0.2, seed=57, emissive=1.0, bg="#5a2806"),
     surface("staff-wood", ".:!|", "#1a1008", "#d0a070", NOISE,
             feature=0.12, variation=0.2, seed=49),
     # Sleeves: darker than the coat and a different ramp, so arms read as
@@ -276,8 +281,8 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
 HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 2.9
 # Front windows sit at x = ±HOUSE_WIN_X from the door.
 HOUSE_WIN_X = 1.6
-# Ridge height above the walls: ~49 degree pitch.
-HOUSE_GABLE = 2.5
+# Ridge height above the walls: ~44 degree pitch (lower, so the roof is less of the frame).
+HOUSE_GABLE = 2.1
 # Arched openings: sill, width and straight height below the half-round
 # head. The straight part is short so the round head is a large share of
 # the opening and reads as an arch, not a lit rectangle.
@@ -389,14 +394,19 @@ def house_roof_trim():
     # Two dormers either side of the middle battens, so the front slope is
     # split into three shingle fields. Front face at local y = -1.35, base
     # sunk into the slope.
+    # Dormer size follows the slope: front face at y_f, base 0.1 below
+    # the slope there (the window sill clears the 0.14 roof slab), body height H so its cap stays under the ridge.
+    y_f, H = -1.5, 0.95
+    slope_z = lambda y: wall_h + gable * (1 + y / hy)
     for k, dx0 in enumerate((-1.45, 1.45)):
-        dy0, dz0 = -0.75, 3.55
+        dy0, dz0 = y_f + 0.6, slope_z(y_f) - 0.1
         dormer = [
-            box(f"dormer{k}_body", "timber-wall", (0.55, 0.6, 0.65), (0, 0, 0.65)),
-            wedge(f"dormer{k}_cap", "roof-slate", (0.72, 0.7, 0.3), (0, 0.02, 1.6), (0, 0, 90)),
-            box(f"dormer{k}_ridge", "trim-wood", (0.05, 0.74, 0.04), (0, 0.02, 1.92)),
+            box(f"dormer{k}_body", "timber-wall", (0.7, 0.6, H / 2), (0, 0, H / 2)),
+            wedge(f"dormer{k}_cap", "roof-slate", (0.86, 0.7, 0.25), (0, 0.02, H + 0.25),
+                  (0, 0, 90)),
+            box(f"dormer{k}_ridge", "trim-wood", (0.05, 0.74, 0.04), (0, 0.02, H + 0.52)),
         ]
-        dormer += arched_opening(f"dormer{k}_win", 0.0, -0.6, 0.62, 0.6, 0.36, 0.1,
+        dormer += arched_opening(f"dormer{k}_win", 0.0, -0.6, 0.32, 0.8, 0.15, 0.1,
                                  "window-glow")
         for p in dormer:
             o = p["offset"]
@@ -528,6 +538,45 @@ def crate_stack():
     ]}
 
 
+def well():
+    """Stone well: round wall with a dark shaft, two posts, a small pitched
+    roof and a hanging bucket. ~2.3 tall, 1.5 across."""
+    return {"id": "well", "parts": [
+        cyl("ring", "stone-plinth", 0.7, 0.35, (0, 0, 0.35)),
+        cyl("shaft", "iron", 0.5, 0.3, (0, 0, 0.45), role="carve"),
+        cyl("lip", "arch-stone", 0.74, 0.04, (0, 0, 0.72)),
+        box("post0", "trim-wood", (0.06, 0.06, 0.8), (-0.62, 0, 1.1)),
+        box("post1", "trim-wood", (0.06, 0.06, 0.8), (0.62, 0, 1.1)),
+        cyl("axle", "trim-wood", 0.05, 0.62, (0, 0, 1.6), (0, 90, 0)),
+        wedge("roof", "trim-wood", (0.72, 0.45, 0.22), (0, 0, 2.12)),
+        cyl("rope", "rail-wood", 0.015, 0.25, (0, 0, 1.33)),
+        cyl("bucket", "deck-wood", 0.13, 0.1, (0, 0, 1.0)),
+    ]}
+
+
+def barrel():
+    """Upright barrel with two iron hoops."""
+    return {"id": "barrel", "parts": [
+        cyl("body", "door-wood", 0.3, 0.42, (0, 0, 0.42)),
+        ell("belly", "door-wood", (0.34, 0.34, 0.3), (0, 0, 0.42)),
+        cyl("hoop0", "iron", 0.345, 0.025, (0, 0, 0.2)),
+        cyl("hoop1", "iron", 0.345, 0.025, (0, 0, 0.66)),
+        cyl("lid", "deck-wood", 0.28, 0.015, (0, 0, 0.85)),
+    ]}
+
+
+def bench():
+    """Plank bench along X on two legs."""
+    return {"id": "bench", "parts": [
+        box("seat", "deck-wood", (0.7, 0.2, 0.04), (0, 0, 0.45)),
+        box("leg0", "trim-wood", (0.05, 0.18, 0.21), (-0.55, 0, 0.21)),
+        box("leg1", "trim-wood", (0.05, 0.18, 0.21), (0.55, 0, 0.21)),
+        box("back", "rail-wood", (0.7, 0.03, 0.12), (0, 0.18, 0.75)),
+        box("back_post0", "rail-wood", (0.04, 0.03, 0.2), (-0.55, 0.18, 0.62)),
+        box("back_post1", "rail-wood", (0.04, 0.03, 0.2), (0.55, 0.18, 0.62)),
+    ]}
+
+
 def fence():
     """2-unit fence segment along X: two posts and two rails."""
     return {"id": "fence", "parts": [
@@ -581,13 +630,17 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         # Sleeves and hands (left swings free; right holds the staff).
         cyl("arm_l", sleeve, 0.1, 0.31, (0, 0.34, sh - 0.31), (-8, 0, 0)),
         ell("hand_l", "skin", (0.08, 0.07, 0.09), (0, 0.38, sh - 0.68)),
-        cyl("arm_r", sleeve, 0.1, 0.31, (0.06, -0.34, sh - 0.31), (8, -12, 0)),
-        ell("hand_r", "skin", (0.08, 0.07, 0.09), (0.15, -0.38, sh - 0.66)),
-        cyl("staff", "staff-wood", 0.045, 1.0, (0.17, -0.4, 1.08)),
-        ell("staff_knob", "staff-wood", (0.07, 0.07, 0.08), (0.17, -0.4, 2.1)),
-        box("staff_hook", "iron", (0.02, 0.12, 0.02), (0.17, -0.5, 2.02)),
-        box("lantern", "lamp-glass", (0.07, 0.07, 0.09), (0.17, -0.62, 1.86)),
-        box("lantern_cap", "iron", (0.09, 0.09, 0.02), (0.17, -0.62, 1.97)),
+        # Right arm held out to the side; the staff stands in that hand,
+        # level with the body (x ≈ 0) and well outside the torso (|y| 0.55),
+        # its top leaning out, so from the 45° camera it reads as a stroke
+        # beside the figure instead of a line down the coat's middle.
+        cyl("arm_r", sleeve, 0.1, 0.31, (0.0, -0.43, sh - 0.3), (-16, -3, 0)),
+        ell("hand_r", "skin", (0.08, 0.07, 0.09), (-0.02, -0.52, sh - 0.62)),
+        cyl("staff", "staff-wood", 0.045, 1.0, (-0.02, -0.56, 1.08), (7, 0, 0)),
+        ell("staff_knob", "staff-wood", (0.07, 0.07, 0.08), (-0.02, -0.69, 2.08)),
+        box("staff_hook", "iron", (0.02, 0.1, 0.02), (-0.02, -0.79, 2.0)),
+        box("lantern", "lantern-flame", (0.07, 0.07, 0.09), (-0.02, -0.89, 1.84)),
+        box("lantern_cap", "iron", (0.09, 0.09, 0.02), (-0.02, -0.89, 1.95)),
         # Coat tails behind, swinging with the walk.
         box("coat_tail", coat, (0.05, 0.22, 0.24), (-0.3, 0, 1.0), (0, 12, 0)),
     ]
@@ -614,7 +667,7 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
 # Uniform scale of the character rig: 1.1 makes it ~2.65 units tall, so
 # legs, sleeves, hat brim and the held lantern span whole cells at the
 # default scene zoom.
-CHARACTER_SCALE = 1.1
+CHARACTER_SCALE = 1.2
 
 
 def scaled(asset, k):
@@ -643,7 +696,7 @@ if __name__ == "__main__":
     write("materials.json", library(surfaces=SURFACES))
     write("buildings.json", library(assets=[house(), house_roof_trim(), terrace(), fence()]))
     write("nature.json", library(assets=[broadleaf_tree(), conifer(), grass_clump(), bush()]))
-    write("props.json", library(assets=[lamp_post(), crate_stack()]))
+    write("props.json", library(assets=[lamp_post(), crate_stack(), well(), barrel(), bench()]))
     write("characters.json", library(assets=[
         walker_rig("wanderer"),
         walker_rig("lamplighter", coat="coat-blue", hat="hat-brown", sleeve="sleeve-blue"),

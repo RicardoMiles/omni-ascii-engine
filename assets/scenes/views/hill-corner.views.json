@@ -11,18 +11,18 @@
   {
    "name": "houses",
    "target": [
-    8.71,
-    7.51,
-    3.33
+    7.98,
+    8.75,
+    3.13
    ],
-   "zoom": 11.7,
-   "note": "both houses, each roof on its own, round the square"
+   "zoom": 15.5,
+   "note": "both houses, house-b gable-on, each roof on its own"
   },
   {
    "name": "square",
    "target": [
-    6.4,
-    6.4,
+    7.0,
+    6.7,
     1.2
    ],
    "zoom": 28.0,

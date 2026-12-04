@@ -431,6 +431,20 @@
    "seed": 48
   },
   {
+   "id": "lantern-flame",
+   "ramp": "+*oO0",
+   "dark": "#a04810",
+   "lit": "#ffa840",
+   "bg": "#5a2806",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.2,
+   "seed": 57,
+   "emissive": 1.0
+  },
+  {
    "id": "staff-wood",
    "ramp": ".:!|",
    "dark": "#1a1008",

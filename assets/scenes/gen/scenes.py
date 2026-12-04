@@ -104,10 +104,10 @@ def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True, pool=0.0):
 
 # World bounds and the cold ambient shared by both v2 layouts.
 WORLD_MIN, WORLD_MAX = (-14, -14, -1), (30, 30, 10)
-AMBIENT = {"color": "#4e66b4", "intensity": 0.24}
+AMBIENT = {"color": "#4e66b4", "intensity": 0.28}
 
 
-def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=0.95, radius=70.0):
+def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=1.05, radius=70.0):
     """Cold, far, shadowing light from the camera's left: separates roof
     slopes and walls from the ground by facing (N·L) and casts long cold
     shadows. Falloff over 70 units keeps it near-uniform across a scene."""
@@ -145,7 +145,9 @@ def house(scene, id, centre, yaw=0, spill=1.0, windows=("win-left", "win-right",
     glowing window, rotated with the house (asset front faces -Y)."""
     import math
     hx, hy = HOUSE[0] / 2, HOUSE[1] / 2
-    size = HOUSE if yaw % 180 == 0 else (HOUSE[1], HOUSE[0], HOUSE[2])
+    # Collision box: the axis-aligned box round the turned footprint.
+    ca, sa = abs(math.cos(math.radians(yaw))), abs(math.sin(math.radians(yaw)))
+    size = (round(2 * (hx * ca + hy * sa), 3), round(2 * (hx * sa + hy * ca), 3), HOUSE[2])
     place(scene, id, "steep-house", centre, size, yaw=yaw)
     c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     for name, (lx, ly, lz) in [("win-left", (-HOUSE_WIN_X, -hy - 0.5, 1.45)),
@@ -224,6 +226,21 @@ def lantern_lane():
     place(s, "bush-4", "bush", (3.4, 4.9), (1.0, 0.8, 0.7), kind="decor")
     grass(s, "grass-", [(3.7, 5.9), (3.2, 5.6), (9.4, 5.6), (11.2, 6.2), (1.2, 6.2),
                          (4.2, 2.2), (8.8, 2.0), (0.6, 9.4), (13.6, 8.6), (6.9, 4.7)])
+    # Fill for the dark empty corners of the default and close-up views:
+    # pines and a tree behind the house's left side (top-left sky), pines
+    # behind the terrace (terrace view, upper right), and a well with a
+    # bench, barrels and bushes on the ground in front of the lane (lower
+    # right).
+    for i, (x, y) in enumerate(((4.4, 13.8), (6.2, 15.4), (14.6, 12.2), (15.8, 9.6),
+                                (15.4, 7.6))):
+        place(s, f"pine-{i + 1}", "conifer", (x, y), (0.3, 0.3, 1.0))
+    place(s, "well", "well", (6.4, 1.2), (1.5, 1.5, 2.3))
+    place(s, "bench", "bench", (3.4, 2.3), (1.4, 0.45, 0.9))
+    for i, (x, y) in enumerate(((13.4, 8.4), (8.4, 1.6), (9.0, 0.8))):
+        place(s, f"barrel-{i}", "barrel", (x, y), (0.7, 0.7, 0.86))
+    place(s, "bush-5", "bush", (5.0, 0.6), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-6", "bush", (10.0, 1.6), (1.0, 0.8, 0.7), kind="decor")
+    grass(s, "grass-x", [(7.8, 0.6), (4.4, 1.2), (14.2, 4.6)])
     # Layer 4 (front): a rail along the near side of the lane.
     for i, x in enumerate((7.9, 9.9)):
         place(s, f"fence-{i}", "fence", (x, 2.5), (2.0, 0.12, 0.9))
@@ -257,7 +274,7 @@ def hill_corner():
     `set_input` / the desktop IJKL keys)."""
     s = scene_base(
         "hill-corner", 4401, WORLD_MIN, WORLD_MAX,
-        {"target": [8.5, 7.3, 2.6], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 13.0,
+        {"target": [7.5, 8.1, 2.0], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.7,
          "char_aspect": 2},
         AMBIENT, frame=(240, 96))
     moon(s)
@@ -267,25 +284,26 @@ def hill_corner():
                           (14.0, 8.0, 0.5, 0.7)])
     patches(s, "flag-", [(4.6, 3.6, 0.2, 0.18), (7.2, 3.9, 0.22, 0.2), (2.8, 7.0, 0.2, 0.16)],
             surface="stone-plinth")
-    # The houses stand ~2.5 tiles apart with the tree in the gap, so on the
-    # 45° camera each roof reads as its own shape (they used to meet at the
-    # corner and merge into one shingle field).
-    house(s, "house-a", (5.4, 12.0))
-    house(s, "house-b", (13.4, 4.4), yaw=-90, windows=("win-left", "win-right"))
+    # house-a faces the camera side-on; house-b is turned 45° so its
+    # gable end (side window, round gable window) faces the camera: a
+    # narrow A-shape that reads apart from house-a's long roof, and both
+    # fit across the frame at zoom 15 with a gap between them.
+    house(s, "house-a", (6.25, 11.15))
+    house(s, "house-b", (12.2, 6.6), yaw=45, windows=("win-side",))
     place(s, "terrace", "terrace", (1.6, 8.2), (3.2, 2.2, 1.65))
     lamp(s, "lamp-square", (6.2, 7.2), intensity=2.0)
     lamp(s, "lamp-gate", (6.0, 3.2), intensity=1.5, radius=5.0)
     place(s, "tree", "broadleaf-tree", (11.4, 11.6), (0.4, 0.4, 2.2))
-    for i, (x, y) in enumerate(((0.8, 12.2), (2.2, 13.0), (14.4, 9.8))):
+    for i, (x, y) in enumerate(((0.8, 12.2), (2.2, 13.0), (17.2, 9.0))):
         place(s, f"pine-{i}", "conifer", (x, y), (0.3, 0.3, 1.0))
-    place(s, "bush-0", "bush", (9.0, 9.4), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-0", "bush", (3.0, 8.4), (1.0, 0.8, 0.7), kind="decor")
     place(s, "bush-1", "bush", (2.6, 5.2), (1.0, 0.8, 0.7), kind="decor")
     place(s, "crates", "crate-stack", (8.2, 2.6), (0.9, 0.9, 1.7))
     for i, x in enumerate((2.4, 4.4)):
         place(s, f"fence-{i}", "fence", (x, 3.3), (2.0, 0.12, 0.9))
     grass(s, "grass-", [(3.0, 6.6), (10.0, 2.0), (6.4, 3.4), (0.4, 6.0), (9.6, 10.4),
                          (10.2, 3.6), (5.2, 9.2), (12.6, 10.2)])
-    walker(s, [(3.6, 4.4), (8.2, 4.4), (8.2, 7.8), (4.2, 7.8)], speed=1.1)
+    walker(s, [(3.6, 4.4), (8.0, 4.4), (8.0, 7.8), (4.2, 7.8)], speed=1.1)
     place(s, "lamplighter", "lamplighter", (4.9, 6.1), WALKER,
           motion={"type": "controlled", "speed": 1.4})
     return s
