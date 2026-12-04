@@ -12,6 +12,7 @@ the JSON files are the committed source the engine loads. Regenerate with
 | `nature.json` | `broadleaf-tree` (clustered crown with carved notches), `conifer`, `grass-clump`, `bush` (with flowers) |
 | `props.json` | `lamp-post` (lantern at z 2.52; scenes add the PointLight), `crate-stack` (light blocker) |
 | `characters.json` | `wanderer` and `lamplighter` (same rig, different coat/hat/sleeve surfaces), scale 1.1, ~2.65 tall: boots, legs below a knee-length coat with fold rows and tails, belt, bedroll pack, scarf, head, wide-brim hat with band, darker sleeves, hands, staff in the right hand with a lantern on an outer hook; walk cycle (legs 36°, arms 34°, staff arm 14°, coat tails) |
+| `vehicles.json` | Case B (`gen/vehicles.py`): `rover` (leader, 4.4 × 2.0 × 2.05, amber, flat roof with rack, square headlamps, side stripe) and `pod` (companion, 3.3 × 1.8 × 2.15, cream over mint, domed roof, round headlamps, spare wheel); both face +X. Body sides `=` courses, hood `/`, roof `#`, glass `\|`, tyres `O`, chrome `_ =`, emissive headlamps and red tail lamps; `firefly` glow point |
 
 Conventions: asset origin = bottom centre of the entity's collision box,
 Z up, 1 unit = 1 tile. Buildings face -Y; the character faces +X and the

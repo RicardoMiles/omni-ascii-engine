@@ -1,0 +1,930 @@
+{
+ "schema": "omni-scene",
+ "version": 2,
+ "name": "case-b-static",
+ "seed": 1204,
+ "world": {
+  "min": [
+   -14,
+   -14,
+   -1
+  ],
+  "max": [
+   30,
+   30,
+   10
+  ]
+ },
+ "palette": [
+  "#04050a",
+  "#ffffff"
+ ],
+ "materials": [
+  {
+   "id": "none",
+   "top": {
+    "glyph": "#",
+    "fg": 1,
+    "bg": 0
+   },
+   "side_x": {
+    "glyph": "#",
+    "fg": 1,
+    "bg": 0
+   },
+   "side_y": {
+    "glyph": "#",
+    "fg": 1,
+    "bg": 0
+   }
+  }
+ ],
+ "camera": {
+  "target": [
+   6.0,
+   6.0,
+   0.9
+  ],
+  "yaw_deg": 45,
+  "pitch_deg": 35.264,
+  "zoom": 14.0,
+  "char_aspect": 2
+ },
+ "frame": {
+  "width": 240,
+  "height": 96,
+  "background": {
+   "glyph": " ",
+   "fg": 0,
+   "bg": 0
+  }
+ },
+ "uses": [
+  "../models/materials.json",
+  "../models/buildings.json",
+  "../models/nature.json",
+  "../models/props.json",
+  "../models/characters.json",
+  "../models/vehicles.json"
+ ],
+ "assets": [
+  {
+   "id": "ground",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       21,
+       21,
+       0.15
+      ]
+     },
+     "surface": "grass-ground",
+     "offset": [
+      0,
+      0,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "id": "track-back",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       8.5,
+       1.3,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "track-front",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       8.5,
+       1.2,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  }
+ ],
+ "ambient": {
+  "color": "#46785e",
+  "intensity": 0.26
+ },
+ "lights": [
+  {
+   "id": "moon",
+   "pos": [
+    -14.0,
+    -6.0,
+    26.0
+   ],
+   "color": "#9ab8ff",
+   "intensity": 1.2,
+   "radius": 70.0
+  },
+  {
+   "id": "rover-front-lamps",
+   "pos": [
+    2.096,
+    10.096,
+    0.35
+   ],
+   "color": "#ffd070",
+   "intensity": 4.5,
+   "radius": 3.2
+  },
+  {
+   "id": "rover-oblique-lamps",
+   "pos": [
+    5.1,
+    8.5,
+    0.35
+   ],
+   "color": "#ffd070",
+   "intensity": 4.5,
+   "radius": 3.2
+  },
+  {
+   "id": "rover-side-lamps",
+   "pos": [
+    14.904,
+    2.096,
+    0.35
+   ],
+   "color": "#ffd070",
+   "intensity": 4.5,
+   "radius": 3.2
+  },
+  {
+   "id": "pod-front-lamps",
+   "pos": [
+    -2.515,
+    5.485,
+    0.35
+   ],
+   "color": "#ffd070",
+   "intensity": 4.5,
+   "radius": 3.2
+  },
+  {
+   "id": "pod-oblique-lamps",
+   "pos": [
+    0.65,
+    3.5,
+    0.35
+   ],
+   "color": "#ffd070",
+   "intensity": 4.5,
+   "radius": 3.2
+  },
+  {
+   "id": "pod-side-lamps",
+   "pos": [
+    9.515,
+    -2.515,
+    0.35
+   ],
+   "color": "#ffd070",
+   "intensity": 4.5,
+   "radius": 3.2
+  }
+ ],
+ "entities": [
+  {
+   "id": "ground",
+   "material": "none",
+   "min": [
+    -14,
+    -14,
+    -0.3
+   ],
+   "max": [
+    28,
+    28,
+    0.0
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "ground"
+   }
+  },
+  {
+   "id": "track-back",
+   "material": "none",
+   "min": [
+    1.571,
+    1.571,
+    -0.045
+   ],
+   "max": [
+    15.43,
+    15.43,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "track-back",
+    "yaw_deg": -45
+   }
+  },
+  {
+   "id": "track-front",
+   "material": "none",
+   "min": [
+    -3.359,
+    -3.359,
+    -0.045
+   ],
+   "max": [
+    10.359,
+    10.359,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "track-front",
+    "yaw_deg": -45
+   }
+  },
+  {
+   "id": "rover-front",
+   "material": "none",
+   "min": [
+    2.2375,
+    10.2375,
+    0.0
+   ],
+   "max": [
+    6.7625,
+    14.7625,
+    2.05
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "rover",
+    "yaw_deg": 225
+   }
+  },
+  {
+   "id": "rover-oblique",
+   "material": "none",
+   "min": [
+    6.3,
+    7.5,
+    0.0
+   ],
+   "max": [
+    10.7,
+    9.5,
+    2.05
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "rover",
+    "yaw_deg": 180
+   }
+  },
+  {
+   "id": "rover-side",
+   "material": "none",
+   "min": [
+    10.2375,
+    2.2375,
+    0.0
+   ],
+   "max": [
+    14.7625,
+    6.7625,
+    2.05
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "rover",
+    "yaw_deg": 315
+   }
+  },
+  {
+   "id": "pod-front",
+   "material": "none",
+   "min": [
+    -2.303,
+    5.697,
+    0.0
+   ],
+   "max": [
+    1.303,
+    9.303,
+    2.15
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "pod",
+    "yaw_deg": 225
+   }
+  },
+  {
+   "id": "pod-oblique",
+   "material": "none",
+   "min": [
+    1.85,
+    2.6,
+    0.0
+   ],
+   "max": [
+    5.15,
+    4.4,
+    2.15
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "pod",
+    "yaw_deg": 180
+   }
+  },
+  {
+   "id": "pod-side",
+   "material": "none",
+   "min": [
+    5.697,
+    -2.303,
+    0.0
+   ],
+   "max": [
+    9.303,
+    1.303,
+    2.15
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "pod",
+    "yaw_deg": 315
+   }
+  },
+  {
+   "id": "pine-0",
+   "material": "none",
+   "min": [
+    5.8,
+    15.3,
+    0.0
+   ],
+   "max": [
+    6.2,
+    15.7,
+    3.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "pine-1",
+   "material": "none",
+   "min": [
+    10.3,
+    13.3,
+    0.0
+   ],
+   "max": [
+    10.7,
+    13.7,
+    3.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "pine-2",
+   "material": "none",
+   "min": [
+    14.3,
+    9.3,
+    0.0
+   ],
+   "max": [
+    14.7,
+    9.7,
+    3.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "pine-3",
+   "material": "none",
+   "min": [
+    1.8,
+    14.8,
+    0.0
+   ],
+   "max": [
+    2.2,
+    15.2,
+    3.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "pine-4",
+   "material": "none",
+   "min": [
+    15.8,
+    5.3,
+    0.0
+   ],
+   "max": [
+    16.2,
+    5.7,
+    3.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "tree",
+   "material": "none",
+   "min": [
+    12.4,
+    11.6,
+    0.0
+   ],
+   "max": [
+    12.8,
+    12.0,
+    2.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "broadleaf-tree"
+   }
+  },
+  {
+   "id": "crates",
+   "material": "none",
+   "min": [
+    10.15,
+    4.45,
+    0.0
+   ],
+   "max": [
+    11.05,
+    5.35,
+    1.7
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "crate-stack"
+   }
+  },
+  {
+   "id": "barrel",
+   "material": "none",
+   "min": [
+    11.1,
+    3.7,
+    0.0
+   ],
+   "max": [
+    11.9,
+    4.5,
+    0.85
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "barrel"
+   }
+  },
+  {
+   "id": "fence-0",
+   "material": "none",
+   "min": [
+    -2.2,
+    3.54,
+    0.0
+   ],
+   "max": [
+    -0.2,
+    3.66,
+    0.9
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "fence"
+   }
+  },
+  {
+   "id": "bush-0",
+   "material": "none",
+   "min": [
+    -1.5,
+    10.6,
+    0.0
+   ],
+   "max": [
+    -0.5,
+    11.4,
+    0.7
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "bush"
+   }
+  },
+  {
+   "id": "bush-1",
+   "material": "none",
+   "min": [
+    1.7,
+    1.6,
+    0.0
+   ],
+   "max": [
+    2.7,
+    2.4,
+    0.7
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "bush"
+   }
+  },
+  {
+   "id": "bush-2",
+   "material": "none",
+   "min": [
+    10.1,
+    -2.4,
+    0.0
+   ],
+   "max": [
+    11.1,
+    -1.6,
+    0.7
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "bush"
+   }
+  },
+  {
+   "id": "grass-0",
+   "material": "none",
+   "min": [
+    0.75,
+    5.25,
+    0.0
+   ],
+   "max": [
+    1.25,
+    5.75,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-1",
+   "material": "none",
+   "min": [
+    6.25,
+    1.75,
+    0.0
+   ],
+   "max": [
+    6.75,
+    2.25,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-2",
+   "material": "none",
+   "min": [
+    9.75,
+    5.75,
+    0.0
+   ],
+   "max": [
+    10.25,
+    6.25,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-3",
+   "material": "none",
+   "min": [
+    5.75,
+    10.35,
+    0.0
+   ],
+   "max": [
+    6.25,
+    10.85,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-4",
+   "material": "none",
+   "min": [
+    3.25,
+    9.55,
+    0.0
+   ],
+   "max": [
+    3.75,
+    10.05,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-5",
+   "material": "none",
+   "min": [
+    13.55,
+    6.55,
+    0.0
+   ],
+   "max": [
+    14.05,
+    7.05,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-6",
+   "material": "none",
+   "min": [
+    -0.65,
+    0.75,
+    0.0
+   ],
+   "max": [
+    -0.15,
+    1.25,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-7",
+   "material": "none",
+   "min": [
+    9.35,
+    11.15,
+    0.0
+   ],
+   "max": [
+    9.85,
+    11.65,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "firefly-0",
+   "material": "none",
+   "min": [
+    1.94,
+    6.44,
+    1.1
+   ],
+   "max": [
+    2.06,
+    6.56,
+    1.2200000000000002
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-1",
+   "material": "none",
+   "min": [
+    5.44,
+    1.14,
+    0.7
+   ],
+   "max": [
+    5.56,
+    1.26,
+    0.82
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-2",
+   "material": "none",
+   "min": [
+    9.14,
+    3.34,
+    1.5
+   ],
+   "max": [
+    9.26,
+    3.46,
+    1.62
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-3",
+   "material": "none",
+   "min": [
+    10.94,
+    9.54,
+    1.2
+   ],
+   "max": [
+    11.06,
+    9.66,
+    1.3199999999999998
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-4",
+   "material": "none",
+   "min": [
+    6.94,
+    12.54,
+    1.8
+   ],
+   "max": [
+    7.06,
+    12.66,
+    1.92
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-5",
+   "material": "none",
+   "min": [
+    -0.56,
+    5.94,
+    0.9
+   ],
+   "max": [
+    -0.44,
+    6.06,
+    1.02
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-6",
+   "material": "none",
+   "min": [
+    14.54,
+    2.54,
+    1.3
+   ],
+   "max": [
+    14.66,
+    2.66,
+    1.42
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-7",
+   "material": "none",
+   "min": [
+    3.14,
+    13.54,
+    1.4
+   ],
+   "max": [
+    3.26,
+    13.66,
+    1.52
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-8",
+   "material": "none",
+   "min": [
+    10.14,
+    -0.06,
+    0.6
+   ],
+   "max": [
+    10.26,
+    0.06,
+    0.72
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  },
+  {
+   "id": "firefly-9",
+   "material": "none",
+   "min": [
+    14.94,
+    7.94,
+    0.8
+   ],
+   "max": [
+    15.06,
+    8.06,
+    0.92
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "firefly"
+   }
+  }
+ ]
+}
