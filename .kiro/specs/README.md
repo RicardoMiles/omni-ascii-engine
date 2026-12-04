@@ -1,5 +1,9 @@
 # Current execution entry
 
+## Latest release scope — 2026-12-04 evening
+
+Read `.kiro/steering/release-validation.md` first. User defers character fine detail to the next stage and accepts that limitation in tonight's stable release. Keep the long-term F2 verdict honest; it is not a blocker solely for deferred character polish. Concrete content12 versus content11 appearance choice is pending user reply; continue independent candidate tests. Final-build visual/input/three-language checks remain required. Integrator owns committing this handoff and updating the live checklist.
+
 ## User model override — 2026-12-04
 
 User explicitly requested the 1x model to reduce usage. Use **auto (1.0x credit multiplier)** for this project's conductor and all existing implementation/review workers. This supersedes the previous mandatory claude-opus-5.5 requirement and the IAM model gate; do not apply the change globally to unrelated projects. Auto is provider routing, not a guaranteed specific model or token reduction. Continue existing worktrees and preserve unfinished edits; no duplicate workers. Prioritize actual implementation and targeted validation, avoid repeated unchanged polling/full-suite reruns. Quality acceptance remains F1–F8/B1–B6; no performance/cost benchmarking. Do not purchase credits or enable overages.
