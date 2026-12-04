@@ -1,0 +1,254 @@
+{
+ "full-lantern-lane": {
+  "scene": "lantern-lane",
+  "camera_override": null,
+  "frame": 120
+ },
+ "full-hill-corner": {
+  "scene": "hill-corner",
+  "camera_override": null,
+  "frame": 120
+ },
+ "lamp-on": {
+  "scene": "lantern-lane",
+  "camera_override": null,
+  "frame": 120
+ },
+ "lamp-off": {
+  "scene": "lantern-lane-lamp-off",
+  "camera_override": null,
+  "frame": 120
+ },
+ "lamp-blocked": {
+  "scene": "lantern-lane-lamp-blocked",
+  "camera_override": null,
+  "frame": 120
+ },
+ "views-lantern-lane": {
+  "schema": "omni-views",
+  "version": 1,
+  "scene": "../lantern-lane.json",
+  "usage": "omni-cli render|sequence <scene> [--target X,Y,Z] [--zoom Z] [--follow ID] [--grid WxH]; values not given use the scene camera",
+  "views": [
+   {
+    "name": "full",
+    "note": "scene default camera"
+   },
+   {
+    "name": "house",
+    "target": [
+     5.5,
+     9.5,
+     3.14
+    ],
+    "zoom": 20.5,
+    "note": "whole house: roof, chimney, arched windows, planters, door"
+   },
+   {
+    "name": "lamp-door",
+    "target": [
+     6.9,
+     6.4,
+     1.3
+    ],
+    "zoom": 30.0,
+    "note": "door lamp, its pool on the path and the lit door wall; walker walks down the door path through the pool at ~frames 1-150",
+    "frame": 90
+   },
+   {
+    "name": "terrace",
+    "target": [
+     9.9,
+     6.7,
+     1.3
+    ],
+    "zoom": 27.0,
+    "note": "terrace rails, crates, bush"
+   },
+   {
+    "name": "character",
+    "follow": "wanderer",
+    "zoom": 44.0,
+    "grid": [
+     120,
+     60
+    ],
+    "note": "walker close-up, camera follows",
+    "frame": 90
+   }
+  ]
+ },
+ "views-hill-corner": {
+  "schema": "omni-views",
+  "version": 1,
+  "scene": "../hill-corner.json",
+  "usage": "omni-cli render|sequence <scene> [--target X,Y,Z] [--zoom Z] [--follow ID] [--grid WxH]; values not given use the scene camera",
+  "views": [
+   {
+    "name": "full",
+    "note": "scene default camera"
+   },
+   {
+    "name": "houses",
+    "target": [
+     8.06,
+     7.96,
+     3.13
+    ],
+    "zoom": 14.6,
+    "note": "both houses round the square"
+   },
+   {
+    "name": "square",
+    "target": [
+     6.4,
+     6.4,
+     1.2
+    ],
+    "zoom": 28.0,
+    "note": "square lamp pool with both characters",
+    "frame": 121
+   },
+   {
+    "name": "lamplighter",
+    "follow": "lamplighter",
+    "zoom": 44.0,
+    "grid": [
+     120,
+     60
+    ],
+    "note": "controlled character close-up",
+    "frame": 121
+   }
+  ]
+ },
+ "dense-lantern-lane": {
+  "scene": "lantern-lane",
+  "camera_override": null,
+  "frames": 720,
+  "script": "wait 240; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 1,0; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; pan 0,1; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 1.005; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; zoom 0.995; wait 1; wait 30; reset; wait 1",
+  "sequence": {
+   "mode": "dump-sequence",
+   "scene": "lantern-lane",
+   "grid": [
+    240,
+    96
+   ],
+   "surface_px": [
+    1200,
+    960
+   ],
+   "grid_px": [
+    1200,
+    960
+   ],
+   "cell_px": [
+    5,
+    10
+   ],
+   "origin_px": [
+    0,
+    0
+   ],
+   "font_px": 8,
+   "char_aspect": 2,
+   "fixed_dt": 0.016666668,
+   "frames": 720,
+   "every": 1,
+   "written": 720,
+   "last_tick": 720,
+   "render_truncated": false,
+   "stepping": "one FIXED_DT step per frame; frame N shows tick N",
+   "files": "frame_NNNNNN.png = pixels the window path blits; frame_NNNNNN.txt = CharacterFrame::to_text"
+  }
+ },
+ "dense-character-close": {
+  "scene": "lantern-lane",
+  "camera_override": {
+   "target": [
+    6.9,
+    6.4,
+    1.3
+   ],
+   "zoom": 30.0
+  },
+  "frames": 180,
+  "script": null,
+  "sequence": {
+   "mode": "dump-sequence",
+   "scene": "lantern-lane",
+   "grid": [
+    240,
+    96
+   ],
+   "surface_px": [
+    1200,
+    960
+   ],
+   "grid_px": [
+    1200,
+    960
+   ],
+   "cell_px": [
+    5,
+    10
+   ],
+   "origin_px": [
+    0,
+    0
+   ],
+   "font_px": 8,
+   "char_aspect": 2,
+   "fixed_dt": 0.016666668,
+   "frames": 180,
+   "every": 1,
+   "written": 180,
+   "last_tick": 180,
+   "render_truncated": false,
+   "stepping": "one FIXED_DT step per frame; frame N shows tick N",
+   "files": "frame_NNNNNN.png = pixels the window path blits; frame_NNNNNN.txt = CharacterFrame::to_text"
+  }
+ },
+ "consecutive-walk-100-105": {
+  "sequence": "dense-lantern-lane",
+  "frames": [
+   100,
+   105
+  ]
+ },
+ "consecutive-panx-270-275": {
+  "sequence": "dense-lantern-lane",
+  "frames": [
+   270,
+   275
+  ]
+ },
+ "consecutive-pany-310-315": {
+  "sequence": "dense-lantern-lane",
+  "frames": [
+   310,
+   315
+  ]
+ },
+ "consecutive-zoomin-400-405": {
+  "sequence": "dense-lantern-lane",
+  "frames": [
+   400,
+   405
+  ]
+ },
+ "consecutive-zoomout-460-465": {
+  "sequence": "dense-lantern-lane",
+  "frames": [
+   460,
+   465
+  ]
+ },
+ "consecutive-close-60-65": {
+  "sequence": "dense-character-close",
+  "frames": [
+   60,
+   65
+  ]
+ }
+}

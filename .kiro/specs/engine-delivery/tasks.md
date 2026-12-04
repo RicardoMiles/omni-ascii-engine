@@ -31,3 +31,9 @@ Update each with owner, session/worktree, commit, commands, evidence, failure/ne
 - Parity on all v2 scenes identical in Rust/C++/Python, including set_input on the hill-corner
   lamplighter (closes R4 F6-1) (D3/D4/D7).
 - Open: F2 supervisor reference comparison, mp4 playback, real input on the new layouts. Performance NOT MEASURED.
+
+## Status 2026-12-04 03:12 UTC (integrator chat-17, R7)
+- R6 review committed (01f5bc1); R6-5/R6-6 fixed (0d74735).
+- content3 (e2489f1) and core4 (83789f0, 19ad5f6) merged; tag `demo-vq-4` → 19ad5f6.
+- Evidence `docs/reports/engine-delivery/r7-evidence/README.md`; parity identical on all v2 scenes.
+- Open: F2 supervisor comparison, mp4 playback, real input on the new layouts. Performance NOT MEASURED.

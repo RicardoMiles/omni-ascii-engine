@@ -4,9 +4,10 @@ Written by the integrator (Kiro Crew chat-17, claude-opus-5.5), 2026-12-03
 (time = this file's commit time). This is the integrator's claim; an independent reviewer checks it
 next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 
-- **Build judged:** `e1c13b9ff82e8f9aff0b80e10af5ff9c1ea9c024`, annotated tag
-  `demo-vq-3` (R5, 2026-12-04). The earlier stable tags `demo-vq-1` → `3c98384`
-  and `demo-vq-2` → `65a8108` are unchanged. The report commits come after the
+- **Build judged:** `19ad5f62c48ff6b4cdd313467f805d759b7a5983`, annotated tag
+  `demo-vq-4` (R7, 2026-12-04; see "R7" below). Before it: `e1c13b9`, tag
+  `demo-vq-3` (R5). The earlier stable tags `demo-vq-1` → `3c98384`,
+  `demo-vq-2` → `65a8108` and `demo-vq-3` → `e1c13b9` are unchanged. The report commits come after the
   tag and change docs only. Sections not marked R5 below were judged on
   `demo-vq-2` and still hold: R5 changed assets and core sampling only.
 - **Platform actually run:** macOS 26.6 (Darwin 25.6.0) arm64, Apple M2 Pro,
@@ -158,7 +159,8 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 
 ## F8 — Delivery recorded, stable demo available: PASS
 **Recorded:**
-- tags `demo-vq-1`, `demo-vq-2` and `demo-vq-3` with index `demo-index.md`
+- tags `demo-vq-1`, `demo-vq-2`, `demo-vq-3` and `demo-vq-4` with index `demo-index.md`
+- `r7-evidence/README.md` (R7 media index)
 - `r5-evidence/README.md` (R5 media index)
 - this file and `visual-gap.md`
 - `docs/reports/visual-quality-prototype/execution-log.md` and `acceptance.md` (V1–V9)
@@ -201,6 +203,27 @@ Independent review: `r4-review.md` (chat-24). Changes applied:
 - stale `#[ignore]` removed (F1-1)
 
 The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
+
+## R7 — demo-vq-4 (19ad5f6)
+Merged in series on main: content3 `e2489f1` (hat rims and fill, slate roof
+with eave and dormer, arched surrounds, path curbs, ground patches, 20×20
+ground, ambient 0.24), then core4 `83789f0` + `19ad5f6` (thin-part width at
+most one cell per zoom step, whole-cell figure steps, compact lantern, exact
+vertical pan, 4 new tests). Media index: `r7-evidence/README.md`.
+
+| Item | R7 result at 19ad5f6 |
+|---|---|
+| F1 checks | `cargo fmt` OK, `clippy -D warnings` OK, `cargo test` **247 passed, 0 failed, 1 ignored**, release build OK; v1 courtyard PNG byte-identical; golden dir unchanged |
+| F4 C++ | `bindings/cpp/build.sh` exit 0, 14460 checks, 0 failures, C11 smoke OK (`r7-evidence/bindings-19ad5f6/run.txt`) |
+| F5 Python | 33 tests OK (same `run.txt`) |
+| F6 parity | all 21 files identical on hill-corner, lantern-lane, -lamp-off, -lamp-blocked, v2-uses fixture lantern; spatial-test 15/15. hill-corner controlled `ids [36]`; set_input alone changes 518 cells; Python `moved.txt` = `omni-cli --move` render byte for byte |
+| F7 continuous | every frame 241–541 a camera step; pan-y residue after undoing the shift median 36 cells (R6: 152), same as pan x; opened pan-y 310–315 and zoom-in 400–405 tiles (decoded frames viewed; mp4 playback left to the supervisor) |
+| F7 close-ups | opened full lantern-lane, `house`, `character`, `lamplighter`, `square`; not opened listed in the README |
+| F2 | UNVERIFIED: integrator notes in `visual-gap.md` "R7"; no reference comparison by the supervisor |
+| Performance | NOT MEASURED |
+
+Status labels F1–F8 are unchanged by R7: F1, F4, F5, F6, F8 PASS; F2, F3, F7
+UNVERIFIED (real keyboard/mouse on the new layouts and supervisor viewing open).
 
 ## R6 review
 Independent review: `r6-review.md` (chat-25, at demo-vq-3). Verdicts match this

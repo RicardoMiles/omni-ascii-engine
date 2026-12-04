@@ -94,3 +94,15 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
   this exact build including set_input on the hill-corner lamplighter).
 - Status: F2 UNVERIFIED (no reference comparison of this build by the supervisor).
   Performance NOT MEASURED. See `acceptance.md`.
+
+## demo-vq-4 — R7 build (content3 + core4)
+- Tag: `demo-vq-4` (annotated, non-moving; tag object 525f57d) → `19ad5f62c48ff6b4cdd313467f805d759b7a5983`
+  (author time 2026-12-04 02:31:24 UTC). Tagged 2026-12-04T03:09:53Z (tagger date) after viewing
+  the R7 full view, close-ups and pan-y/zoom tiles. Clearly better than demo-vq-3: ground fills
+  the frame with no black margins, slate roof rows with eave and dormer, arched window surrounds,
+  path curbs, and hats with pale rims instead of black discs. demo-vq-1..3 unchanged.
+- Adds over demo-vq-3: content3 e2489f1, core4 83789f0 (steady thin-part width, whole-cell figure
+  steps, exact vertical pan) + 19ad5f6 (probe evidence).
+- Run: same commands as demo-vq-1 with `git checkout demo-vq-4`.
+- Media: `r7-evidence/README.md`.
+- Status: F2 UNVERIFIED. Performance NOT MEASURED. See `acceptance.md`.

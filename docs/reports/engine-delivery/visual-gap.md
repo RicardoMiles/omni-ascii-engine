@@ -45,3 +45,17 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 | Continuous stability | Pan tiles shift one cell per frame with static surfaces keeping their glyphs; zoom tiles step evenly | mp4 playback not reviewed by the integrator; supervisor review needed |
 
 F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+
+## R7 integrator observations — build 19ad5f6 (demo-vq-4), viewed 2026-12-04 03:08–03:10 UTC
+Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r7-evidence/README.md`.
+
+| Dimension | Current build observed | Remaining gap (integrator view) |
+|---|---|---|
+| Silhouette and detail | Slate roof rows with eave and a lit dormer; arched window surrounds; chimney; path curbs | Roof is still the largest single plane in the house view |
+| Character | Hats have pale rims and fill in `lamplighter`, `square` and `character` (R6-4 addressed) | No face or hands; figures small at default zoom |
+| Material | Ground patches and curbs break the path and ground runs | Path still mostly `+=-` |
+| Light | Warm pools and lit walls in `square`; ambient 0.24 lifts the default frame | Default frame still dark overall |
+| Composition | Ground fills the frame; no black margins | — |
+| Stability | Pan y residue median 36 cells (walker), as pan x; zoom tiles step evenly | mp4 not played; supervisor review needed |
+
+F2 remains UNVERIFIED until the supervisor compares this build with the reference.

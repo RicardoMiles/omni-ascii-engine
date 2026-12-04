@@ -176,3 +176,14 @@ London; integration continues unattended; no auto-submission; repo stays private
   and spatial-test (15/15); hill-corner set_input on the lamplighter changes 1875 cells (closes
   R4 F6-1); Python unittest 33 OK (`r5-evidence/bindings-e1c13b9/`).
 - 01:07:55 (tagger date) — annotated tag `demo-vq-3` → e1c13b9. demo-vq-1 and demo-vq-2 unchanged.
+
+### R7 (engine-delivery), integrator chat-17 — real UTC times
+- 01:36:43 — item start. 01f5bc1 R6 review copied; 0d74735 R6-5/R6-6 report fixes.
+- 02:18:27 (commit time) — content3 2e320b7 merged as e2489f1; 243 passed; v1 PNG identical.
+- 02:25:14 / 02:31:24 — core4 ae3ed52, 6bf2892 merged as 83789f0, 19ad5f6. fmt, clippy OK;
+  247 passed, 0 failed, 1 ignored; release OK; Python OK; v1 courtyard PNG identical.
+- 02:35:48 — at 19ad5f6: C++ build.sh exit 0 (14460 checks, 0 failures); parity3 identical on six scenes;
+  Python 33 OK (`r7-evidence/bindings-19ad5f6/run.txt`). set_input alone on hill-corner: 518 cells.
+- 02:48:41–03:08:40 — R7 evidence rendered; tile step rerun after an ffmpeg option fix.
+- 03:08–03:10 — opened full lantern-lane, house, character, lamplighter, square, pan-y and zoom-in tiles.
+- 03:09:53 (tagger date) — annotated tag `demo-vq-4` → 19ad5f6.
