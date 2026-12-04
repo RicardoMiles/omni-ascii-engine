@@ -161,3 +161,18 @@ London; integration continues unattended; no auto-submission; repo stays private
   delivery/demo-vq-2 at b4c9b79, both tags present, origin main still 52da712.
   Exact command and output: `docs/reports/engine-delivery/remote-status.md`.
   Acceptance F8 facts updated; status label unchanged pending the independent review.
+
+### R5 (engine-delivery), integrator chat-17 — real UTC times
+- 23:47:24 (commit time) — core3 merged as 7bc4a2f + eb29cea.
+- 00:28:15 (commit time) — content2 merged as e1c13b9. 243 Rust tests passed; v1 courtyard PNG byte-identical.
+- 00:35–00:49 (file times) — R5 evidence rendered on e1c13b9 with
+  `docs/reports/engine-delivery/r5-evidence/make_evidence.py` (one camera step per frame) and the
+  named views; consecutive-frame tiles built from the raw sequence frames.
+- 00:50–01:07 — integrator opened the full views, lamp-off, six named close-ups, the three
+  consecutive tiles and both contact sheets, plus demo-vq-2's full view and character close-up
+  for comparison (`r5-evidence/README.md`).
+- 01:03:59 — at e1c13b9: `bindings/cpp/build.sh` exit 0 (14460 checks, 0 failures); parity3
+  identical on hill-corner, lantern-lane, -lamp-off, -lamp-blocked, the v2-uses fixture (21/21 each)
+  and spatial-test (15/15); hill-corner set_input on the lamplighter changes 1875 cells (closes
+  R4 F6-1); Python unittest 33 OK (`r5-evidence/bindings-e1c13b9/`).
+- 01:07:55 (tagger date) — annotated tag `demo-vq-3` → e1c13b9. demo-vq-1 and demo-vq-2 unchanged.

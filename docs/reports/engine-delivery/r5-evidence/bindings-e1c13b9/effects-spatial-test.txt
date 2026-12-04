@@ -1,0 +1,7 @@
+scene /Users/puhonghan/Desktop/omni-ascii-engine/assets/scenes/spatial-test.json
+steps 60 move [1.0, 0.0, 0.0] pan [4.0, -2.0] zoom 1.5 ids [4] light0 intensity None
+changed cells start -> moved: 65
+changed cells moved -> pan: 3203
+changed cells pan -> zoom: 6161
+changed cells moved -> reset: 0
+changed cells reset -> after-error: 0

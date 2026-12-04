@@ -74,3 +74,23 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
   close-ups, 720-frame and 180-frame every-frame sequences with mp4 + contact sheets,
   binding parity on this exact build).
 - Status: F2 UNVERIFIED (no reference comparison of this build yet). See `acceptance.md`.
+
+## demo-vq-3 — R5 build (core3 + content2)
+- Tag: `demo-vq-3` (annotated, non-moving; tag object 41c28d2) → `e1c13b9ff82e8f9aff0b80e10af5ff9c1ea9c024`
+  (author time 2026-12-04 00:28:15 UTC). Tagged 2026-12-04T01:07:55Z (tagger date) after
+  viewing the R5 full views and close-ups next to demo-vq-2's. Clearly better than demo-vq-2:
+  lantern-lane shows the whole house uncropped (demo-vq-2 cut it), the moon rim on the roof,
+  terrace rail and planters; the `@` walls, plants and lamp of demo-vq-2 are gone; the walker
+  close-up reads as hat, red coat, staff, legs and a warm lantern. `demo-vq-1` and `demo-vq-2`
+  unchanged.
+- Adds over demo-vq-2: R4 fixes 470ead6 (bindings load the build under test), core3 7bc4a2f
+  (bounded coverage samples, band-limited object texture) + eb29cea (probe evidence),
+  content2 e1c13b9 (recomposed lantern-lane, readable rig with lantern, glyph families without
+  `@`, named close-up views, moved hill-corner pines, controlled lamplighter).
+- Run: same commands as demo-vq-1 with `git checkout demo-vq-3`. Named close-ups:
+  `assets/scenes/views/*.views.json` with `assets/scenes/views/render.py`.
+- Media: `r5-evidence/README.md` (full views, lamp variants, named-view close-ups, 720-frame
+  every-frame sequence with one camera step per frame, consecutive-frame tiles, parity on
+  this exact build including set_input on the hill-corner lamplighter).
+- Status: F2 UNVERIFIED (no reference comparison of this build by the supervisor).
+  Performance NOT MEASURED. See `acceptance.md`.

@@ -31,3 +31,17 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 | Continuous stability | Contact sheets of 720- and 180-frame sequences show no glyph re-roll between tiles; render never truncated | mp4 playback not reviewed by the integrator; supervisor review needed |
 
 F2 remains NOT PASSED / UNVERIFIED until the supervisor compares this build with the reference.
+
+## R5 integrator observations — build e1c13b9 (demo-vq-3), viewed 2026-12-04 00:50–01:07 UTC
+Observer: integrator chat-17 (not the supervisor). Current engine output only, not a reference comparison. Files: `r5-evidence/README.md` (which ones were opened).
+
+| Dimension | Current build observed | Remaining gap (integrator view) |
+|---|---|---|
+| Silhouette and detail | Lantern-lane default view shows the whole house (demo-vq-2 cut it): roof with a blue moon rim, warm windows, terrace with rail, planters, lamp pool on the path; hill-corner pines moved off the houses | Roof plane is a large uniform `v^A` field; small props still only a few cells at default zoom |
+| Character and animation | Walker close-up: hat, red coat, staff, blue legs, warm lantern at the hip; lamplighter: blue coat, raised lantern, staff; walk tiles change pose frame to frame | Face and hands not readable; at default zoom both characters are small |
+| Surface glyph material | No `@` in any material; walls, roof, ground and foliage use distinct glyph families | Ground and path still read as long `+=-` runs |
+| Light and occlusion | Warm lamp pool and lit door wall in the lamp-door view; lamp off removes the pool | Most of the frame stays very dark at the default camera |
+| Composition | Uncropped house, terrace and lamp in one default view; named views frame house, terrace, lamp-door and characters | Large dark margins around the diamond-shaped ground |
+| Continuous stability | Pan tiles shift one cell per frame with static surfaces keeping their glyphs; zoom tiles step evenly | mp4 playback not reviewed by the integrator; supervisor review needed |
+
+F2 remains UNVERIFIED until the supervisor compares this build with the reference.

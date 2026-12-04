@@ -4,9 +4,11 @@ Written by the integrator (Kiro Crew chat-17, claude-opus-5.5), 2026-12-03
 (time = this file's commit time). This is the integrator's claim; an independent reviewer checks it
 next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 
-- **Build judged:** `65a8108ab99a2ff6728482c1c427307f024d4dbb`, annotated tag
-  `demo-vq-2`. The earlier stable tag `demo-vq-1` → `3c98384` is unchanged.
-  The report commits come after the tag and change docs only.
+- **Build judged:** `e1c13b9ff82e8f9aff0b80e10af5ff9c1ea9c024`, annotated tag
+  `demo-vq-3` (R5, 2026-12-04). The earlier stable tags `demo-vq-1` → `3c98384`
+  and `demo-vq-2` → `65a8108` are unchanged. The report commits come after the
+  tag and change docs only. Sections not marked R5 below were judged on
+  `demo-vq-2` and still hold: R5 changed assets and core sampling only.
 - **Platform actually run:** macOS 26.6 (Darwin 25.6.0) arm64, Apple M2 Pro,
   rustc 1.95.0, Apple clang 21.0.0, CPython 3.12.8. No other OS, CPU or
   low-spec machine was run.
@@ -47,6 +49,8 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 - The integrator viewed this build: `r3-evidence/README.md`, which also says
   which files were opened. The integrator's notes are in `visual-gap.md`
   under "R3 integrator observations".
+- R5 (demo-vq-3): the integrator viewed this build, see `r5-evidence/README.md`
+  and "R5 integrator observations" in `visual-gap.md`.
 - No new-build comparison against the reference has been made yet. F2 stays
   UNVERIFIED until the supervisor does it.
 
@@ -100,30 +104,40 @@ V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
 - **Example:** `bindings/python/examples/run_scene.py`, outputs in `python/<scene>/`.
 
 ## F6 — Rust/C++/Python consistency: PASS
-The check is `bindings/python/parity3.sh <scene> <out> 60` at 65a8108. It
+The check is `bindings/python/parity3.sh <scene> <out> 60`. It
 compares the frame size and every cell's glyph, fg, bg, object and depth bits,
 plus the text.
 
+**R5, at e1c13b9 (demo-vq-3), 2026-12-04 01:03:59 UTC:**
+
 | Scene | Result |
 |---|---|
+| hill-corner | all 21 files identical; set_input on the lamplighter (`ids [25]`) changes 1875 cells |
 | lantern-lane | all 21 files identical |
-| hill-corner | all 21 files identical |
+| lantern-lane-lamp-off | all 21 files identical |
+| lantern-lane-lamp-blocked | all 21 files identical |
 | spatial-test | all 15 files identical |
+| v2-uses fixture lantern | all 21 files identical |
 
-Results: `r3-evidence/bindings-65a8108/parity3-*.txt`. Cell-change effects
-for each stage are in `effects-*.txt`.
+Also in `r5-evidence/bindings-e1c13b9/run.txt`: `bindings/cpp/build.sh` exit 0
+(14460 checks, 0 failures) and the Python suite, 33 tests OK.
+
+**R3, at 65a8108 (demo-vq-2):** lantern-lane and hill-corner all 21 files
+identical, spatial-test all 15 (`r3-evidence/bindings-65a8108/`).
+Cell-change effects for each stage are in `effects-*.txt`.
 
 The scenario changes the output as expected:
 - lamp off and on change cells
 - pan and zoom change cells
 - reset restores the frame
 
-Movement through `set_input` is shown on spatial-test only. Lantern-lane and
-hill-corner have no controllable entity (`effects-*.txt` show `ids []`), so on
-those scenes the "moved" stage is the waypoint walker walking for 60 steps, not
-controlled input (R4 review F6-1). Plan item 1 of `binding-review-plan.md`
-(a v2 scene with a *controlled* character) is therefore met only on v1 until
-content adds a controlled entity to a v2 scene and parity is rerun on it. The bindings call the Rust core; no
+Movement through `set_input` was shown on spatial-test only in R3 (R4 review
+F6-1). R5 closes it: content2 added the controlled lamplighter to hill-corner,
+and parity3 at e1c13b9 drives it through `set_input` in all three languages
+(`effects-hill-corner.txt`: `ids [25]`, `start -> moved: 1875`), identical per
+cell. Lantern-lane still has no controlled entity (`ids []`); its "moved" stage
+is the waypoint walker. Plan item 1 of `binding-review-plan.md` is now met on a
+v2 scene. The bindings call the Rust core; no
 renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 
 ## F7 — Integrated stable version, dimensions verified separately: UNVERIFIED
@@ -131,13 +145,16 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 |---|---|---|
 | Correctness | PASS | the four checks run at the end of this item (execution log) |
 | Release build | PASS | same |
-| Visual: full view, assets, character close-ups | UNVERIFIED (captured; partly viewed) | `r3-evidence/README.md` lists which files were opened; `close-terrace-crates`, `close-lamp-door`, `close-hill-houses` were not opened by the integrator. R4 review F7-4: `close-lamp-door.png` shows no visible light pool and cuts the walker; `close-house.png` is mostly roof plane with windows cut at the bottom edge. Quality judgement stays under F2. |
-| Visual: ≥10 s continuous sequence | UNVERIFIED | `dense-lantern-lane.mp4` (720 frames, every frame) holds 7 s of static camera with the walker, then all pans and zooms batched into **frame 421** and the reset into **frame 481** (the script had no `wait` between camera commands; R4 review F7-1), so it is not continuous camera evidence. Fixed script: `r5-evidence/make_evidence.py` (one step per frame, slow zoom). Open gaps seen by R4: thin parts pop under zoom (F7-2); the walker's coat glyphs reshuffle about 27% of its cells per frame (F7-3). `dense-character-close.mp4`: only the contact sheet viewed. |
+| Visual: full view, assets, character close-ups (R5) | UNVERIFIED (captured; integrator viewed) | `r5-evidence/README.md` lists every file and whether it was opened. Opened: both full views, lamp-off, named views `house`, `lamp-door`, `terrace`, `character` (lantern-lane), `houses`, `lamplighter` (hill-corner). Not opened: `lamp-on`, `lamp-blocked`, `full-f121` ×2, `square-f121`. The R4 F7-4 crops are gone: the house is whole and the lamp-door view shows the pool with the walker in it. Quality judgement stays under F2. |
+| Visual: ≥10 s continuous sequence (R5) | UNVERIFIED (integrator viewed tiles and sheet; mp4 not played) | `r5-evidence/out/dense-lantern-lane.mp4`, 720 frames, every frame, one camera command per frame (`wait 1` after each). Frame diffs: the camera changes on every frame from 241 to 541; a zoom step changes about 1,600 cells. Opened: `consecutive-walk-100-105`, `consecutive-pan-300-305`, `consecutive-zoom-400-405` (six raw consecutive frames each) and both contact sheets. Supervisor playback is still open. |
+| Visual (R3, superseded): full view, assets, character close-ups | UNVERIFIED (captured; partly viewed) | `r3-evidence/README.md` lists which files were opened; `close-terrace-crates`, `close-lamp-door`, `close-hill-houses` were not opened by the integrator. R4 review F7-4: `close-lamp-door.png` shows no visible light pool and cuts the walker; `close-house.png` is mostly roof plane with windows cut at the bottom edge. Quality judgement stays under F2. |
+| Visual (R3, superseded): ≥10 s continuous sequence | UNVERIFIED | `dense-lantern-lane.mp4` (720 frames, every frame) holds 7 s of static camera with the walker, then all pans and zooms batched into **frame 421** and the reset into **frame 481** (the script had no `wait` between camera commands; R4 review F7-1), so it is not continuous camera evidence. Fixed script: `r5-evidence/make_evidence.py` (one step per frame, slow zoom). Open gaps seen by R4: thin parts pop under zoom (F7-2); the walker's coat glyphs reshuffle about 27% of its cells per frame (F7-3). `dense-character-close.mp4`: only the contact sheet viewed. |
 | Real keyboard/mouse | UNVERIFIED | only the supervisor results quoted in F3 |
 
 ## F8 — Delivery recorded, stable demo available: PASS
 **Recorded:**
-- tags `demo-vq-1` and `demo-vq-2` with index `demo-index.md`
+- tags `demo-vq-1`, `demo-vq-2` and `demo-vq-3` with index `demo-index.md`
+- `r5-evidence/README.md` (R5 media index)
 - this file and `visual-gap.md`
 - `docs/reports/visual-quality-prototype/execution-log.md` and `acceptance.md` (V1–V9)
 - `r3-evidence/README.md` (media index)

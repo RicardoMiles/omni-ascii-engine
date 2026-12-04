@@ -23,3 +23,11 @@ Update each with owner, session/worktree, commit, commands, evidence, failure/ne
 - D5: integrator observations of 65a8108 added to `visual-gap.md`; supervisor new-build comparison pending; F2 UNVERIFIED.
 - D6: tags demo-vq-1 → 3c98384, demo-vq-2 → 65a8108; `demo-index.md`. Not pushed (Crew rule).
 - D7: `docs/reports/engine-delivery/acceptance.md` F1–F8 written; independent review next.
+
+## Status 2026-12-04 01:10 UTC (integrator chat-17, R5)
+- core3 (7bc4a2f, eb29cea) and content2 (e1c13b9) merged; tag `demo-vq-3` → e1c13b9 (D6).
+- R5 evidence `docs/reports/engine-delivery/r5-evidence/README.md`: full views, named close-ups,
+  720-frame every-frame sequence with one camera step per frame, consecutive tiles (D2).
+- Parity on all v2 scenes identical in Rust/C++/Python, including set_input on the hill-corner
+  lamplighter (closes R4 F6-1) (D3/D4/D7).
+- Open: F2 supervisor reference comparison, mp4 playback, real input on the new layouts. Performance NOT MEASURED.

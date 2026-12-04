@@ -26,12 +26,10 @@ STILLS = {
     "lamp-on": ("lantern-lane", None, 120),
     "lamp-off": ("lantern-lane-lamp-off", None, 120),
     "lamp-blocked": ("lantern-lane-lamp-blocked", None, 120),
-    "close-house": ("lantern-lane", {"target": [8.0, 12.2, 2.0], "zoom": 42.0}, 120),
-    "close-terrace-crates": ("lantern-lane", {"target": [13.6, 9.4, 1.0], "zoom": 42.0}, 120),
-    "close-lamp-door": ("lantern-lane", {"target": [9.6, 6.4, 1.6], "zoom": 48.0}, 120),
-    "close-hill-houses": ("hill-corner", {"target": [12.0, 10.0, 1.8], "zoom": 30.0}, 120),
-    "close-character-f1": ("lantern-lane", {"target": [8.0, 7.65, 1.15], "zoom": 60.0}, 1),
 }
+# Close-ups: content's named views (assets/scenes/views/*.views.json), rendered
+# with content's own assets/scenes/views/render.py into out/views-<scene>/.
+VIEW_FILES = ["lantern-lane", "hill-corner"]
 # Dense sequences: name: (scene, camera override, frames, input script)
 def _steps(cmd, n):
     # One camera command per frame: the desktop ScriptRunner runs every command
@@ -54,10 +52,11 @@ SEQUENCES = {
     # 12 s at 1/60 s, every frame: 4 s walker loop, then one-cell pans and
     # slow zoom steps, one per frame, then reset.
     "dense-lantern-lane": ("lantern-lane", None, 720, PAN_ZOOM),
-    # Fixed close camera on the walker's first leg (gait readability), 3 s.
+    # Fixed close camera on the door path: content's "lamp-door" view, where
+    # the walker walks through the lamp pool in frames ~1-150 (gait), 3 s.
     "dense-character-close": (
         "lantern-lane",
-        {"target": [8.0, 6.6, 1.15], "zoom": 60.0},
+        {"target": [6.9, 6.4, 1.3], "zoom": 30.0},
         180,
         None,
     ),
@@ -96,6 +95,12 @@ def main(out):
             png = os.path.join(out, name + ".png")
             run([DESK, path, "--dump-png", png, "--after-frames", str(frame)], log)
             meta[name] = {"scene": scene, "camera_override": cam, "frame": frame}
+        for scene in VIEW_FILES:
+            vf = os.path.join(ROOT, "assets/scenes/views", scene + ".views.json")
+            run([sys.executable, os.path.join(ROOT, "assets/scenes/views/render.py"), vf,
+                 os.path.join(out, "views-" + scene)], log)
+            with open(vf) as f:
+                meta["views-" + scene] = json.load(f)
         for name, (scene, cam, frames, script) in SEQUENCES.items():
             path = variant(scene, cam)
             d = os.path.join(ROOT, ".local/integ/seq", name)
