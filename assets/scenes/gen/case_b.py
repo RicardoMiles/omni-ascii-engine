@@ -18,6 +18,7 @@ faces +X at yaw 0):
 - side:    yaw 315, the right side faces the camera, front to the right.
 """
 
+import json
 import math
 import os
 import sys
@@ -112,5 +113,102 @@ def case_b_static():
     return s
 
 
+# ------------------------------------------------------------------ drive
+# Route of the leader in case-b-drive (examples/case_b_follow.rs drives it
+# with the frozen B2 script): start S heading +X, forward 6 s at 2.5, turn
+# left 90° at 60°/s while driving (radius 2.5 / 60°/s ≈ 2.39), forward 4 s,
+# turn right 45°, stop 3 s, forward 4 s. Keep in step with the example.
+DRIVE_START = (-6.0, -2.0)
+POD_START = (-12.0, -2.0)
+TURN_R = 2.5 / math.radians(60)
+
+
+def drive_route():
+    """Key points of the leader route (for tracks and props)."""
+    sx, sy = DRIVE_START
+    p1 = (sx + 15.0, sy)
+    p2 = (p1[0] + TURN_R, p1[1] + TURN_R)                     # after the left arc
+    p3 = (p2[0], p2[1] + 10.0)
+    c2 = (p3[0] + TURN_R, p3[1])
+    p4 = (c2[0] - TURN_R * math.cos(math.radians(45)), c2[1] + TURN_R * math.sin(math.radians(45)))
+    p5 = (p4[0] + 10.0 * math.cos(math.radians(45)), p4[1] + 10.0 * math.sin(math.radians(45)))
+    return p1, p2, p3, p4, p5
+
+
+def headlamps(scene, car, length, half_w, z, prefix):
+    """Two spot headlamps mounted on `car` (ADR 0007): at the nose, a
+    little in from each side, aimed forward and down."""
+    for side, sy in (("l", 1), ("r", -1)):
+        scene["lights"].append({
+            "id": f"{prefix}-lamp-{side}", "pos": [0, 0, 0], "color": "#ffe2a0",
+            "intensity": 5.0, "radius": 9.0,
+            "mount": {"entity": car, "offset": [round(length / 2 + 0.05, 3), sy * half_w, z]},
+            "spot": {"dir": [1.0, 0.0, -0.3], "inner_deg": 18.0, "outer_deg": 34.0}})
+
+
+def case_b_drive():
+    """Case B drive scene (schema v3): the leader `rover` and the companion
+    `pod` are `driven` entities; each has two mounted spot headlamps. A
+    gravel road follows the leader's route; crates beside the second leg
+    stand in the headlamp beams (B3 blocking), and a tree and crates on the
+    camera side of the first leg hide the cars as they pass behind (B4)."""
+    s = scene_base(
+        "case-b-drive", 1205, (-30, -30, -1), (46, 46, 10),
+        {"target": [5.9, 5.3, 1.0], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.0,
+         "char_aspect": 2},
+        {"color": "#56705e", "intensity": 0.32}, frame=(480, 192))
+    s["version"] = 3
+    s["uses"] = USES + ["../models/vehicles.json"]
+    s["lights"].append({"id": "moon", "pos": [-14.0, -6.0, 26.0], "color": "#b4c0e0",
+                        "intensity": 1.1, "radius": 70.0})
+    slab(s, "ground", "grass-ground", (8, 8), (37, 37))
+    p1, p2, p3, p4, p5 = drive_route()
+    sx, sy = DRIVE_START
+    track(s, "road-0", ((-24.0 + p1[0] + 2) / 2, sy), p1[0] + 2 + 24.0, 3.0, 0)
+    track(s, "road-1", (p2[0], (p2[1] + p3[1]) / 2), p3[1] - p2[1] + 6, 3.0, 90)
+    track(s, "road-2", ((p4[0] + p5[0]) / 2, (p4[1] + p5[1]) / 2), 14.0, 3.0, 45)
+    # The two cars: footprints at yaw 0 (heading +X), on the road.
+    place(s, "rover", "rover", DRIVE_START, ROVER,
+          motion={"type": "driven", "speed": 2.5, "turn_rate_deg": 60})
+    place(s, "pod", "pod", POD_START, POD,
+          motion={"type": "driven", "speed": 3.5, "turn_rate_deg": 90})
+    headlamps(s, "rover", ROVER[0], 0.65, 0.65, "rover")
+    headlamps(s, "pod", POD[0], 0.55, 0.6, "pod")
+    # B3 blocker: crates beside the second leg, inside the beams of a car
+    # driving up it (lateral 1.6 from the road centre line), clear of both
+    # cars' turned boxes.
+    place(s, "crates", "crate-stack", (p2[0] + 1.6, p2[1] + 5.0), (0.9, 0.9, 1.7))
+    # B4 occluders on the camera side of the first leg.
+    place(s, "tree", "broadleaf-tree", (2.5, -5.4), (0.4, 0.4, 2.2))
+    place(s, "crates-front", "crate-stack", (-3.0, -4.4), (0.9, 0.9, 1.7))
+    place(s, "barrel", "barrel", (-2.2, -5.0), (0.8, 0.8, 0.85))
+    for i, (x, y) in enumerate([(4.0, 6.0), (-2.0, 8.0), (18.0, 4.0), (8.0, 16.0),
+                                (22.0, 10.0), (-8.0, 4.0), (16.0, 22.0)]):
+        place(s, f"pine-{i}", "conifer", (x, y), (0.4, 0.4, 3.2))
+    for i, (x, y) in enumerate([(14.5, -2.0), (6.0, 2.0), (9.0, 9.0), (16.0, 16.0)]):
+        place(s, f"bush-{i}", "bush", (x, y), (1.0, 0.8, 0.7), kind="decor")
+    grass(s, "grass-", [(0.0, 1.5), (8.0, -4.5), (13.6, 3.0), (9.4, 13.0), (15.2, 9.0),
+                         (4.0, 10.0), (-6.0, 1.0), (20.0, 15.0)])
+    for i, (x, y, z) in enumerate([(2.0, 4.5, 1.1), (6.5, -4.0, 0.7), (14.0, 6.5, 1.5),
+                                   (8.0, 12.0, 1.2), (19.0, 12.0, 1.8), (-4.0, 4.0, 0.9),
+                                   (11.0, 18.0, 1.3), (0.0, 10.0, 1.4), (17.0, 1.0, 0.6),
+                                   (23.0, 18.0, 0.8)]):
+        place(s, f"firefly-{i}", "firefly", (x, y), (0.12, 0.12, 0.12), z0=z, kind="decor")
+    return s
+
+
+def lamps_off(scene):
+    """Same scene with all four headlamps disabled (B3 on/off pair)."""
+    v = json.loads(json.dumps(scene))
+    v["name"] = scene["name"] + "-lamps-off"
+    for l in v["lights"]:
+        if "mount" in l:
+            l["enabled"] = False
+    return v
+
+
 if __name__ == "__main__":
     write("case-b-static.json", case_b_static())
+    drive = case_b_drive()
+    write("case-b-drive.json", drive)
+    write("case-b-drive-lamps-off.json", lamps_off(drive))

@@ -1,0 +1,9 @@
+{
+ "schema": "omni-views",
+ "version": 1,
+ "scene": "../case-b-drive.json",
+ "usage": "omni-cli render|sequence <scene> [--target X,Y,Z] [--zoom Z] [--follow ID] [--grid WxH]; values not given use the scene camera. Driven cars stand still here: their motion needs examples/case_b_follow.rs",
+ "views": [
+  {"name": "full", "note": "scene default camera, both cars at their start poses"}
+ ]
+}
