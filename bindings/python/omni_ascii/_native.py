@@ -122,6 +122,7 @@ _SIGNATURES_R1 = {
         [_EnginePtr, c_uint32, c_float, c_float, c_float, c_float],
     ),
     "omni_engine_entity_pose": (_Status, [_EnginePtr, c_uint32, POINTER(OmniPose)]),
+    "omni_engine_light_set_pos": (_Status, [_EnginePtr, c_uint32, c_float, c_float, c_float]),
 }
 
 SYMBOLS_R1 = tuple(_SIGNATURES_R1)

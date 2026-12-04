@@ -126,6 +126,11 @@ omni_status omni_engine_set_input(OmniEngine *engine, uint32_t object, float x, 
 omni_status omni_engine_set_pose_target(OmniEngine *engine, uint32_t object, float x, float y,
                                         float z, float yaw);
 
+/* Revision 1: moves light `index` to world (x, y, z); other fields kept.
+ * Mounted light or non-finite: OMNI_E_INVALID_ARG; unknown: OMNI_E_NOT_FOUND. */
+omni_status omni_engine_light_set_pos(OmniEngine *engine, uint32_t index, float x, float y,
+                                      float z);
+
 /* Revision 1: *out = current pose of any entity. Unknown: OMNI_E_NOT_FOUND. */
 omni_status omni_engine_entity_pose(const OmniEngine *engine, uint32_t object, OmniPose *out);
 

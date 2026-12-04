@@ -145,6 +145,11 @@ public:
         check(omni_engine_set_pose_target(raw_, object, x, y, z, yaw));
     }
 
+    void set_light_pos(std::uint32_t index, float x, float y, float z) {
+        need_revision_1();
+        check(omni_engine_light_set_pos(raw_, index, x, y, z));
+    }
+
     OmniPose entity_pose(std::uint32_t object) const {
         need_revision_1();
         OmniPose p{};

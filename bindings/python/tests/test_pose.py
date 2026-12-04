@@ -71,6 +71,25 @@ class PoseTests(unittest.TestCase):
                 eng.set_pose_target(1, math.nan, 0.0, 0.0, 0.0)
             with self.assertRaises(NotFoundError):
                 eng.entity_pose(9)
+            with self.assertRaises(NotFoundError):
+                eng.light_set_pos(0, 0.0, 0.0, 0.0)  # scene has no lights
+
+    def test_light_set_pos(self):
+        scene = dict(SCENE)
+        scene["lights"] = [
+            {"pos": [5, 5, 3], "color": "#ffffff", "intensity": 1, "radius": 6},
+            {
+                "pos": [0, 0, 0],
+                "color": "#ffffff",
+                "intensity": 1,
+                "radius": 6,
+                "mount": {"entity": "car", "offset": [2, 0, 0.5]},
+            },
+        ]
+        with Engine.load_json(json.dumps(scene)) as eng:
+            eng.light_set_pos(0, -5.0, 2.0, 3.0)
+            with self.assertRaises(InvalidArgumentError):
+                eng.light_set_pos(1, 0.0, 0.0, 0.0)  # mounted
 
 
 if __name__ == "__main__":

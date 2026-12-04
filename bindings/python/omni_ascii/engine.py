@@ -202,6 +202,12 @@ class Engine:
         self._r1("omni_engine_set_pose_target")
         self._call("omni_engine_set_pose_target", _u32("object_id", object_id), x, y, z, yaw)
 
+    def light_set_pos(self, index: int, x: float, y: float, z: float) -> None:
+        """Move light `index` to world `(x, y, z)`; a light mounted on an
+        entity follows that entity and raises InvalidArgumentError here."""
+        self._r1("omni_engine_light_set_pos")
+        self._call("omni_engine_light_set_pos", _u32("index", index), x, y, z)
+
     def entity_pose(self, object_id: int) -> tuple[float, float, float, float]:
         """`(x, y, z, yaw)` of any entity: bottom centre of its box, heading
         in radians."""

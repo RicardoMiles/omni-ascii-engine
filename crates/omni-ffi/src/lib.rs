@@ -45,7 +45,8 @@ pub const OMNI_ABI_VERSION: u32 = 1;
 
 /// Additive revision of ABI v1 returned by [`omni_abi_revision`] (ADR 0007).
 /// Revision 1 adds [`omni_abi_revision`], [`OmniPose`],
-/// [`omni_engine_set_pose_target`] and [`omni_engine_entity_pose`]; no v1
+/// [`omni_engine_set_pose_target`], [`omni_engine_entity_pose`] and
+/// [`omni_engine_light_set_pos`]; no v1
 /// symbol changes. Callers that need them check `omni_abi_revision() >= 1`.
 pub const OMNI_ABI_REVISION: u32 = 1;
 
@@ -335,6 +336,50 @@ pub unsafe extern "C" fn omni_engine_set_pose_target(
         };
         e.sim
             .set_pose_target(ObjectId(object), target)
+            .map_err(|err| Failure(core_status(&err), err.to_string()))
+    })
+}
+
+/// Moves light `index` to world `(x, y, z)` (revision 1, ADR 0007); other
+/// light fields keep their values. Unknown index: `OMNI_E_NOT_FOUND`;
+/// non-finite, or the light is mounted on an entity (its position follows
+/// the entity): `OMNI_E_INVALID_ARG`.
+///
+/// # Safety
+/// `engine` must be null or a live handle.
+#[no_mangle]
+pub unsafe extern "C" fn omni_engine_light_set_pos(
+    engine: *mut OmniEngine,
+    index: u32,
+    x: f32,
+    y: f32,
+    z: f32,
+) -> OmniStatus {
+    guard(|| {
+        // SAFETY: caller contract.
+        let e = unsafe { engine_mut(engine) }?;
+        let count = e.sim.world().lights().len();
+        let found = usize::try_from(index)
+            .ok()
+            .and_then(|i| e.sim.world().lights().get(i).copied());
+        let (Some(light), Ok(id)) = (found, u16::try_from(index)) else {
+            return fail(
+                OMNI_E_NOT_FOUND,
+                format!("light {index} does not exist ({count} lights)"),
+            );
+        };
+        if e.sim.world().light_mount(LightId(id)).is_some() {
+            return fail(
+                OMNI_E_INVALID_ARG,
+                format!("light {index} is mounted on an entity; move the entity instead"),
+            );
+        }
+        let light = omni_core::PointLight {
+            pos: Vec3::new(x, y, z),
+            ..light
+        };
+        e.sim
+            .set_light(LightId(id), light)
             .map_err(|err| Failure(core_status(&err), err.to_string()))
     })
 }

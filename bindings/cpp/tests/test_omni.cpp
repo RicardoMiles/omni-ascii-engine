@@ -245,6 +245,7 @@ void test_pose_revision_1() {
     CHECK(status_of([&] { e.set_pose_target(9, 0, 0, 0, 0); }) == OMNI_E_NOT_FOUND);
     CHECK(status_of([&] { (void)e.entity_pose(9); }) == OMNI_E_NOT_FOUND);
     CHECK(omni_engine_entity_pose(e.raw(), 1, nullptr) == OMNI_E_NULL);
+    CHECK(status_of([&] { e.set_light_pos(0, 0, 0, 0); }) == OMNI_E_NOT_FOUND);  // no lights
 }
 
 }  // namespace

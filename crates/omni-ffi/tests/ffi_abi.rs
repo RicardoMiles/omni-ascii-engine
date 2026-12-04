@@ -419,7 +419,8 @@ const DRIVEN_SCENE: &str = r##"{
       "motion": { "type": "driven", "speed": 3, "turn_rate_deg": 90 } } ],
   "lights": [ { "id": "lamp", "pos": [0, 0, 0], "color": "#ffffff", "intensity": 4, "radius": 9,
     "mount": { "entity": "car", "offset": [2, 0, 0.5] },
-    "spot": { "dir": [1, 0, -0.3], "inner_deg": 15, "outer_deg": 30 } } ]
+    "spot": { "dir": [1, 0, -0.3], "inner_deg": 15, "outer_deg": 30 } },
+    { "id": "free", "pos": [5, 5, 3], "color": "#ffffff", "intensity": 1, "radius": 6 } ]
 }"##;
 
 #[test]
@@ -475,6 +476,21 @@ fn revision_1_pose_calls() {
         assert_eq!(
             omni_engine_set_pose_target(null_mut(), 1, 0.0, 0.0, 0.0, 0.0),
             OMNI_E_NULL
+        );
+        // Light position: a free light moves; a mounted light follows its car.
+        assert_eq!(omni_engine_light_set_pos(e.0, 1, -5.0, 2.0, 3.0), OMNI_OK);
+        assert_eq!(
+            omni_engine_light_set_pos(e.0, 0, 0.0, 0.0, 0.0),
+            OMNI_E_INVALID_ARG
+        );
+        assert!(last_error().contains("mounted"));
+        assert_eq!(
+            omni_engine_light_set_pos(e.0, 7, 0.0, 0.0, 0.0),
+            OMNI_E_NOT_FOUND
+        );
+        assert_eq!(
+            omni_engine_light_set_pos(e.0, 1, f32::INFINITY, 0.0, 0.0),
+            OMNI_E_INVALID_ARG
         );
     }
 }
