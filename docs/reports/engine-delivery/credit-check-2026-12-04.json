@@ -1,0 +1,16 @@
+{
+  "checked_date": "2026-12-04",
+  "source": "Live GetUsageLimits through installed Kiro Crew read-only account client; active CLI Google identity verified",
+  "auth_state": "ok",
+  "plan": {
+    "used": 50,
+    "limit": 50
+  },
+  "bonus": {
+    "displayName": "kiroween26",
+    "currentUsage": 4000,
+    "usageLimit": 4000,
+    "status": "EXHAUSTED"
+  },
+  "interpretation": "The grant was redeemed and exhausted. Crew filters non-ACTIVE bonus pools from its display. This is not evidence of wrong-account login. Local per-turn records are not a complete billing ledger."
+}
