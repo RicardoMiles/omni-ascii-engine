@@ -125,3 +125,67 @@ fn bad_v3_values_are_errors() {
     v["entities"][1]["motion"]["turn_rate_deg"] = json!(5000);
     assert!(build(&v).is_err());
 }
+
+/// One asymmetric object-anchored asset on a car, either driven (turned at
+/// run time) or static with a load-time yaw.
+fn turned_scene(driven: bool) -> Value {
+    let mut v = v3_base();
+    v.as_object_mut().unwrap().remove("lights");
+    v["camera"] = json!({ "target": [0, 0, 0.5], "zoom": 6 });
+    v["frame"] = json!({ "width": 80, "height": 40 });
+    v["surfaces"] = json!([
+        { "id": "paint", "ramp": ".:=#", "dark": "#101010", "lit": "#c0a040",
+          "pattern": { "type": "rows", "period": 0.2 }, "anchor": "object" }
+    ]);
+    v["assets"] = json!([
+        { "id": "body", "parts": [
+            { "shape": { "type": "box", "half": [2, 1, 0.5] }, "surface": "paint", "offset": [0, 0, 0.5] },
+            { "shape": { "type": "box", "half": [0.4, 0.8, 0.3] }, "surface": "paint",
+              "offset": [1.4, 0, 1.3], "rotation_deg": [0, 20, 0] }
+        ]}
+    ]);
+    if driven {
+        v["entities"][1]["visual"] = json!({ "asset": "body" });
+    } else {
+        v["entities"][1].as_object_mut().unwrap().remove("motion");
+        v["entities"][1]["visual"] = json!({ "asset": "body", "yaw_deg": 90 });
+    }
+    v
+}
+
+#[test]
+fn a_runtime_turn_renders_like_the_same_load_time_yaw() {
+    use omni_core::{render, Camera, Cell, CharacterFrame, Rgb};
+    let frame_of = |driven: bool| {
+        let desc = load(&turned_scene(driven).to_string()).unwrap();
+        let mut sim = Simulation::new(build_world(&desc).unwrap(), SimConfig::default());
+        if driven {
+            sim.set_pose_target(
+                ObjectId(1),
+                EntityPose {
+                    pos: Vec3::ZERO,
+                    yaw: FRAC_PI_2,
+                },
+            )
+            .unwrap();
+            for _ in 0..90 {
+                sim.step();
+            }
+        }
+        let camera = Camera::new(desc.camera_desc()).unwrap();
+        let mut frame = CharacterFrame::new(desc.frame_size()).unwrap();
+        render(
+            sim.world(),
+            &camera,
+            Cell::empty(Rgb::default(), Rgb::default()),
+            &mut frame,
+        );
+        frame.to_text()
+    };
+    let turned = frame_of(true);
+    assert_eq!(turned, frame_of(false));
+    assert!(
+        turned.contains('#') || turned.contains('='),
+        "car not drawn"
+    );
+}
