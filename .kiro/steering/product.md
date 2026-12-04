@@ -59,3 +59,7 @@ https://www.instagram.com/reel/Df_JH2FhK_G/
 
 ## Active direction — 2026-12-04 after morning review
 用户再次要求连续施工。早间实际对照已判定 Case A 的 F2 NOT PASSED：人物积木感、衣褶／曲面不足、材质大面积重复、屋顶过于主导、人物与背景光照分离弱。下一轮先修真实窗口启动／输入和 Python 3.9 示例兼容，再以可复用造型、表面材质和受光改善上述差距；Case B 车辆／跟随作为同核心跨内容验证纳入当前后续队列。保持已经可运行的 demo-vq-6，不用更多报告或摆件替代明显画质差距的修复。当前工作包以 engine-delivery/tasks.md 的最新续工队列为准。
+
+## Active direction — midday 2026-12-04
+
+Python compatibility, window identity and Case B pose/yaw/attached-light API freeze are implemented. Next delivery is dynamic reuse: deterministic leader/companion movement and moving illumination through the same Rust core and C++/Python replay. Preserve Case A quality work. Fix visible lighting discontinuities with more than eight lights before judging the new twelve-light scenes. Brighter images and readable static vehicle assets are progress, not reference-quality or motion acceptance. Current queue/evidence: engine-delivery/tasks.md and docs/reports/engine-delivery/supervisor-2026-12-04-midday.md.
