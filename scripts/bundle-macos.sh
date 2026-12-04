@@ -36,7 +36,8 @@ scene="${scene:-$root/assets/scenes/courtyard.json}"
 [ "$(uname -s)" = Darwin ] || { echo "bundle-macos.sh: macOS only" >&2; exit 1; }
 [ -f "$scene" ] || { echo "bundle-macos.sh: no scene $scene" >&2; exit 1; }
 
-stem="$(basename "$scene" .json | LC_ALL=C tr -c 'A-Za-z0-9-' '-')"
+stem="$(basename "$scene" .json)"
+stem="${stem//[^A-Za-z0-9-]/-}"
 rev="$(cd "$root" && git rev-parse --short HEAD 2>/dev/null || echo nogit)"
 if ! (cd "$root" && git diff --quiet HEAD -- crates assets scripts 2>/dev/null); then
   rev="$rev-dirty"
