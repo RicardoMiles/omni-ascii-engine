@@ -147,3 +147,20 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
   `scripts/bundle-macos.sh assets/scenes/hill-corner.json` → `target/macos/Omni hill-corner 77dbb2c.app`.
 - Media: `r12-evidence/README.md`.
 - Status: F2 FAIL (R13 review); real input UNVERIFIED. Performance NOT MEASURED.
+
+## demo-vq-8 — R14 build (core7 + content10 + Case B replay)
+- Tag: `demo-vq-8` (annotated, non-moving) → `ee41f6f82992cb000032045d6a61a602731219fe`.
+  Tagged after viewing hill-corner `full` beside demo-vq-7's and lantern-lane `full`. Better than
+  demo-vq-7 on brightness (median luma hill-corner full 11.6 → 17.9, lantern-lane full 14.1 → 18.4,
+  other views +5 to +12) and hill-corner figure readability; more than 8 lights now add up without
+  pops (core7). The lantern-lane roof is still a large field. demo-vq-1..7 unchanged; demo-vq-7 is the fallback.
+- Adds over demo-vq-7: content9 (brighter scenes, smaller roofs, 12 lights), Case B freeze (ADR 0007:
+  driven poses, yaw, mounted spot lights, ABI r1), core7 (all lights per hit, mounted light skips its
+  parent), content10 (case-b-drive scenes, `case_b_follow` controller), C++/Python pose-target replay.
+- Run: same commands as demo-vq-1 with `git checkout demo-vq-8`; Case B drive:
+  `cargo run --release -p omni-scene --example case_b_follow -- assets/scenes/case-b-drive.json 1200 <targets>`;
+  replay `bindings/python/replay3.sh assets/scenes/case-b-drive.json <targets> <out> 60`.
+  macOS apps: `scripts/bundle-macos.sh assets/scenes/hill-corner.json` → `target/macos/Omni hill-corner ee41f6f.app`,
+  same with `case-b-drive.json` (cars stand still in the desktop; no pose driver there).
+- Media: `r14-evidence/README.md`, `case-b/drive.md`, `case-b/r14-merged/`.
+- Status: F2 FAIL (no reference comparison); real input UNVERIFIED on this build. Performance NOT MEASURED.

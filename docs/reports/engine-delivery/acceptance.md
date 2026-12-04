@@ -4,9 +4,10 @@ Written by the integrator (Kiro Crew chat-17, claude-opus-5.5), 2026-12-03
 (time = this file's commit time). This is the integrator's claim; an independent reviewer checks it
 next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 
-- **Latest tag:** `demo-vq-7` → `77dbb2c95a48aaf45e75bb532297196b8d7e67ec` (R12; see
-  "R12" below). F1, F4–F6 cite R12 runs there; the visual rows below still
-  describe demo-vq-6 unless marked R12.
+- **Latest tag:** `demo-vq-8` → `ee41f6f82992cb000032045d6a61a602731219fe` (R14; see
+  "R14" below). Before it `demo-vq-7` → `77dbb2c95a48aaf45e75bb532297196b8d7e67ec` (R12).
+  F1, F4–F6 cite R14 runs there; the visual rows below still describe demo-vq-6
+  unless marked R12 or R14.
 - **Build judged:** `c00234cfb772bc277248053c54ea89dfe6324f5c`, annotated tag
   `demo-vq-6` (R11, 2026-12-04; see "R11" below). Before it: `16fd8c9`, tag
   `demo-vq-5` (R9). The earlier stable tags `demo-vq-1` → `3c98384`,
@@ -28,7 +29,7 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 | ID | Status |
 |---|---|
 | F1 Rust native-character engine | PASS |
-| F2 Visual quality comparable to reference | **FAIL** for demo-vq-6 (supervisor, R12-1) and demo-vq-7 (R13 review, R13-2) |
+| F2 Visual quality comparable to reference | **FAIL** for demo-vq-6 (supervisor, R12-1) and demo-vq-7 (R13 review, R13-2); demo-vq-8 not compared with the reference, stays FAIL |
 | F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input on the integrated build unverified; candidate-bundle observations only) |
 | F4 C++ binding | PASS |
 | F5 Python package | PASS |
@@ -399,6 +400,34 @@ Independent review: `r4-review.md` (chat-24). Changes applied:
 - stale `#[ignore]` removed (F1-1)
 
 The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
+
+## R14 — demo-vq-8 (ee41f6f)
+Tag `demo-vq-8` → ee41f6f; demo-vq-1..7 unchanged, demo-vq-7 is the fallback.
+On main after the N4 freeze and content9: replay 3c12bcc; core7 as 59bd0fc, 725280b,
+14b2484, 8326e9f; content10 as fd47f6a + 61b1991 (`[[example]]`); light-cut gate
+closed in ee41f6f. Evidence: `r14-evidence/README.md`.
+
+| Item | R14 result |
+|---|---|
+| Light-cut gate | **CLOSED.** `CUT_FADE 0.25` WITHDRAWN and never implemented; all lights per hit (`MAX_LIGHTS_PER_HIT = MAX_LIGHTS = 32`). Tests in `crates/omni-core/tests/light_many.rs` include 9 and 12 equal lights (also 1, 8, 32; 12 near-equal; monotone when adding; ranking sweep; 16 lights with 4 moving). ADR 0007 and design.md amendments, `supervisor-light-cut-review.md` status |
+| F1 checks | fmt OK, clippy OK, **280 passed, 0 failed, 1 ignored**, release OK, Python 41 OK, v1 courtyard PNG identical (`r14-evidence/checks-merged.txt`) |
+| F4/F5/F6 Case B replay | content10's target script (reproduced byte for byte on merged main) replayed in Rust, C++ and Python on a frozen library: case-b-drive and case-b-drive-lamps-off **all 69 files identical** each (size, glyph, fg, bg, object, depth every 60 of 1200 steps, static lamp move, error cases, release/close) (`r14-evidence/replay/`) |
+| F6 parity | all identical in 11 runs incl. case-b-static and case-b-drive; C++ 14470 checks, 0 failures (`r14-evidence/bindings-61b1991/run.txt`) |
+| Case B frames | content10's `case-b/b2`–`b6` frames were rendered **before core7**. Rerendered on merged main in `case-b/r14-merged/`: B4 stats identical; lamps-off frames byte-identical; lamps-on frames differ in the beam pools (≤ 0.4 % of pixels); lamps on vs off now change 4636–5073 cells (2463 at the end) against 4471–4934 (2329) before. The mp4 was not rerendered |
+| Case B status | B2/B3 by eye on stills and crops only; B4 numeric (unchanged); B6 continuity from content10's pre-core7 mp4, not rerendered. Camera input on the drive scene scripted only |
+| Stop rule | read as: hold at trail ≤ 6.25 only while the leader is still, or below 4.6 at any time; go at > 6.75 (design.md amendment) |
+| F2 | **FAIL** (no reference comparison of demo-vq-8). Against demo-vq-7 the named views are brighter (median luma hill-corner full 11.6 → 17.9, lantern-lane full 14.1 → 18.4) and the hill-corner figures read better; the lantern-lane roof is still a large field |
+| F3 / F7 real input | UNVERIFIED on this build. The supervisor's real-UI result counts for the 77dbb2c app only |
+| Performance | NOT MEASURED |
+
+**Apps (built 14:38–14:42 UTC at ee41f6f, `scripts/bundle-macos.sh`, `codesign --verify --deep` OK):**
+- `/Users/puhonghan/Desktop/omni-ascii-engine/target/macos/Omni hill-corner ee41f6f.app`:
+  `Contents/MacOS/omni-desktop` sha256 `dc084bf4458875b99bc397d0e011129ec130b94bdfbb1cb15b704c3a0e0df39d`,
+  bundle id `dev.omni-ascii-engine.hill-corner.gee41f6f`.
+- `/Users/puhonghan/Desktop/omni-ascii-engine/target/macos/Omni case-b-drive ee41f6f.app`:
+  sha256 `39daf94c8ebf89c3f0d98abc47f933083a3b442adfd9520c148bd709af4bb159`,
+  bundle id `dev.omni-ascii-engine.case-b-drive.gee41f6f`. The desktop has no pose-target
+  driver: the cars stand at their start poses (`r14-evidence/out/desktop-case-b-drive-f120.png`).
 
 ## N4 — Case B freeze and content9 on main (not tagged)
 - Freeze (ADR 0007, design.md "Case B freeze (N4)"): 910e8a3, 585215e, bb3aa33,

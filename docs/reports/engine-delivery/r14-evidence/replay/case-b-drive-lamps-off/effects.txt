@@ -1,0 +1,24 @@
+scene /Users/puhonghan/Desktop/omni-ascii-engine/assets/scenes/case-b-drive-lamps-off.json
+steps 1200 every 60 lamp Some((0, [-12.0, -7.5, 26.0])) mounted Some(1) static Some(0)
+changed cells r00000 -> r00060: 2956
+changed cells r00060 -> r00120: 2994
+changed cells r00120 -> r00180: 2918
+changed cells r00180 -> r00240: 2717
+changed cells r00240 -> r00300: 2722
+changed cells r00300 -> r00360: 2745
+changed cells r00360 -> r00420: 2753
+changed cells r00420 -> r00480: 2828
+changed cells r00480 -> r00540: 2935
+changed cells r00540 -> r00600: 2917
+changed cells r00600 -> r00660: 3022
+changed cells r00660 -> r00720: 2937
+changed cells r00720 -> r00780: 2150
+changed cells r00780 -> r00840: 0
+changed cells r00840 -> r00900: 0
+changed cells r00900 -> r00960: 2419
+changed cells r00960 -> r01020: 2547
+changed cells r01020 -> r01080: 2265
+changed cells r01080 -> r01140: 2094
+changed cells r01140 -> r01200: 1715
+changed cells r01200 -> lamp-moved: 77254
+changed cells lamp-moved -> after-error: 0
