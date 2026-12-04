@@ -438,6 +438,23 @@ closed in ee41f6f. Evidence: `r14-evidence/README.md`.
   bundle id `dev.omni-ascii-engine.case-b-drive.gee41f6f`. The desktop has no pose-target
   driver: the cars stand at their start poses (`r14-evidence/out/desktop-case-b-drive-f120.png`).
 
+## Tonight's stable build vs long-term F1–F8 (2026-12-04 evening)
+Two records, kept apart (`.kiro/steering/release-validation.md`):
+- **Tonight's stable build (candidate for demo-vq-9, NOT tagged):** must be better than demo-vq-8,
+  run, and be verified on one frozen source hash. Character fine detail is DEFERRED by the user's
+  decision; this is not an F2 PASS. Status per item is in `r15-evidence/README.md` and is filled in at the freeze.
+- **Long-term F1–F8:** unchanged. F2 stays **FAIL**; F3/F7 real input stay UNVERIFIED for every build the
+  supervisor has not run.
+- **content11 vs content12 is the user's choice** (same-frame shots). content12 (0d078d5) is on main as the
+  candidate. Trade-off: walker churn 27.4 % → 18.9 %, hands, knees, leg gap, hair, cheeks; but the largest
+  same-glyph patch grew (hill-corner 17 → 21/22 cells, close-ups 66 → 105), roofs not done. Moving the
+  close-up from f90 to f60 picks a moment without the lamp post in front; it does not fix occlusion over the run.
+  If the user picks content11, one new commit reverts 0d078d5. No tag before the choice.
+- **core8 reverted (efa1ac3)** because frames became about 3.6x slower (89 s vs 25 s CPU for three frames
+  of hill-corner) and so too slow for a real window. Its turn-flicker gain (Case B A-B-A 29.9 → 16.4 cells per
+  step) is not in this build and is not counted. Branch `wt/vq-core8` (e7ecfe7) is kept for a later fix.
+  Static-background A-B-A and beam-edge flicker (R14-7) are unresolved; no "no flicker" claim is made.
+
 ## R15 — content11 and desktop pose replay on main (not tagged yet)
 `r15-evidence/README.md`. content11 (07e20cc) merged as f6cc67b, assets only: the coat glyph
 fields are broken up (content's numbers: largest same-glyph figure patch 45/48/72 → 15/17/17 cells).
