@@ -59,3 +59,11 @@ Observer: integrator chat-17 (not the supervisor). Engine output only, not a ref
 | Stability | Pan y residue median 36 cells (walker), as pan x; zoom tiles step evenly | mp4 not played; supervisor review needed |
 
 F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+
+### Known motion trait at demo-vq-4 (R8 review R8-1)
+The walker is drawn on whole cells (core4 figure snap). At the default camera it
+holds still for 2–4 frames, then jumps one column or one row (9 jumps in ticks
+101–130). Its shadow and lantern light use the true position and move smoothly,
+up to half a cell from the body. This removed the coat churn (red coat 16.3 % →
+6.3 % per frame). The supervisor judges in mp4 playback whether it reads as a
+stepped gait or as jitter.
