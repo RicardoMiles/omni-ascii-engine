@@ -46,6 +46,20 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 
 F2 was UNVERIFIED when written; the supervisor's 2026-12-04 comparison made it FAIL for demo-vq-6 (see the top section).
 
+## F2 = FAIL for demo-vq-8 (ee41f6f): R14 review, 2026-12-04
+Source: `.local/review/r14-acceptance-review.md` (reviewer chat-30, engine side; the
+reference was not viewed, no reference comparison of demo-vq-8 yet). Integrator numbers
+from `r14-evidence/README.md`.
+
+| Dimension | Case A (lantern-lane, hill-corner) | Case B (case-b-drive) | Slice on it |
+|---|---|---|---|
+| Brightness | named views brighter than demo-vq-7: median luma hill-corner full 11.6 → 17.9, lantern-lane full 14.1 → 18.4 (content9) | frame very dark: glyph coverage over near-black bg (R14-3) | wt/vq-caseb2 (R14-3) |
+| Character / vehicle | coats one `({)` bracket field, heads `eeee` over `ssss`, no hands or face marks, legs two rectangles | rover reads as a car from the side and oblique; rear is a box; pod a blue-grey blob at f00960; cars 1.5–1.7 % of cells (R14-3) | content11 (Case A coats); wt/vq-caseb2 |
+| Architecture / composition | lantern-lane roof still the largest single shape; dormers float as `nn MM` blobs; house-b roof a flat dark-blue block with loose fragments | bottom-left third empty road and ground; the leader drives out of the top edge at the end (R14-2) | wt/vq-caseb2 (R14-2) |
+| Material | repeated fields: pines `%&8`, walls `####`/`IIII`, windows `MMMM` | uniform dotted ground; vehicle surfaces mostly one brown/orange `#`/`+` field | wt/vq-caseb2 |
+| Light | more than 8 lights now add up (core7); 0 rank pops at 12 lights; adding a light never lowers irradiance, but a different-coloured light can lower a cell's final fg by up to ~5 luma (R14-6) | headlamp pools on the road, blocked by crates and a bush (B3 by eye) | wt/vq-core8 (R14-6) |
+| Motion stability | 33 / 24 static-cell A-B-A flickers next to the moving walker in 120 ticks (R14-7) | car parts flicker in turns: mean 20, max 34 A-B-A glyph flips per step on ~874 rover cells (R14-1); steady when straight or stopped | wt/vq-caseb2, wt/vq-core8 (R14-1, R14-7) |
+
 ## F2 = FAIL for demo-vq-7 (77dbb2c): R13 review, 2026-12-04
 Source: `r13-review.md` (engine side; no reference comparison of demo-vq-7 yet).
 - Roofs shrank but are not smaller than the walls: blue roof / other house cells
@@ -66,9 +80,9 @@ The R12 review (`r12-review.md`, R12-1) confirms the engine-side gaps. F2 is
 | Dimension | Observed gap (supervisor) | Suggested focus (supervisor) | Slice on it |
 |---|---|---|---|
 | Character silhouette | Hat, coat, lantern, staff and legs readable; torso and limbs read as assembled blocks; the reference has curved volumes and finer outline | Tapered torso/coat hem, rounded brim, shoulder/hand/boot shapes and separation, same schema | content6 (merged fd8cc59): flared coat with hem/front trim, slit, folds, shoulder caps, round boots, cuffs/thumbs, round brim, dented crown |
-| Material and form | Large fields of repeated `X`, `A/v` and stripe glyphs flatten coat and roof | Bounded per-cell coverage/orientation, object-space material scale, authored folds/trim | content6: coat `X` rows → strand ramp `.:;!(){`, graded slate courses; core6 (not merged): form/tone shading, object-frame marks |
+| Material and form | Large fields of repeated `X`, `A/v` and stripe glyphs flatten coat and roof | Bounded per-cell coverage/orientation, object-space material scale, authored folds/trim | content6: coat `X` rows → strand ramp `.:;!(){`, graded slate courses; core6 (merged 0101a8c/77dbb2c, demo-vq-7): form/tone shading, object-frame marks |
 | Architecture/composition | Roofs dominate both layouts; house/figure/ground hierarchy weak; wall/roof masses merge | Reduce roof dominance; separate eaves, arches, openings, rails | content6: pitch 30, lower ridge, roof/wall 0.71 → 0.59 (lane), 0.83 → 0.69 (hill); content8 (merged cd76aa5): house -X wall stone band, courses, posts, shuttered windows, planters; house gap 14 → 26 cols |
-| Lighting | Warm windows and pools visible; figures flat colour blocks with weak edge separation | Directional form shading and figure/background separation; the 8-light cap is a constraint, not an exemption | core6 (not merged): light budget 32 total, 8 per hit, form shading |
+| Lighting | Warm windows and pools visible; figures flat colour blocks with weak edge separation | Directional form shading and figure/background separation; the 8-light cap is a constraint, not an exemption | core6 (merged 77dbb2c): 32 lights, form shading; core7 (merged 59bd0fc..8326e9f, demo-vq-8) removed the 8-per-hit cut: every light is evaluated per hit |
 | Animation | Walking poses differ; whole-cell stepping documented | Judge gait, foot contact, arm/lantern motion and stepping in playback | none yet; open |
 
 Also open from the R12 review: R12-5, hill-corner house-b's turned side wall is

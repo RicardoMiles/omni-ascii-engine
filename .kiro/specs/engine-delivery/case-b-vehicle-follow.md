@@ -1,6 +1,6 @@
 # Case B — vehicle and following companion
 
-Status: SPECIFIED / NOT IMPLEMENTED OR ACCEPTED. Added 2026-12-04 from the user's second demo-case reference. This is a test of a reusable engine, not a new full-game project.
+Status (2026-12-04, after the R14 review of demo-vq-8 ee41f6f): IMPLEMENTED, NOT ACCEPTED. B5 PASS (Rust/C++/Python replay identical, reproduced by the review). B2 and B3 met on numbers and viewed stills. B1 partial (side/oblique read as a car; rear and companion weak). B4 spacing/bounds met, motion clarity FAIL (car parts flicker in turns, R14-1). B6 UNVERIFIED (no per-dimension reference comparison; real input not tested). Evidence: `docs/reports/engine-delivery/case-b/drive.md`, `r14-evidence/README.md`, review `.local/review/r14-acceptance-review.md`. Added 2026-12-04 from the user's second demo-case reference. This is a test of a reusable engine, not a new full-game project.
 
 ## Reference and observation boundary
 
