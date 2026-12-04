@@ -455,6 +455,14 @@ Two records, kept apart (`.kiro/steering/release-validation.md`):
   step) is not in this build and is not counted. Branch `wt/vq-core8` (e7ecfe7) is kept for a later fix.
   Static-background A-B-A and beam-edge flicker (R14-7) are unresolved; no "no flicker" claim is made.
 
+## Tonight's stable build: demo-vq-9 (source cd74c7f tree), 2026-12-04 21:07 UTC
+Full per-item record, app paths, bundle ids, SHA256 and filming notes: `release-demo-vq-9.md`. Summary:
+- PASS: fmt, clippy, 285 tests, release, Python 41 (once); three-language per-cell match on moving Case B with car lamps (69 files) and on hill-corner (21 files).
+- NOT FINISHED at the 21:10 stop: lantern-lane parity, the lamps-off replay, the Case A walk video. Case B mp4: 630 frames, 21.0 s (`r15-evidence/video/caseb-drive.mp4`), seen as stills only.
+- Real window, Case B app cd74c7f (supervisor, about 20:58–20:59 UTC): live motion SEEN (cars change position and heading, beams move); Esc quit SEEN; flicker-free and the full replay loop NOT shown, not PASS; resize UNVERIFIED (a large black area was seen after a window-resize attempt; cause and whether the resize worked are not confirmed); R reset UNVERIFIED (R did not bring back the full scene). Both Case A apps: real input UNVERIFIED on cd74c7f.
+- Loop timing of the drive in a real window is unmeasured.
+- Long-term F1–F8 unchanged; F2 FAIL.
+
 ## R15 — content11 and desktop pose replay on main (not tagged yet)
 `r15-evidence/README.md`. content11 (07e20cc) merged as f6cc67b, assets only: the coat glyph
 fields are broken up (content's numbers: largest same-glyph figure patch 45/48/72 → 15/17/17 cells).

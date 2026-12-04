@@ -1,0 +1,16 @@
+FMT_OK
+    Checking omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-core)
+    Checking omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-scene)
+    Checking omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-ffi)
+    Checking omni-desktop v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-desktop)
+    Checking omni-cli v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.14s
+CLIPPY_OK
+TESTS passed 285 failed 0 ignored 1
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-ffi)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.72s
+RELEASE_OK
+PY Ran 41 tests in 80.469s
+PY 
+PY OK
+DONE
