@@ -212,8 +212,11 @@ fn lamp_on_off_changes_nearby_ground_and_wall_cells_only() {
             else {
                 continue;
             };
-            if (h.pos - Vec3::new(0.0, 0.0, 1.0)).length() > 4.05 {
-                let i = usize::from(row) * usize::from(grid.width) + usize::from(col);
+            let i = usize::from(row) * usize::from(grid.width) + usize::from(col);
+            // Edge cells may show a surface seen by a sub-sample, not the
+            // centre ray; judge only cells showing the centre's object.
+            let centre_shown = on.cells()[i].object == Some(h.object);
+            if centre_shown && (h.pos - Vec3::new(0.0, 0.0, 1.0)).length() > 4.05 {
                 assert_eq!(on.cells()[i], off.cells()[i], "cell {col},{row}");
             }
         }
@@ -421,6 +424,83 @@ fn swim_world(anchor: Anchor) -> World {
     })
     .unwrap();
     w
+}
+
+/// Cells of `b` that differ from `a` shifted by (`dc`, `dr`) cells: glyph
+/// and object exact, colour within one 8-bit step. Returns (changed, total).
+fn shifted_diff(a: &CharacterFrame, b: &CharacterFrame, dc: i32, dr: i32) -> (usize, usize) {
+    let size = a.size();
+    let (mut changed, mut total) = (0, 0);
+    for row in 0..i32::from(size.height) {
+        for col in 0..i32::from(size.width) {
+            let (sc, sr) = (col + dc, row + dr);
+            if sc < 0 || sr < 0 || sc >= i32::from(size.width) || sr >= i32::from(size.height) {
+                continue;
+            }
+            let before = a.cell(sc as u16, sr as u16).unwrap();
+            let after = b.cell(col as u16, row as u16).unwrap();
+            if before.object.is_none() {
+                continue;
+            }
+            total += 1;
+            let near = |x: u8, y: u8| x.abs_diff(y) <= 1;
+            let same = (before.glyph, before.object) == (after.glyph, after.object)
+                && near(before.fg.r, after.fg.r)
+                && near(before.fg.g, after.fg.g)
+                && near(before.fg.b, after.fg.b);
+            changed += usize::from(!same);
+        }
+    }
+    (changed, total)
+}
+
+#[test]
+fn one_row_pan_shifts_world_ground_texture_by_exactly_one_row() {
+    // World-anchored ground whose top face sits exactly on a texture
+    // lattice plane (z = 0), seen through 30 successive dy = +1 pans (the
+    // R6 review's pan-y phase). Every pan must be an exact one-row shift.
+    for pattern in [Pattern::Noise, Pattern::Strands] {
+        let mut w = world();
+        let mut m = textured(pattern, Anchor::World);
+        m.ramp = b" .,'`\";:".to_vec();
+        m.feature = 0.35;
+        m.variation = 0.85;
+        let ground = w.add_surface_material(m).unwrap();
+        visual_entity(
+            &mut w,
+            Vec3::new(-20.0, -20.0, -0.5),
+            Vec3::new(20.0, 20.0, 0.0),
+            vec![solid(
+                Shape::Box {
+                    half: Vec3::new(20.0, 20.0, 0.25),
+                },
+                ground,
+                Vec3::new(0.0, 0.0, 0.25),
+            )],
+        );
+        w.set_ambient(Ambient {
+            color: Rgb::new(255, 255, 255),
+            intensity: 0.5,
+        })
+        .unwrap();
+        let grid = GridSize::new(120, 48);
+        let mut cam = Camera::new(camera_at(Vec3::new(3.0, 2.0, 0.0), 20.0)).unwrap();
+        let mut prev = frame_of(&w, &cam, grid);
+        let mut worst = 0;
+        for _ in 0..30 {
+            // dy = +1: the view moves down, the scene shifts one row up.
+            cam.pan(0.0, 1.0);
+            let next = frame_of(&w, &cam, grid);
+            let (changed, total) = shifted_diff(&prev, &next, 0, 1);
+            assert!(total > 4000, "{total}");
+            worst = worst.max(changed);
+            prev = next;
+        }
+        assert_eq!(
+            worst, 0,
+            "{pattern:?}: up to {worst} cells changed after a one-row pan"
+        );
+    }
 }
 
 #[test]

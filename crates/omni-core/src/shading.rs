@@ -261,9 +261,14 @@ impl ProcMaterial {
                 // Ground cover: calm patches three features wide, with
                 // sparse single-cell blades (about 1 in 6) on top, instead
                 // of a per-cell speckle.
+                // In-plane coordinates only: a flat face usually sits on a
+                // lattice plane (z = 0), where floor(z) flips between 0 and
+                // −1 on 1e-7 ray rounding and made blades sparkle when the
+                // camera panned vertically.
+                let p = Vec3::new(p.x, p.y, 0.0);
                 let patches = fbm(p / (3.0 * f), seed);
                 let q = (p / f).floor();
-                let blade = hash01(q.x as i32, q.y as i32, q.z as i32, seed ^ 0x5a);
+                let blade = hash01(q.x as i32, q.y as i32, 0, seed ^ 0x5a);
                 let blade = if blade > 0.83 { 1.0 } else { 0.0 };
                 // Patches are filtered on their own, larger scale.
                 let patches = 0.5 + (patches - 0.5) * band(3.0 * f, footprint);

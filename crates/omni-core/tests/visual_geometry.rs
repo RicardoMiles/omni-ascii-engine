@@ -456,7 +456,7 @@ fn render_agrees_with_raycast_on_every_cell() {
     // Every cell shows what raycast sees at its centre or, on edges and
     // near thin parts (coverage samples), at one of its sub-sample points.
     let (b, d) = (cam.basis(), cam.desc());
-    let offsets = [-0.375, -0.25, -0.125, 0.0, 0.125, 0.25, 0.375];
+    let offsets = [-0.5, -0.375, -0.25, -0.125, 0.0, 0.125, 0.25, 0.375];
     let mut centre_agrees = 0;
     for r in 0..grid.height {
         for col in 0..grid.width {

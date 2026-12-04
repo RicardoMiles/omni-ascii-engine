@@ -89,6 +89,39 @@ fn a_thin_bar_never_vanishes_while_it_slides_across_cells() {
 }
 
 #[test]
+fn drawn_width_changes_by_at_most_one_cell_per_one_percent_zoom() {
+    // Thin bars (0.04 and 0.12 wide) and a post that is not thin (0.3),
+    // centred on the zoom point (symmetric growth, the hard case) and off
+    // it; zoom 10 → ~18 in 1 % steps.
+    let grid = GridSize::new(80, 20);
+    for (x, width) in [
+        (0.0, 0.04),
+        (0.0, 0.12),
+        (0.0, 0.3),
+        (0.37, 0.04),
+        (0.37, 0.12),
+        (-0.83, 0.3),
+    ] {
+        let w = bar_world(x, width);
+        let mut last: Option<usize> = None;
+        for k in 0..60 {
+            let zoom = 10.0 * 1.01f32.powi(k);
+            let mut f = CharacterFrame::new(grid).unwrap();
+            render(&w, &top_down(Vec3::ZERO, zoom), bg(), &mut f);
+            let n = bar_columns(&f);
+            assert!(n > 0, "x {x} width {width} zoom {zoom}: vanished");
+            if let Some(prev) = last {
+                assert!(
+                    n.abs_diff(prev) <= 1,
+                    "x {x} width {width} zoom {zoom}: {prev} -> {n} columns"
+                );
+            }
+            last = Some(n);
+        }
+    }
+}
+
+#[test]
 fn a_wide_part_keeps_its_width_within_one_cell() {
     // 0.35 units = 3.5 cells: majority coverage, edges move by whole cells.
     let cam = top_down(Vec3::ZERO, 10.0);

@@ -99,7 +99,7 @@ pub fn render(
         let Some(material) = world.material(entity.material) else {
             continue;
         };
-        let posed = Posed::new(world, entity);
+        let posed = posed_on_screen(world, camera, entity);
         let bounds = match posed {
             Some(_) => world.visual_bounds(entity.id),
             None => Some(entity.aabb),
@@ -162,39 +162,77 @@ pub fn render(
     stats
 }
 
+/// An entity's posed visual as drawn by this camera. Rigged assets
+/// (characters) are moved, in the screen plane only, so their anchor lands
+/// on a cell centre: a figure walking a fraction of a cell per frame then
+/// steps by whole cells, and its coat, limbs and held props keep the same
+/// glyphs between steps instead of resampling every frame (texture boil).
+/// The shift is at most half a cell along the camera's right and up axes,
+/// leaves depth unchanged, and never touches collision, the world, or
+/// shadow casting (lights see the true position). Unrigged assets are
+/// static scenery and are drawn where they are.
+fn posed_on_screen<'w>(
+    world: &'w World,
+    camera: &Camera,
+    entity: &crate::world::Entity,
+) -> Option<Posed<'w>> {
+    let mut posed = Posed::new(world, entity)?;
+    if posed.is_rigged() {
+        if let Some(anchor) = world.visual_anchor(entity.id) {
+            let (b, d) = (camera.basis(), camera.desc());
+            let rel = anchor - d.target;
+            // Screen offset from the target in cells (column right, row
+            // down), snapped to a fixed one-cell lattice tied to the target,
+            // so whole-cell pans keep the same phase.
+            let sx = rel.dot(b.right) * d.zoom;
+            let sy = -rel.dot(b.up) * d.zoom / d.char_aspect;
+            let snap = |v: f32| (v - 0.5).round() + 0.5 - v;
+            let (dx, dy) = (snap(sx), snap(sy));
+            posed.shift(b.right * (dx / d.zoom) - b.up * (dy * d.char_aspect / d.zoom));
+        }
+    }
+    Some(posed)
+}
+
 /// `parts` entry for a cell showing no visual part.
 const NO_PART: u16 = u16::MAX;
 
-/// Solid parts whose projected box is narrower or shorter than this many
-/// cells are "thin": cells near them get the dense sample grid, and a thin
-/// part hit by any sample wins the cell, so bars and rails do not blink in
-/// and out as they slide between cell centres during zoom or pan.
+/// Solid parts that are elongated (longest half extent at least
+/// [`THIN_ASPECT`] times the shortest: bars, rails, poles, brims) and whose
+/// projected box is narrower or shorter than this many cells are "thin":
+/// cells near them get the dense 4×4 sample grid, and a thin part covering
+/// at least [`THIN_MIN_SAMPLES`] of those samples wins the cell, so bars do
+/// not blink in and out as they slide between cell centres. Compact parts
+/// (a held lantern, a finial) use plain majority coverage, so their outline
+/// does not dilate.
 const THIN_CELLS: f32 = 3.0;
+/// Elongation (longest / shortest half extent) that makes a part thin.
+const THIN_ASPECT: f32 = 3.0;
+/// Grid samples a thin part needs to win a cell: 2 of 16. A bar covering one
+/// grid column or row has 4, so any bar at least a quarter cell wide is
+/// always drawn; a lone corner graze (1 sample) is not.
+const THIN_MIN_SAMPLES: usize = 2;
 
-/// Sub-sample offsets inside a cell (fractions of a cell, column and row),
-/// after the centre sample. Fixed, so results are deterministic. Edge cells
-/// use the first 4 (2×2); cells near a thin part use all 16 (4×4, spacing
-/// a quarter cell, so a part a quarter cell wide is always hit).
-const SUB_SAMPLES: [(f32, f32); 16] = [
-    (-0.25, -0.25),
-    (0.25, -0.25),
-    (-0.25, 0.25),
-    (0.25, 0.25),
-    (-0.375, -0.375),
-    (-0.125, -0.375),
-    (0.125, -0.375),
-    (0.375, -0.375),
-    (-0.375, -0.125),
-    (0.375, -0.125),
-    (-0.375, 0.125),
-    (0.375, 0.125),
-    (-0.375, 0.375),
-    (-0.125, 0.375),
-    (0.125, 0.375),
-    (0.375, 0.375),
-];
-/// Sub-samples used for an edge cell.
-const EDGE_SAMPLES: usize = 4;
+/// Edge-cell sub-samples (2×2) after the centre sample, as fractions of a
+/// cell (column, row). Fixed, so results are deterministic.
+const EDGE_SAMPLES: [(f32, f32); 4] = [(-0.25, -0.25), (0.25, -0.25), (-0.25, 0.25), (0.25, 0.25)];
+
+/// Thin-part cell grid (4×4, quarter-cell spacing) after the centre sample,
+/// top-left first. The grid sits at 0, 1/4, 1/2, 3/4 of the cell (not
+/// centred), so a thin part's left and right (top and bottom) edges flip
+/// cells at different moments when it grows symmetrically about a cell
+/// boundary (the grid centre, i.e. a part the camera is centred on): its
+/// drawn width then changes one cell at a time.
+const THIN_SAMPLES: [(f32, f32); 16] = {
+    let o = [-0.5, -0.25, 0.0, 0.25];
+    let mut s = [(0.0, 0.0); 16];
+    let mut i = 0;
+    while i < 16 {
+        s[i] = (o[i % 4], o[i / 4]);
+        i += 1;
+    }
+    s
+};
 
 /// Most entity tests the coverage pass may spend in one frame. Past it the
 /// remaining cells keep their single centre sample (the frame is still
@@ -217,7 +255,10 @@ impl<'w> VisualScene<'w> {
             world,
             camera,
             entities,
-            posed: entities.iter().map(|e| Posed::new(world, e)).collect(),
+            posed: entities
+                .iter()
+                .map(|e| posed_on_screen(world, camera, e))
+                .collect(),
             bounds: world
                 .entities()
                 .iter()
@@ -301,13 +342,73 @@ fn face_of(n: Vec3) -> Face {
     }
 }
 
+/// How many rays a cell gets in the coverage pass (ordered: more is denser).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Sampling {
+    /// The depth pass's centre ray only.
+    Centre,
+    /// Centre + [`EDGE_SAMPLES`].
+    Edge,
+    /// Centre + [`THIN_SAMPLES`].
+    Thin,
+}
+
+/// The surface a cell shows, from its samples (`samples[0]` = centre, then
+/// the 2×2 or 4×4 grid, top-left first). The centre does not vote.
+///
+/// 1. (4×4 only) A thin part (per `is_thin`) covering at least
+///    [`THIN_MIN_SAMPLES`] samples of the top-left 3×3 sub-grid wins (most
+///    samples, then nearest).
+/// 2. Otherwise the object most grid samples see wins (empty counts as one
+///    candidate); ties go to the top-left sample. Votes are per object, not
+///    per part, so a background split between two parts of one building
+///    does not lose to a foreground post covering fewer samples.
+///
+/// The representative hit is the winner's centre sample if it has one,
+/// else its first grid sample.
+fn pick(
+    samples: &[Option<SurfaceHit>],
+    is_thin: &impl Fn(&SurfaceHit) -> bool,
+) -> Option<SurfaceHit> {
+    let (centre, grid) = (samples[0], &samples[1..]);
+    let same_part = |a: &SurfaceHit, b: &SurfaceHit| (a.object, a.part) == (b.object, b.part);
+    let rep = |same: &dyn Fn(&SurfaceHit) -> bool| {
+        centre
+            .filter(|c| same(c))
+            .or_else(|| grid.iter().flatten().find(|s| same(s)).copied())
+    };
+    if grid.len() == THIN_SAMPLES.len() {
+        let votes = |h: &SurfaceHit| grid.iter().flatten().filter(|s| same_part(s, h)).count();
+        let thin = grid
+            .iter()
+            .flatten()
+            .filter(|s| is_thin(s) && votes(s) >= THIN_MIN_SAMPLES)
+            .max_by(|a, b| votes(a).cmp(&votes(b)).then(b.t.total_cmp(&a.t)));
+        if let Some(t) = thin {
+            return rep(&|s: &SurfaceHit| same_part(s, t));
+        }
+    }
+    // Majority by object over the grid; ties go to the top-left sample's
+    // object, a fixed corner, so both edges of a part use the same
+    // threshold position.
+    let object = |s: &Option<SurfaceHit>| s.map(|h| h.object);
+    let votes = |k: Option<crate::types::ObjectId>| grid.iter().filter(|s| object(s) == k).count();
+    let mut best = object(&grid[0]);
+    for s in &grid[1..] {
+        if votes(object(s)) > votes(best) {
+            best = object(s);
+        }
+    }
+    let best = best?;
+    rep(&|s: &SurfaceHit| s.object == best)
+}
+
 /// Coverage pass (visual worlds only): cells on a silhouette or part
-/// boundary (a 4-neighbour shows a different object or part) and cells near
-/// a thin part get [`SUB_SAMPLES`] extra rays. The winner is a thin part if
-/// any sample hits one (most samples, then nearest), otherwise the surface
-/// most samples see (ties keep the centre). The winning surface is shaded
-/// once into the cell; nothing larger than the cell's own samples is kept.
-/// Returns the cells it shaded.
+/// boundary (a 4-neighbour shows a different object or part) get
+/// [`EDGE_SAMPLES`], cells near a thin part get [`THIN_SAMPLES`]; [`pick`]
+/// chooses the surface. The winning surface is shaded once into the cell;
+/// nothing larger than the cell's own samples is kept. Returns the cells it
+/// shaded.
 fn coverage_pass(
     scene: &VisualScene<'_>,
     rays: &CellRays,
@@ -318,8 +419,7 @@ fn coverage_pass(
 ) -> Vec<bool> {
     let grid = frame.size();
     let (w, h) = (usize::from(grid.width), usize::from(grid.height));
-    // 0 = centre only, EDGE_SAMPLES, or SUB_SAMPLES.len() near thin parts.
-    let mut want = vec![0usize; w * h];
+    let mut want = vec![Sampling::Centre; w * h];
     // Thin parts by projected size; bit i of thin[e] = part i of entity e.
     let mut thin = vec![0u64; scene.posed.len()];
     for (slot, posed) in thin.iter_mut().zip(&scene.posed) {
@@ -327,7 +427,7 @@ fn coverage_pass(
         for (i, b) in posed.solid_part_boxes() {
             let (lo, hi) = projected(scene.camera, &b, grid);
             let size = hi - lo;
-            if size.x.min(size.y) >= THIN_CELLS {
+            if size.x.min(size.y) >= THIN_CELLS || !posed.is_elongated(i, THIN_ASPECT) {
                 continue;
             }
             *slot |= 1 << i;
@@ -337,7 +437,7 @@ fn coverage_pass(
                 let c0 = usize::from(cols.start).saturating_sub(1);
                 let c1 = (usize::from(cols.end) + 1).min(w);
                 for r in r0..r1 {
-                    want[r * w + c0..r * w + c1].fill(SUB_SAMPLES.len());
+                    want[r * w + c0..r * w + c1].fill(Sampling::Thin);
                 }
             }
         }
@@ -387,7 +487,7 @@ fn coverage_pass(
             let k = keys[e];
             if keys[e - 1] != k || keys[e + 1] != k || keys[e - ew] != k || keys[e + ew] != k {
                 let n = &mut want[r * w + c];
-                *n = (*n).max(EDGE_SAMPLES);
+                *n = (*n).max(Sampling::Edge);
             }
         }
     }
@@ -402,54 +502,22 @@ fn coverage_pass(
         })
     };
     let cells = frame.cells_mut();
-    for i in (0..w * h).filter(|&i| want[i] > 0) {
+    for i in (0..w * h).filter(|&i| want[i] != Sampling::Centre) {
         if tests > MAX_COVERAGE_TESTS {
             break;
         }
         let (col, row) = ((i % w) as u16, (i / w) as u16);
-        let centre = scene.nearest(rays.origin(col, row), rays.dir, &mut tests);
-        let mut buf: [Option<SurfaceHit>; 1 + SUB_SAMPLES.len()] = [None; 1 + SUB_SAMPLES.len()];
-        buf[0] = centre;
-        for (slot, &(dx, dy)) in buf[1..].iter_mut().zip(&SUB_SAMPLES[..want[i]]) {
+        let offsets: &[(f32, f32)] = match want[i] {
+            Sampling::Thin => &THIN_SAMPLES,
+            _ => &EDGE_SAMPLES,
+        };
+        let mut buf: [Option<SurfaceHit>; 1 + THIN_SAMPLES.len()] = [None; 1 + THIN_SAMPLES.len()];
+        buf[0] = scene.nearest(rays.origin(col, row), rays.dir, &mut tests);
+        for (slot, &(dx, dy)) in buf[1..].iter_mut().zip(offsets) {
             *slot = scene.nearest(rays.origin_at(col, row, dx, dy), rays.dir, &mut tests);
         }
-        let samples = &buf[..1 + want[i]];
-        let key = |s: &Option<SurfaceHit>| s.map(|h| (h.object, h.part));
-        let votes = |k: Option<(crate::types::ObjectId, Option<u16>)>| {
-            samples.iter().filter(|s| key(s) == k).count()
-        };
-        // Thin parts first: most samples, then nearest.
-        let thin_winner = samples
-            .iter()
-            .flatten()
-            .filter(|s| is_thin(s))
-            .max_by(|a, b| {
-                votes(Some((a.object, a.part)))
-                    .cmp(&votes(Some((b.object, b.part))))
-                    .then(b.t.total_cmp(&a.t))
-            })
-            .copied();
-        let winner = match thin_winner {
-            Some(t) => Some(t),
-            None => {
-                let mut best = &samples[0];
-                for s in &samples[1..] {
-                    if votes(key(s)) > votes(key(best)) {
-                        best = s;
-                    }
-                }
-                *best
-            }
-        };
-        // Representative hit: the winner's sample nearest the cell centre
-        // (sample order: centre first).
-        let rep = winner.and_then(|wn| {
-            samples
-                .iter()
-                .flatten()
-                .find(|s| (s.object, s.part) == (wn.object, wn.part))
-                .copied()
-        });
+        let samples = &buf[..1 + offsets.len()];
+        let rep = pick(samples, &is_thin);
         let cell = &mut cells[i];
         match rep {
             None => {

@@ -184,6 +184,10 @@ pub(crate) struct Posed<'w> {
     /// Bit `i` set when part `i` is a solid with an emissive material
     /// (lamp glass, lit window): it is drawn but does not block light.
     glass: u64,
+    /// Screen-plane draw offset from [`Posed::shift`]; hits report their
+    /// position without it, so light, shadows and world texture see the
+    /// true surface.
+    offset: Vec3,
 }
 
 /// A boundary along the line where the CSG volume may begin.
@@ -247,6 +251,7 @@ impl<'w> Posed<'w> {
             object: e.id,
             frames,
             glass,
+            offset: Vec3::ZERO,
         })
     }
 
@@ -313,6 +318,28 @@ impl<'w> Posed<'w> {
             })
     }
 
+    /// Whether the asset is rigged (a character).
+    pub(crate) fn is_rigged(&self) -> bool {
+        self.asset.walk().is_some()
+    }
+
+    /// Moves every posed part by `delta` (world units). Visual only.
+    pub(crate) fn shift(&mut self, delta: Vec3) {
+        for f in &mut self.frames[..self.asset.parts().len()] {
+            f.pos += delta;
+        }
+        self.offset += delta;
+    }
+
+    /// Whether part `i`'s longest half extent is at least `aspect` times its
+    /// shortest (bars, rails, poles, brims; not a lantern or a head).
+    pub(crate) fn is_elongated(&self, i: u16, aspect: f32) -> bool {
+        self.asset.parts().get(usize::from(i)).is_some_and(|p| {
+            let h = p.shape.half_extents();
+            h.max_element() >= aspect * h.min_element()
+        })
+    }
+
     /// Every solid part with its posed world-space box (index order). The
     /// renderer projects these to find thin parts (bars, rails, outlines)
     /// for coverage sampling.
@@ -363,10 +390,11 @@ impl<'w> Posed<'w> {
         let i = usize::from(c.part);
         let (part, f) = (&self.asset.parts()[i], &self.frames[i]);
         let pos = origin + dir * c.t;
+        let true_pos = pos - self.offset;
         let p_local = f.inv * (pos - f.pos);
         Some(SurfaceHit {
             t: c.t,
-            pos,
+            pos: true_pos,
             normal: (f.rot * c.normal).normalize(),
             object: self.object,
             part: Some(c.part),
