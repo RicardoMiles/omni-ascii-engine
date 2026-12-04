@@ -274,7 +274,7 @@ def hill_corner():
     `set_input` / the desktop IJKL keys)."""
     s = scene_base(
         "hill-corner", 4401, WORLD_MIN, WORLD_MAX,
-        {"target": [7.5, 8.1, 2.0], "yaw_deg": 45, "pitch_deg": 30, "zoom": 15.7,
+        {"target": [7.85, 7.75, 2.0], "yaw_deg": 45, "pitch_deg": 30, "zoom": 15.0,
          "char_aspect": 2},
         AMBIENT, frame=(240, 96))
     moon(s)
@@ -289,7 +289,7 @@ def hill_corner():
     # narrow A-shape that reads apart from house-a's long roof, and both
     # fit across the frame at zoom 15 with a gap between them.
     house(s, "house-a", (6.25, 11.15))
-    house(s, "house-b", (12.2, 6.6), yaw=45, windows=("win-side",))
+    house(s, "house-b", (12.9, 6.1), yaw=45, windows=("win-side",))
     place(s, "terrace", "terrace", (1.6, 8.2), (3.2, 2.2, 1.65))
     lamp(s, "lamp-square", (6.2, 7.2), intensity=2.0)
     lamp(s, "lamp-gate", (6.0, 3.2), intensity=1.5, radius=5.0)

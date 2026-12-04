@@ -50,15 +50,15 @@ def vehicle(scene, id, asset, size, centre, yaw):
     dx, dy = turned(size[0] / 2 + 1.2, 0.0, yaw)
     scene["lights"].append({"id": f"{id}-lamps",
                             "pos": [round(centre[0] + dx, 3), round(centre[1] + dy, 3), 0.35],
-                            "color": "#ffd070", "intensity": 4.5, "radius": 3.2})
+                            "color": "#ffd070", "intensity": 6.0, "radius": 3.2})
 
 
-def track(scene, id, centre, length, width, yaw):
-    """Dirt track strip turned by yaw (scene-local one-part asset)."""
+def track(scene, id, centre, length, width, yaw, surface="gravel"):
+    """Gravel track strip turned by yaw (scene-local one-part asset)."""
     depth = 0.06
     scene["assets"].append({"id": id, "parts": [
         {"shape": {"type": "box", "half": [length / 2, width / 2, depth / 2]},
-         "surface": "dirt", "offset": [0, 0, depth / 2]}]})
+         "surface": surface, "offset": [0, 0, depth / 2]}]})
     fx, fy, _ = footprint((length, width, 0), yaw)
     scene["entities"].append({
         "id": id, "material": "none",
@@ -72,14 +72,18 @@ def case_b_static():
         "case-b-static", 1204, (-14, -14, -1), (30, 30, 10),
         {"target": [6.0, 6.0, 0.9], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 14.0,
          "char_aspect": 2},
-        {"color": "#46785e", "intensity": 0.26}, frame=(240, 96))
+        {"color": "#56705e", "intensity": 0.26}, frame=(240, 96))
     s["uses"] = USES + ["../models/vehicles.json"]
-    s["lights"].append({"id": "moon", "pos": [-14.0, -6.0, 26.0], "color": "#9ab8ff",
-                        "intensity": 1.2, "radius": 70.0})
+    s["lights"].append({"id": "moon", "pos": [-14.0, -6.0, 26.0], "color": "#b4c0e0",
+                        "intensity": 1.1, "radius": 70.0})
     slab(s, "ground", "grass-ground", (7, 7), (21, 21))
     # Two tracks along the screen's width (direction (1, -1)), one per row.
     track(s, "track-back", (8.5, 8.5), 17.0, 2.6, -45)
     track(s, "track-front", (3.5, 3.5), 17.0, 2.4, -45)
+    # Cross lanes along (1, 1) through the front and oblique columns, so
+    # the headlamp light of those headings falls on gravel too.
+    track(s, "lane-0", (1.6, 9.6), 13.0, 2.2, 45)
+    track(s, "lane-1", (5.6, 5.6), 13.0, 2.2, 45)
     # Back row: the leader at its three headings. Front row: the companion.
     for name, (x, y) in zip(("front", "oblique", "side"), ((4.5, 12.5), (8.5, 8.5), (12.5, 4.5))):
         vehicle(s, f"rover-{name}", "rover", ROVER, (x, y), HEADINGS[name])

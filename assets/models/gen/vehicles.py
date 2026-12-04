@@ -25,27 +25,27 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from models import NOISE, STRANDS, box, cyl, ell, library, rows, surface, write  # noqa: E402
+from models import NOISE, STRANDS, bricks, box, cyl, ell, library, rows, surface, write  # noqa: E402
 
 SURFACES = [
     # Paint. Sides use horizontal courses, hoods a diagonal mark, roofs a
     # dense mark, so each panel reads by its marks as well as its light.
-    surface("rover-paint", ".:-=", "#2a1206", "#e08a34", rows(0.16),
-            feature=0.2, variation=0.3, seed=71, emissive=0.12),
+    surface("rover-paint", ".:-=", "#2a1206", "#f08c30", rows(0.16),
+            feature=0.2, variation=0.3, seed=71, emissive=0.3),
     surface("rover-hood", " .,/", "#2a1206", "#f0a048", NOISE,
-            feature=0.25, variation=0.25, seed=72, emissive=0.12),
+            feature=0.25, variation=0.25, seed=72, emissive=0.3),
     surface("rover-roof", ".:+#", "#1a0c08", "#9a5c30", NOISE,
             feature=0.25, variation=0.3, seed=73),
     surface("rover-stripe", ".-=", "#2a2414", "#f0e4b8", NOISE,
             feature=0.2, variation=0.1, seed=74),
-    surface("pod-paint", ".:-=", "#1e1c14", "#e8dcb0", rows(0.16),
-            feature=0.2, variation=0.3, seed=75, emissive=0.12),
+    surface("pod-paint", ".:-=", "#3a2c14", "#ffdc98", rows(0.16),
+            feature=0.2, variation=0.3, seed=75, emissive=0.4),
     surface("pod-lower", ".:-=", "#06140e", "#5cbc96", rows(0.12),
             feature=0.2, variation=0.3, seed=76, emissive=0.12),
-    surface("pod-hood", " .,/", "#1e1c14", "#f0e4bc", NOISE,
-            feature=0.25, variation=0.25, seed=77, emissive=0.12),
-    surface("pod-roof", ".:+#", "#141410", "#a8a080", NOISE,
-            feature=0.25, variation=0.3, seed=78),
+    surface("pod-hood", " .,/", "#3a2c14", "#ffe0a0", NOISE,
+            feature=0.25, variation=0.25, seed=77, emissive=0.4),
+    surface("pod-roof", ".:+#", "#2a2010", "#e0c488", NOISE,
+            feature=0.25, variation=0.3, seed=78, emissive=0.3),
     # Glass: dark blue-green with vertical streaks (strands on upright
     # faces) and a faint own light, so windows read as a band of `|` even
     # away from lamps.
@@ -70,6 +70,10 @@ SURFACES = [
             feature=0.1, variation=0.1, seed=87),
     surface("rack", ".:!|", "#0a0a0c", "#8a8e98", NOISE,
             feature=0.1, variation=0.2, seed=88),
+    # Case B ground: pale warm gravel that shows warm light clearly (light
+    # glyphs and a high lit colour), dark under the cold ambient.
+    surface("gravel", "  ..,:;=+#", "#030405", "#94805a", bricks(0.35, 0.25),
+            feature=0.15, variation=0.5, seed=90, anchor="world", bg_share=0.1),
     # Case B ambience: small yellow-green glowing points (decor).
     surface("firefly", "'*", "#606a10", "#e8ff70", NOISE,
             feature=0.1, variation=0.2, seed=89, emissive=1.0, bg="#141a04"),
@@ -137,9 +141,11 @@ def vehicle(id, length, width, body_h, cabin_h, paint, hood, roof, lower=None,
     if round_roof:
         # Shallow dome: its lower half sits inside the cabin. (A carve
         # would also cut the cabin and pillars: carves act on every part.)
-        parts.append(ell("roof", roof, (chx + 0.12, b - 0.1, 0.2), (cx, 0, top - 0.02)))
+        parts.append(ell("roof", roof, (chx - 0.05, b - 0.3, 0.14), (cx, 0, top - 0.01)))
     else:
-        parts.append(box("roof", roof, (chx + 0.05, b - 0.1, 0.05), (cx, 0, top + 0.04)))
+        parts.append(box("roof", roof, (chx - 0.08, b - 0.3, 0.05), (cx, 0, top + 0.04)))
+        # Roof rim: a thin dark lip round the panel, between glass and roof.
+        parts.append(box("roof_rim", "car-trim", (chx - 0.02, b - 0.25, 0.02), (cx, 0, top + 0.005)))
     # Door seams and handles on both sides, mirrors on the A pillars.
     for sy, side in ((1, "l"), (-1, "r")):
         y = sy * (b - 0.005)
@@ -163,6 +169,8 @@ def vehicle(id, length, width, body_h, cabin_h, paint, hood, roof, lower=None,
                              (a + 0.0, ly, zb + 0.07)))
             parts.append(box(f"lamp_{side}", "headlamp", (0.03, 0.16, 0.08),
                              (a + 0.04, ly, zb + 0.07)))
+    # Dark rocker band along the lower sides, under the doors.
+    parts.append(box("rocker", "car-trim", (a - 0.45, b + 0.006, 0.07), (0, 0, floor + 0.08)))
     if stripe:
         parts.append(box("stripe", stripe, (a - 0.35, b + 0.004, 0.035), (0, 0, zb + 0.06)))
     if lower != paint:
@@ -171,10 +179,10 @@ def vehicle(id, length, width, body_h, cabin_h, paint, hood, roof, lower=None,
                          (0, 0, (body_h + zb) / 2 + 0.01)))
     if rack:
         for sy in (1, -1):
-            parts.append(box(f"rail_{'l' if sy > 0 else 'r'}", "rack", (chx - 0.05, 0.025, 0.025),
-                             (cx, sy * (b - 0.2), top + 0.16)))
+            parts.append(box(f"rail_{'l' if sy > 0 else 'r'}", "rack", (chx - 0.12, 0.025, 0.025),
+                             (cx, sy * (b - 0.34), top + 0.16)))
         for i, f in enumerate((-0.75, 0.75)):
-            parts.append(box(f"bar{i}", "rack", (0.025, b - 0.18, 0.02),
+            parts.append(box(f"bar{i}", "rack", (0.025, b - 0.32, 0.02),
                              (cx + f * chx, 0, top + 0.19)))
     if spare:
         parts.append(cyl("spare", "tyre", 0.34, 0.08, (-a - 0.08, 0, zb + 0.2), (0, 90, 0)))
@@ -188,14 +196,14 @@ POD = (3.3, 1.8, 2.15)
 
 
 def rover():
-    return vehicle("rover", ROVER[0], ROVER[1], body_h=1.05, cabin_h=0.75,
+    return vehicle("rover", ROVER[0], ROVER[1], body_h=1.1, cabin_h=0.66,
                    paint="rover-paint", hood="rover-hood", roof="rover-roof",
-                   stripe="rover-stripe", cabin_front=0.2, cabin_back=0.72,
+                   stripe="rover-stripe", cabin_front=0.15, cabin_back=0.66,
                    lamps="square", rack=True)
 
 
 def pod():
-    return vehicle("pod", POD[0], POD[1], body_h=1.0, cabin_h=0.92,
+    return vehicle("pod", POD[0], POD[1], body_h=1.05, cabin_h=0.8,
                    paint="pod-paint", hood="pod-hood", roof="pod-roof", lower="pod-lower",
                    cabin_front=0.36, cabin_back=0.86, lamps="round", round_roof=True,
                    spare=True, wheel_r=0.38)

@@ -471,7 +471,38 @@ def house_roof_trim():
                      (0, -hy - 0.09, 0.5 + DOOR_H + DOOR_W / 2 + 0.13)))
     parts.append(box("key_side", "arch-ring", (0.05, 0.08, 0.1),
                      (-hx - 0.09, 0, WIN_SILL + WIN_H + WIN_W / 2 + 0.12)))
+    parts += side_wall_detail(hx, hy, wall_h)
     return {"id": "steep-house-roof", "parts": parts}
+
+
+def side_wall_detail(hx, hy, wall_h):
+    """Breaks up the -X side wall (the one a turned house shows the camera
+    whole): a stone base band, a timber string course and four posts
+    (half-timbering), and two shuttered glowing windows either side of the
+    arched side window, each with a sill, a head board and a planter. All
+    stand just proud of the wall: they belong to the decor twin, whose
+    carves could not cut the house's own wall."""
+    x0 = -hx - 0.03          # just outside the wall face
+    parts = [
+        box("side_base", "stone-plinth", (0.04, hy + 0.1, 0.24), (x0 - 0.01, 0, 0.72)),
+        box("side_course", "trim-wood", (0.05, hy + 0.1, 0.06), (x0 - 0.02, 0, 2.55)),
+    ]
+    for i, y in enumerate((-2.0, -0.85, 0.85, 2.0)):
+        parts.append(box(f"side_post{i}", "trim-wood", (0.04, 0.07, (wall_h - 0.96) / 2),
+                         (x0 - 0.01, y, 0.96 + (wall_h - 0.96) / 2)))
+    for i, y in enumerate((-1.43, 1.43)):
+        zc = 1.65
+        parts += [
+            box(f"side_win{i}", "window-glow", (0.02, 0.24, 0.34), (x0, y, zc)),
+            box(f"side_bar{i}", "trim-wood", (0.03, 0.025, 0.34), (x0 - 0.02, y, zc)),
+            box(f"side_sill{i}", "trim-wood", (0.08, 0.32, 0.04), (x0 - 0.04, y, zc - 0.38)),
+            box(f"side_head{i}", "trim-wood", (0.05, 0.32, 0.05), (x0 - 0.02, y, zc + 0.39)),
+            box(f"side_shut{i}a", "door-wood", (0.03, 0.1, 0.36), (x0 - 0.01, y - 0.36, zc)),
+            box(f"side_shut{i}b", "door-wood", (0.03, 0.1, 0.36), (x0 - 0.01, y + 0.36, zc)),
+            box(f"side_planter{i}", "trim-wood", (0.12, 0.34, 0.08), (x0 - 0.12, y, 1.1)),
+            ell(f"side_plants{i}", "foliage", (0.12, 0.34, 0.12), (x0 - 0.13, y, 1.22)),
+        ]
+    return parts
 
 
 # ---------------------------------------------------------------- terrace
