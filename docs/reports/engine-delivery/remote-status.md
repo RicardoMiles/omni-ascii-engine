@@ -245,3 +245,6 @@ ee41f6f82992cb000032045d6a61a602731219fe	refs/tags/demo-vq-8^{}
 
 Meaning: `demo-vq-8` (tag object bf1a788 → ee41f6f) and `delivery/demo-vq-8` at b7d804f are on origin.
 demo-vq-1..7 and their branches unchanged; origin `main` still 52da712. This record is a later local commit.
+
+## R15 push — 2026-12-04 (integrator chat-17)
+Pushed main (1505549) as non-main branch `delivery/demo-vq-9` with tag `demo-vq-9` (tag object b8718d7 -> 1505549), no force. `git ls-remote origin` at 21:06Z: delivery/demo-vq-9 1505549, demo-vq-8 tag bf1a788 -> ee41f6f and delivery/demo-vq-8 b7d804f unchanged. origin `main` reads d716f70 (not pushed by this session). This record is a later local commit.
