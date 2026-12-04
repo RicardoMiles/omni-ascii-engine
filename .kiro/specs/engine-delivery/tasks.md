@@ -1,5 +1,23 @@
 # Continuous delivery tasks
 
+## User model override — 2026-12-04
+
+User explicitly requested the 1x model to reduce usage. Use **auto (1.0x credit multiplier)** for this project's conductor and all existing implementation/review workers. This supersedes the previous mandatory claude-opus-5.5 requirement and the IAM model gate; do not apply the change globally to unrelated projects. Auto is provider routing, not a guaranteed specific model or token reduction. Continue existing worktrees and preserve unfinished edits; no duplicate workers. Prioritize actual implementation and targeted validation, avoid repeated unchanged polling/full-suite reruns. Quality acceptance remains F1–F8/B1–B6; no performance/cost benchmarking. Do not purchase credits or enable overages.
+
+## Model gate after IAM switch — 2026-12-04 18:42 UTC
+
+IAM login is complete and Crew showed 996 credits remaining. However, both its session picker and full Selectable Models list advertise only auto, claude-sonnet-4.5, claude-haiku-4.5, deepseek-3.2, minimax-m2.5, minimax-m2.1, glm-5 and qwen3-coder-next; claude-opus-5.5 is absent. Sending the resume message triggered an unexpected automatic switch from the previous Opus selection to auto. Supervisor stopped that turn after read-only work-ledger/git/resource checks were visible; no completed implementation is claimed. The mandatory Opus instruction has not been relaxed. Do not resume auto or another model without user choosing the change. Account restored is not equivalent to required model available.
+
+## Account restored — 2026-12-04 18:41 UTC
+
+User explicitly requested IAM login and approved Okta. Crew now explicitly runs as Company SSO / IAM Identity Center (not the separate Google CLI account). Live Crew account UI shows KIRO PRO, 4/1000 used, 996 remaining, overage used 0. This supersedes the earlier active-account quota block; the Google kiroween26 grant remains exhausted. No paid upgrade or overage setting changed. Resume the existing conductor/integrator/worktrees on claude-opus-5.5; verify actual new tool execution, not task-board status alone. Existing recovery snapshots and quality gates remain valid.
+
+## Latest status — 2026-12-04 16:42 UTC
+
+Kiro execution is BLOCKED by active account quota (UI: KIRO FREE 50/50, remaining 0), not completed. Do not repeat failed retries or silently change accounts/models. Preserve dirty main and existing worker ownership. Stable origin demo-vq-8 = ee41f6f, delivery/demo-vq-8 = b7d804f, directly verified. R14 merged core7/content10 and dynamic three-language replay; earlier descriptions of core7/content10 as pending are historical. F2 remains FAIL.
+
+Resume existing integrator desktop pose replay, caseb2 framing/turn readability, core8 stability, content12 walking churn/figure quality; then frozen integration, fresh continuous evidence, real input and successor tag. No duplicate workers. Detailed evidence, recovery snapshot and ownership handoff: `docs/reports/engine-delivery/supervisor-2026-12-04-afternoon.md`. Four-hour supervisor remains enabled. Requirement/design contracts unchanged.
+
 Status: implementation/supervision resumed by latest 2026-12-04 user instruction. Automation ACTIVE; independent Codex goal tool still paused, restoration unverified. Current N1–N5 supersedes stale operational states below. Midday initial main 45a4d71, stable demo-vq-7 at 77dbb2c verified on origin. New commits actual time.
 
 ## Current queue — after morning review
