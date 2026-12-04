@@ -1,5 +1,9 @@
 # Engine delivery — stable acceptance contract
 
+## Tonight's milestone override — 2026-12-04 evening
+
+User explicitly defers character fine detail to the next stage and permits that compromise in this release. Follow `.kiro/steering/release-validation.md` for the exact frozen-build checks and pending appearance choice. The F1–F8 table below remains the long-term contract; report tonight's release acceptance separately. Do not require reference-level character polish before shipping tonight, or relabel the incomplete long-term F2 as PASS.
+
 User authorization: 2026-12-03. Status: ACTIVE, not achieved.
 Reference Case A: https://www.instagram.com/reel/Df_JH2FhK_G/
 Supplemental reference Case B (user added 2026-12-04): https://www.instagram.com/reel/DggPO0pxGbW/ . The vehicle/following reuse case and its required evidence are defined in `case-b-vehicle-follow.md`; it extends F2/F3/F6/F7, does not replace Case A or lower its visual bar.
