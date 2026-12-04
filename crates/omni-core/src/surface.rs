@@ -77,14 +77,22 @@ pub fn raycast(world: &World, ray: &Ray, t_min: f32, t_max: f32) -> Option<Surfa
 /// windows) do not block, so a light placed inside its glass shines out
 /// while the opaque housing (post, cap) still casts shadows.
 pub fn occluded(world: &World, from: Vec3, to: Vec3, ignore: Option<ObjectId>) -> bool {
-    occluded_with(world, |e| world.visual_bounds(e.id), from, to, ignore)
+    occluded_with(
+        world,
+        |e| world.visual_bounds(e.id),
+        |_| Vec3::ZERO,
+        from,
+        to,
+        ignore,
+    )
 }
 
-/// [`occluded`] with the visual bounds supplied by the caller (the
-/// renderer computes them once per frame).
+/// [`occluded`] with the visual bounds and a per-entity draw shift supplied
+/// by the renderer (bounds computed once per frame and already shifted).
 pub(crate) fn occluded_with(
     world: &World,
     bounds: impl Fn(&Entity) -> Option<Aabb>,
+    shift: impl Fn(&Entity) -> Vec3,
     from: Vec3,
     to: Vec3,
     ignore: Option<ObjectId>,
@@ -107,7 +115,10 @@ pub(crate) fn occluded_with(
             return false;
         }
         match Posed::new(world, e) {
-            Some(posed) => posed.blocks(from, dir, a, b),
+            Some(mut posed) => {
+                posed.shift(shift(e));
+                posed.blocks(from, dir, a, b)
+            }
             None => box_span(e, from, dir).is_some_and(|s| s.t_out > a + CSG_PROBE && s.t_in < b),
         }
     })
@@ -184,10 +195,6 @@ pub(crate) struct Posed<'w> {
     /// Bit `i` set when part `i` is a solid with an emissive material
     /// (lamp glass, lit window): it is drawn but does not block light.
     glass: u64,
-    /// Screen-plane draw offset from [`Posed::shift`]; hits report their
-    /// position without it, so light, shadows and world texture see the
-    /// true surface.
-    offset: Vec3,
 }
 
 /// A boundary along the line where the CSG volume may begin.
@@ -251,7 +258,6 @@ impl<'w> Posed<'w> {
             object: e.id,
             frames,
             glass,
-            offset: Vec3::ZERO,
         })
     }
 
@@ -318,17 +324,45 @@ impl<'w> Posed<'w> {
             })
     }
 
-    /// Whether the asset is rigged (a character).
-    pub(crate) fn is_rigged(&self) -> bool {
-        self.asset.walk().is_some()
+    /// Shading normal for part `i` when it is drawn as a thin part seen
+    /// along `dir`: a bar (longest half extent at least `aspect` times the
+    /// middle one) faces the viewer, perpendicular to its long axis; a
+    /// plate (middle at least `aspect` times the shortest) shows its flat
+    /// side to the viewer. A part a cell or two wide cannot show its round
+    /// shading, and with the exact normal a sample on its curved side
+    /// (normal changing fast across a 0.02-unit bar) flips glyph on 1e-6
+    /// ray rounding. `None` for compact parts.
+    pub(crate) fn thin_normal(&self, i: u16, dir: Vec3, aspect: f32) -> Option<Vec3> {
+        let p = self.asset.parts().get(usize::from(i))?;
+        let f = &self.frames[usize::from(i)];
+        let h = p.shape.half_extents().to_array();
+        let mut order = [0usize, 1, 2];
+        order.sort_by(|&a, &b| h[a].total_cmp(&h[b]));
+        let [lo, mid, hi] = order;
+        let axis = |k: usize| {
+            let mut v = [0.0; 3];
+            v[k] = 1.0;
+            f.rot * Vec3::from_array(v)
+        };
+        let view = -dir;
+        if h[hi] >= aspect * h[mid] {
+            let a = axis(hi);
+            return (view - a * view.dot(a)).try_normalize();
+        }
+        if h[mid] >= aspect * h[lo] {
+            let a = axis(lo);
+            return Some(if a.dot(view) >= 0.0 { a } else { -a });
+        }
+        None
     }
 
-    /// Moves every posed part by `delta` (world units). Visual only.
+    /// Moves every posed part by `delta` (world units) for this render only:
+    /// hits, lighting and the shadows this asset casts all use the moved
+    /// parts. Collision and the world are untouched.
     pub(crate) fn shift(&mut self, delta: Vec3) {
         for f in &mut self.frames[..self.asset.parts().len()] {
             f.pos += delta;
         }
-        self.offset += delta;
     }
 
     /// Whether part `i`'s longest half extent is at least `aspect` times its
@@ -390,11 +424,11 @@ impl<'w> Posed<'w> {
         let i = usize::from(c.part);
         let (part, f) = (&self.asset.parts()[i], &self.frames[i]);
         let pos = origin + dir * c.t;
-        let true_pos = pos - self.offset;
+
         let p_local = f.inv * (pos - f.pos);
         Some(SurfaceHit {
             t: c.t,
-            pos: true_pos,
+            pos,
             normal: (f.rot * c.normal).normalize(),
             object: self.object,
             part: Some(c.part),

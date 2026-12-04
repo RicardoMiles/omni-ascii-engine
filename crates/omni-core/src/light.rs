@@ -115,16 +115,24 @@ impl Ambient {
 /// buried in thicker opaque geometry is fully blocked (emissive parts never
 /// block).
 pub fn irradiance(world: &World, hit: &SurfaceHit) -> Vec3 {
-    irradiance_with(world, |e| world.visual_bounds(e.id), hit)
+    irradiance_with(world, |e| world.visual_bounds(e.id), |_| Vec3::ZERO, hit)
 }
 
-/// [`irradiance`] with visual bounds supplied by the caller (the renderer
-/// computes them once per frame).
+/// Entity → visual bounds, as supplied by the renderer.
+type BoundsFn<'a> = &'a dyn Fn(&crate::world::Entity) -> Option<crate::types::Aabb>;
+/// Entity → draw shift (see `crate::surface::Posed::shift`).
+type ShiftFn<'a> = &'a dyn Fn(&crate::world::Entity) -> Vec3;
+
+/// [`irradiance`] with visual bounds and per-entity draw shifts supplied
+/// by the renderer, so the shadows a figure casts follow the figure where
+/// it is drawn.
 pub(crate) fn irradiance_with(
     world: &World,
-    bounds: impl Fn(&crate::world::Entity) -> Option<crate::types::Aabb> + Copy,
+    bounds: impl Fn(&crate::world::Entity) -> Option<crate::types::Aabb>,
+    shift: impl Fn(&crate::world::Entity) -> Vec3,
     hit: &SurfaceHit,
 ) -> Vec3 {
+    let (bounds, shift): (BoundsFn<'_>, ShiftFn<'_>) = (&bounds, &shift);
     let amb = world.ambient();
     let mut total = rgb(amb.color) * amb.intensity;
     for light in world.lights().iter().filter(|l| l.enabled) {
@@ -149,7 +157,7 @@ pub(crate) fn irradiance_with(
         }
         let visible = if light.shadows {
             let start = hit.pos + hit.normal * SHADOW_EPSILON;
-            bulb_visibility(world, bounds, start, light.pos, to / d.max(1e-6))
+            bulb_visibility(world, bounds, shift, start, light.pos, to / d.max(1e-6))
         } else {
             1.0
         };
@@ -172,27 +180,28 @@ pub(crate) fn irradiance_with(
 /// `dir`.
 fn bulb_visibility(
     world: &World,
-    bounds: impl Fn(&crate::world::Entity) -> Option<crate::types::Aabb> + Copy,
+    bounds: BoundsFn<'_>,
+    shift: ShiftFn<'_>,
     start: Vec3,
     centre: Vec3,
     dir: Vec3,
 ) -> f32 {
     let r = LIGHT_BULB_RADIUS;
     if (centre - start).length() <= r * 2.0 {
-        return if occluded_with(world, bounds, start, centre, None) {
+        return if occluded_with(world, bounds, shift, start, centre, None) {
             0.0
         } else {
             1.0
         };
     }
-    if !occluded_with(world, bounds, start, centre - dir * r, None) {
+    if !occluded_with(world, bounds, shift, start, centre - dir * r, None) {
         return 1.0;
     }
     let u = dir.any_orthonormal_vector();
     let v = dir.cross(u);
     let seen = [u, -u, v, -v]
         .iter()
-        .filter(|&&o| !occluded_with(world, bounds, start, centre + o * r, None))
+        .filter(|&&o| !occluded_with(world, bounds, shift, start, centre + o * r, None))
         .count();
     seen as f32 / 4.0
 }

@@ -150,6 +150,93 @@ fn a_rigged_figure_moving_sub_cell_steps_by_whole_cells_without_reshuffling() {
     }
 }
 
+/// [`figure_world`] lit by a low warm lamp beside the figure, so the
+/// figure throws a long shadow across the floor.
+fn lit_figure_world(at: Vec3) -> World {
+    let mut w = figure_world(at);
+    w.set_ambient(Ambient {
+        color: Rgb::new(255, 255, 255),
+        intensity: 0.1,
+    })
+    .unwrap();
+    w.add_light(omni_core::PointLight {
+        pos: Vec3::new(-1.2, 1.4, 1.0),
+        color: Rgb::new(255, 176, 96),
+        intensity: 2.0,
+        radius: 8.0,
+        shadows: true,
+        enabled: true,
+    })
+    .unwrap();
+    w
+}
+
+#[test]
+fn a_snapped_figure_keeps_its_shadow_and_light_with_it() {
+    // The figure walks 0.1 cell per frame. While its drawn body holds
+    // still (between whole-cell steps), the whole frame must hold still
+    // too: its shadow on the floor and the light on its coat are computed
+    // from where it is drawn, not from its sub-cell true position (R8-1).
+    // On a step frame the body moves; the shadow must move with it, so the
+    // floor cells that change all lie near the figure.
+    let cam = Camera::new(camera_at(Vec3::new(0.0, 0.0, 0.8), 20.0)).unwrap();
+    let grid = GridSize::new(80, 40);
+    let right = cam.basis().right;
+    let figure = ObjectId(1);
+    let frame_at = |cells: f32| {
+        let mut f = CharacterFrame::new(grid).unwrap();
+        render(
+            &lit_figure_world(right * (cells / 20.0)),
+            &cam,
+            bg(),
+            &mut f,
+        );
+        f
+    };
+    // The shadow exists: some floor cells are darker than the lit floor
+    // far from the figure.
+    let first = frame_at(0.0);
+    let floor_fg: Vec<u8> = first
+        .cells()
+        .iter()
+        .filter(|c| c.object == Some(ObjectId(0)))
+        .map(|c| c.fg.r)
+        .collect();
+    let (lo, hi) = (
+        *floor_fg.iter().min().unwrap(),
+        *floor_fg.iter().max().unwrap(),
+    );
+    assert!(hi > lo + 40, "no visible shadow: floor fg.r {lo}..{hi}");
+    let (mut held, mut steps) = (0, 0);
+    let mut prev = first;
+    for k in 1..30 {
+        let f = frame_at(k as f32 * 0.1);
+        let body_moved = prev
+            .cells()
+            .iter()
+            .zip(f.cells())
+            .any(|(a, b)| (a.object == Some(figure)) != (b.object == Some(figure)));
+        // Everything shown (glyph, colours, object); depth carries 1e-7
+        // rounding of the snap and is not shown.
+        let shown = |c: &Cell| (c.glyph, c.fg, c.bg, c.object);
+        let changed: Vec<usize> = (0..f.cells().len())
+            .filter(|&i| shown(&prev.cells()[i]) != shown(&f.cells()[i]))
+            .collect();
+        if body_moved {
+            steps += 1;
+        } else {
+            held += 1;
+            assert!(
+                changed.is_empty(),
+                "step {k}: body held still but {} cells changed (shadow or light drifted)",
+                changed.len()
+            );
+        }
+        prev = f;
+    }
+    assert!(held >= 15 && steps >= 2, "held {held}, steps {steps}");
+}
+
 #[test]
 fn a_compact_part_is_not_dilated_like_a_thin_bar() {
     // A 0.16 × 0.4 box (a lantern, not elongated: 2.5 : 1) seen from above

@@ -99,9 +99,14 @@ pub fn render(
         let Some(material) = world.material(entity.material) else {
             continue;
         };
-        let posed = posed_on_screen(world, camera, entity);
+        let shift = if any_visual {
+            draw_shift(world, camera, entity)
+        } else {
+            Vec3::ZERO
+        };
+        let posed = posed_shifted(world, entity, shift);
         let bounds = match posed {
-            Some(_) => world.visual_bounds(entity.id),
+            Some(_) => shifted_bounds(world, entity.id, shift),
             None => Some(entity.aabb),
         };
         let Some((cols, rows)) = bounds.and_then(|b| covered_cells(camera, &b, grid)) else {
@@ -162,36 +167,65 @@ pub fn render(
     stats
 }
 
-/// An entity's posed visual as drawn by this camera. Rigged assets
-/// (characters) are moved, in the screen plane only, so their anchor lands
-/// on a cell centre: a figure walking a fraction of a cell per frame then
-/// steps by whole cells, and its coat, limbs and held props keep the same
-/// glyphs between steps instead of resampling every frame (texture boil).
-/// The shift is at most half a cell along the camera's right and up axes,
-/// leaves depth unchanged, and never touches collision, the world, or
-/// shadow casting (lights see the true position). Unrigged assets are
-/// static scenery and are drawn where they are.
-fn posed_on_screen<'w>(
+/// Draw shift of an entity for this camera. Rigged assets (characters) move
+/// so their anchor lands on a cell centre: a figure walking a fraction of a
+/// cell per frame steps by whole cells, and its coat, limbs and held props
+/// keep the same glyphs between steps instead of resampling every frame
+/// (texture boil). The shift lies in the ground plane (along camera right
+/// and the horizontal direction that maps to screen up), at most half a
+/// cell on screen each way, so the figure stays on its floor. Everything
+/// the render does with the figure uses it: its hits, its lighting and the
+/// shadows it casts, so body and shadow move together. Collision and the
+/// world are untouched. Other entities: zero.
+fn draw_shift(world: &World, camera: &Camera, entity: &crate::world::Entity) -> Vec3 {
+    let rigged = world
+        .visual(entity.id)
+        .and_then(|v| world.visual_asset(v.asset))
+        .is_some_and(|a| a.walk().is_some());
+    let Some(anchor) = world.visual_anchor(entity.id).filter(|_| rigged) else {
+        return Vec3::ZERO;
+    };
+    let (b, d) = (camera.basis(), camera.desc());
+    let rel = anchor - d.target;
+    // Screen offset from the target in cells (column right, row down),
+    // snapped to a fixed one-cell lattice tied to the target, so whole-cell
+    // pans keep the same phase.
+    let sx = rel.dot(b.right) * d.zoom;
+    let sy = -rel.dot(b.up) * d.zoom / d.char_aspect;
+    let snap = |v: f32| (v - 0.5).round() + 0.5 - v;
+    let (dx, dy) = (snap(sx), snap(sy));
+    // Horizontal direction perpendicular to `right` (which is horizontal)
+    // facing screen up; at a near-horizon pitch it barely moves the screen,
+    // so fall back to `up` there.
+    let h = Vec3::new(-b.right.y, b.right.x, 0.0);
+    let h = if h.dot(b.up) < 0.0 { -h } else { h };
+    let along_up = if h.dot(b.up) >= 0.2 {
+        h / h.dot(b.up)
+    } else {
+        b.up
+    };
+    b.right * (dx / d.zoom) - along_up * (dy * d.char_aspect / d.zoom)
+}
+
+/// An entity's posed visual moved by `shift` (see [`draw_shift`]).
+fn posed_shifted<'w>(
     world: &'w World,
-    camera: &Camera,
     entity: &crate::world::Entity,
+    shift: Vec3,
 ) -> Option<Posed<'w>> {
     let mut posed = Posed::new(world, entity)?;
-    if posed.is_rigged() {
-        if let Some(anchor) = world.visual_anchor(entity.id) {
-            let (b, d) = (camera.basis(), camera.desc());
-            let rel = anchor - d.target;
-            // Screen offset from the target in cells (column right, row
-            // down), snapped to a fixed one-cell lattice tied to the target,
-            // so whole-cell pans keep the same phase.
-            let sx = rel.dot(b.right) * d.zoom;
-            let sy = -rel.dot(b.up) * d.zoom / d.char_aspect;
-            let snap = |v: f32| (v - 0.5).round() + 0.5 - v;
-            let (dx, dy) = (snap(sx), snap(sy));
-            posed.shift(b.right * (dx / d.zoom) - b.up * (dy * d.char_aspect / d.zoom));
-        }
+    if shift != Vec3::ZERO {
+        posed.shift(shift);
     }
     Some(posed)
+}
+
+/// Visual bounds of `id` moved by `shift`.
+fn shifted_bounds(world: &World, id: crate::types::ObjectId, shift: Vec3) -> Option<Aabb> {
+    world.visual_bounds(id).map(|b| Aabb {
+        min: b.min + shift,
+        max: b.max + shift,
+    })
 }
 
 /// `parts` entry for a cell showing no visual part.
@@ -246,24 +280,33 @@ struct VisualScene<'w> {
     camera: &'w Camera,
     entities: &'w [crate::world::Entity],
     posed: Vec<Option<Posed<'w>>>,
+    /// Visual bounds of every entity, moved by its draw shift.
     bounds: Vec<Option<Aabb>>,
+    /// Draw shift of every entity (see [`draw_shift`]).
+    shifts: Vec<Vec3>,
 }
 
 impl<'w> VisualScene<'w> {
     fn new(world: &'w World, camera: &'w Camera, entities: &'w [crate::world::Entity]) -> Self {
+        let shifts: Vec<Vec3> = world
+            .entities()
+            .iter()
+            .map(|e| draw_shift(world, camera, e))
+            .collect();
         Self {
             world,
             camera,
             entities,
             posed: entities
                 .iter()
-                .map(|e| posed_on_screen(world, camera, e))
+                .map(|e| posed_shifted(world, e, shifts[e.id.index()]))
                 .collect(),
             bounds: world
                 .entities()
                 .iter()
-                .map(|e| world.visual_bounds(e.id))
+                .map(|e| shifted_bounds(world, e.id, shifts[e.id.index()]))
                 .collect(),
+            shifts,
         }
     }
 
@@ -316,6 +359,7 @@ impl<'w> VisualScene<'w> {
         let light = irradiance_with(
             world,
             |e| self.bounds.get(e.id.index()).copied().flatten(),
+            |e| self.shifts.get(e.id.index()).copied().unwrap_or(Vec3::ZERO),
             hit,
         );
         mat.shade_filtered(hit, light, cell_footprint(self.camera))
@@ -527,8 +571,21 @@ fn coverage_pass(
                     ..background
                 };
             }
-            Some(hit) => {
+            Some(mut hit) => {
                 let same_v1 = hit.part.is_none() && cell.object == Some(hit.object);
+                // Thin parts shade with a view-facing normal (see
+                // `Posed::thin_normal`), so their edge glyphs hold on pans.
+                if is_thin(&hit) {
+                    if let Some(n) = scene
+                        .posed
+                        .get(hit.object.index())
+                        .and_then(|p| p.as_ref())
+                        .zip(hit.part)
+                        .and_then(|(p, i)| p.thin_normal(i, rays.dir, THIN_ASPECT))
+                    {
+                        hit.normal = n;
+                    }
+                }
                 if !same_v1 {
                     (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background);
                 }

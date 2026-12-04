@@ -504,6 +504,150 @@ fn one_row_pan_shifts_world_ground_texture_by_exactly_one_row() {
 }
 
 #[test]
+fn one_row_pan_keeps_thin_post_edges_steady() {
+    // A lamp post with a cage of thin iron bars (radius 0.02) beside its
+    // light, built like the R8 review case (lantern-lane west lamp, same
+    // parts, light, camera and grid), seen through 30 successive dy = +1
+    // pans. A bar's edge cell must keep its glyph: before the fix its
+    // curved-side normal turned with 1e-6 ray rounding and flipped `!` <->
+    // `|` (R8-7: 3 flips in 30 pans on this post).
+    let mut w = world();
+    let iron = w
+        .add_surface_material(omni_core::ProcMaterial {
+            ramp: b".:!|I".to_vec(),
+            dark: Rgb::new(0x0a, 0x0c, 0x12),
+            lit: Rgb::new(0x6a, 0x70, 0x80),
+            bg: Rgb::new(0x0f, 0x10, 0x13),
+            pattern: Pattern::Noise,
+            feature: 0.2,
+            variation: 0.3,
+            seed: 31,
+            anchor: Anchor::Object,
+            emissive: 0.0,
+        })
+        .unwrap();
+    let glass = w
+        .add_surface_material(omni_core::ProcMaterial {
+            emissive: 1.0,
+            ..flat(b'0')
+        })
+        .unwrap();
+    // Flat ground: this test is about the post; ground texture on one-row
+    // pans has its own test above.
+    let ground = w.add_surface_material(flat(b'.')).unwrap();
+    visual_entity(
+        &mut w,
+        Vec3::new(-20.0, -20.0, -0.5),
+        Vec3::new(20.0, 20.0, 0.0),
+        vec![solid(
+            Shape::Box {
+                half: Vec3::new(20.0, 20.0, 0.25),
+            },
+            ground,
+            Vec3::new(0.0, 0.0, 0.25),
+        )],
+    );
+    let cyl = |radius, half_height| Shape::Cylinder {
+        radius,
+        half_height,
+    };
+    let post = vec![
+        solid(cyl(0.18, 0.12), iron, Vec3::new(0.0, 0.0, 0.12)),
+        solid(cyl(0.05, 1.2), iron, Vec3::new(0.0, 0.0, 1.4)),
+        solid(cyl(0.09, 0.05), iron, Vec3::new(0.0, 0.0, 2.2)),
+        solid(
+            Shape::Box {
+                half: Vec3::new(0.17, 0.17, 0.02),
+            },
+            iron,
+            Vec3::new(0.0, 0.0, 2.27),
+        ),
+        solid(
+            Shape::Box {
+                half: Vec3::new(0.13, 0.13, 0.24),
+            },
+            glass,
+            Vec3::new(0.0, 0.0, 2.52),
+        ),
+        solid(cyl(0.02, 0.25), iron, Vec3::new(-0.15, -0.15, 2.52)),
+        solid(cyl(0.02, 0.25), iron, Vec3::new(0.15, -0.15, 2.52)),
+        solid(cyl(0.02, 0.25), iron, Vec3::new(-0.15, 0.15, 2.52)),
+        solid(
+            Shape::Cone {
+                radius: 0.24,
+                half_height: 0.13,
+            },
+            iron,
+            Vec3::new(0.0, 0.0, 2.9),
+        ),
+    ];
+    visual_entity(
+        &mut w,
+        Vec3::new(2.22, 4.22, 0.0),
+        Vec3::new(2.58, 4.58, 3.1),
+        post,
+    );
+    w.add_light(PointLight {
+        pos: Vec3::new(2.54, 4.26, 2.2),
+        color: Rgb::new(0xff, 0xb0, 0x60),
+        intensity: 1.4,
+        radius: 5.0,
+        shadows: true,
+        enabled: true,
+    })
+    .unwrap();
+    w.add_light(PointLight {
+        pos: Vec3::new(-14.0, -6.0, 26.0),
+        color: Rgb::new(0x8a, 0xa4, 0xff),
+        intensity: 0.95,
+        radius: 70.0,
+        shadows: true,
+        enabled: true,
+    })
+    .unwrap();
+    w.set_ambient(Ambient {
+        color: Rgb::new(0x4e, 0x66, 0xb4),
+        intensity: 0.24,
+    })
+    .unwrap();
+    let grid = GridSize::new(240, 96);
+    for zoom in [17.5, 20.0, 23.0] {
+        let mut cam = Camera::new(camera_at(Vec3::new(6.8, 7.5, 2.45), zoom)).unwrap();
+        if zoom != 17.5 {
+            // Other zooms: near the post, off its axis. (Exactly on it, the
+            // pole's edges fall on the cell-boundary sample column, where
+            // any point sample is decided by 1e-7 rounding: a coverage
+            // edge case, not the shading flip this test is about.)
+            cam = Camera::new(camera_at(Vec3::new(2.4137, 4.3871, 2.0), zoom)).unwrap();
+        }
+        let mut prev = frame_of(&w, &cam, grid);
+        let mut worst = 0;
+        for _ in 0..30 {
+            cam.pan(0.0, 1.0);
+            let next = frame_of(&w, &cam, grid);
+            // Glyph and object exact. Colour is not compared here: a cell
+            // right under a bulb whose rim samples graze a bar can move one
+            // or two 8-bit steps in a saturated channel, with the same glyph.
+            let size = prev.size();
+            let changed = (0..size.height - 1)
+                .flat_map(|r| (0..size.width).map(move |c| (c, r)))
+                .filter(|&(c, r)| {
+                    let a = prev.cell(c, r + 1).unwrap();
+                    let b = next.cell(c, r).unwrap();
+                    a.object.is_some() && (a.glyph, a.object) != (b.glyph, b.object)
+                })
+                .count();
+            worst = worst.max(changed);
+            prev = next;
+        }
+        assert_eq!(
+            worst, 0,
+            "zoom {zoom}: up to {worst} glyphs changed after a one-row pan"
+        );
+    }
+}
+
+#[test]
 fn one_cell_pan_shifts_the_texture_by_exactly_one_cell() {
     for anchor in [Anchor::World, Anchor::Object] {
         let w = swim_world(anchor);
