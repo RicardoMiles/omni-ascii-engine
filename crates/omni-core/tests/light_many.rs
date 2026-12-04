@@ -243,6 +243,9 @@ fn a_moving_light_changes_only_its_own_share() {
     }
 }
 
+const MAX_STEP_LUMA: f32 = 6.0;
+const MAX_STEP_JUMPS: usize = 40;
+
 fn frame_of(w: &World, cam: &Camera, grid: GridSize) -> CharacterFrame {
     let mut f = CharacterFrame::new(grid).unwrap();
     let stats = render(
@@ -257,9 +260,23 @@ fn frame_of(w: &World, cam: &Camera, grid: GridSize) -> CharacterFrame {
 
 #[test]
 fn many_moving_lights_render_deterministically_and_stay_continuous_under_pan() {
+    // Unshadowed: a light sweeping behind the wall would otherwise move
+    // whole shadows between steps and hide pops in that noise.
+    // All 16 sit close together, so most lit cells have more than 8 lights
+    // of similar strength and a moving one keeps changing the ranking.
+    let lamp = |k: usize| {
+        let a = k as f32 * 2.399;
+        PointLight {
+            pos: Vec3::new(1.5 * a.cos(), 1.5 * a.sin(), 1.5),
+            intensity: 0.25 + 0.02 * k as f32,
+            radius: 8.0,
+            shadows: false,
+            ..spread_light(k)
+        }
+    };
     let mut w = walled();
     for k in 0..16 {
-        w.add_light(spread_light(k)).unwrap();
+        w.add_light(lamp(k)).unwrap();
     }
     let grid = GridSize::new(100, 50);
     let mut cam = Camera::new(camera_at(Vec3::new(0.0, 0.0, 0.5), 16.0)).unwrap();
@@ -268,9 +285,9 @@ fn many_moving_lights_render_deterministically_and_stay_continuous_under_pan() {
         (0..30)
             .map(|step| {
                 for k in 0..4 {
-                    let mut l = spread_light(k);
+                    let mut l = lamp(k);
                     let t = step as f32 * 0.1 + k as f32;
-                    l.pos = Vec3::new(3.0 * t.cos(), 3.0 * t.sin(), 1.2);
+                    l.pos = Vec3::new(2.5 * t.cos(), 2.5 * t.sin(), 1.5);
                     w.set_light(LightId(k as u16), l).unwrap();
                 }
                 frame_of(w, &cam, grid)
@@ -280,6 +297,27 @@ fn many_moving_lights_render_deterministically_and_stay_continuous_under_pan() {
     let a = run(&mut w);
     let b = run(&mut w);
     assert!(a.iter().zip(&b).all(|(x, y)| x.cells() == y.cells()));
+    // Pop guard (R14-8; fails with MAX_LIGHTS_PER_HIT = 8: 27 vs up to 69
+    // cells per step). The lights move 0.1 rad per step, so between two
+    // frames only cells near a moving light may change much. A light
+    // entering or leaving a per-hit cut would jump a whole lit area.
+    let luma = |c: &Cell| {
+        0.2126 * f32::from(c.fg.r) + 0.7152 * f32::from(c.fg.g) + 0.0722 * f32::from(c.fg.b)
+    };
+    let jumps: Vec<usize> = a
+        .windows(2)
+        .map(|p| {
+            p[0].cells()
+                .iter()
+                .zip(p[1].cells())
+                .filter(|(x, y)| (luma(x) - luma(y)).abs() > MAX_STEP_LUMA)
+                .count()
+        })
+        .collect();
+    assert!(
+        jumps.iter().all(|&n| n <= MAX_STEP_JUMPS),
+        "luma jumps per step {jumps:?}"
+    );
     // Pan by whole cells: the image shifts by that many cells, with no
     // lighting change on the cells seen in both frames.
     let before = frame_of(&w, &cam, grid);

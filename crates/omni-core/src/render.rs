@@ -248,10 +248,14 @@ const NO_PART: u16 = u16::MAX;
 const THIN_CELLS: f32 = 3.0;
 /// Elongation (longest / shortest half extent) that makes a part thin.
 const THIN_ASPECT: f32 = 3.0;
-/// Grid samples a thin part needs to win a cell: 2 of 16. A bar covering one
-/// grid column or row has 4, so any bar at least a quarter cell wide is
-/// always drawn; a lone corner graze (1 sample) is not.
-const THIN_MIN_SAMPLES: usize = 2;
+/// Screen thickness (cells, along a column or row) below which an elongated
+/// part's thinnest dimension makes it a band (see [`thin_owner`]), even
+/// when its projected box is large.
+const BAND_CELLS: f32 = 1.0;
+/// Largest projected box (cells²) a band may have: trims and belts on a
+/// vehicle or a building, not a road or floor slab (whose edge band is
+/// left to edge sampling).
+const BAND_MAX_AREA: f32 = 4096.0;
 
 /// Edge-cell sub-samples (2×2) after the centre sample, as fractions of a
 /// cell (column, row). Fixed, so results are deterministic.
@@ -323,8 +327,24 @@ impl<'w> VisualScene<'w> {
     /// with the same tie rule as [`crate::surface::raycast`]. Adds the
     /// entities tested to `tests`.
     fn nearest(&self, origin: Vec3, dir: Vec3, tests: &mut u64) -> Option<SurfaceHit> {
+        self.nearest_of(0..self.entities.len(), origin, dir, tests)
+    }
+
+    /// [`Self::nearest`] over the entities at `slots` (ascending indices
+    /// into `entities`): the same answer as over every entity whenever the
+    /// others cannot be on the ray.
+    fn nearest_of(
+        &self,
+        slots: impl IntoIterator<Item = usize>,
+        origin: Vec3,
+        dir: Vec3,
+        tests: &mut u64,
+    ) -> Option<SurfaceHit> {
         let mut best: Option<SurfaceHit> = None;
-        for (e, posed) in self.entities.iter().zip(&self.posed) {
+        for (e, posed) in slots
+            .into_iter()
+            .map(|k| (&self.entities[k], &self.posed[k]))
+        {
             let Some(b) = self.bounds[e.id.index()] else {
                 continue;
             };
@@ -362,21 +382,38 @@ impl<'w> VisualScene<'w> {
                 (background.fg, background.bg),
             );
         }
-        let Some(mat) = hit.material.and_then(|m| world.surface_material(m)) else {
-            return (b'?', background.fg, background.bg);
-        };
-        let light = irradiance_with(
-            world,
+        self.shade_lit(hit, self.light(hit), background, edge, marks)
+    }
+
+    /// Light arriving at `hit` (see [`irradiance_with`]).
+    fn light(&self, hit: &SurfaceHit) -> Vec3 {
+        irradiance_with(
+            self.world,
             |e| self.bounds.get(e.id.index()).copied().flatten(),
             |e| self.shifts.get(e.id.index()).copied().unwrap_or(Vec3::ZERO),
             hit,
-        );
-        let local_normal = hit.part.and_then(|i| {
-            self.posed
-                .get(hit.object.index())
-                .and_then(|p| p.as_ref())
-                .and_then(|p| p.local_normal(i, hit.normal))
-        });
+        )
+    }
+
+    /// [`Self::shade`] of a visual-part hit with the light already known.
+    fn shade_lit(
+        &self,
+        hit: &SurfaceHit,
+        light: Vec3,
+        background: Cell,
+        edge: f32,
+        marks: bool,
+    ) -> (u8, Rgb, Rgb) {
+        let world = self.world;
+        let Some(mat) = hit.material.and_then(|m| world.surface_material(m)) else {
+            return (b'?', background.fg, background.bg);
+        };
+        let posed = self.posed.get(hit.object.index()).and_then(|p| p.as_ref());
+        let local_normal = hit
+            .part
+            .zip(posed)
+            .and_then(|(i, p)| p.local_normal(i, hit.normal));
+        let curved_centre = hit.part.zip(posed).and_then(|(i, p)| p.curved_centre(i));
         mat.shade_filtered(
             hit,
             light,
@@ -390,6 +427,7 @@ impl<'w> VisualScene<'w> {
                 marks: marks && !is_rigged(self.world, hit.object),
                 view: self.view,
                 local_normal,
+                curved_centre,
             },
         )
     }
@@ -426,54 +464,168 @@ enum Sampling {
     Thin,
 }
 
-/// The surface a cell shows, from its samples (`samples[0]` = centre, then
-/// the 2×2 or 4×4 grid, top-left first). The centre does not vote.
+/// The surface a cell shows when no thin part owns it (see [`thin_owner`]),
+/// from its samples (`samples[0]` = centre, then the 2×2 or 4×4 grid,
+/// top-left first). The centre does not vote. Samples on a `hidden` part
+/// (a thin part drawn in a neighbouring cell) are left out, unless every
+/// sample is hidden.
 ///
-/// 1. (4×4 only) A thin part (per `is_thin`) covering at least
-///    [`THIN_MIN_SAMPLES`] samples of the top-left 3×3 sub-grid wins (most
-///    samples, then nearest).
-/// 2. Otherwise the object most grid samples see wins (empty counts as one
-///    candidate); ties go to the top-left sample. Votes are per object, not
-///    per part, so a background split between two parts of one building
-///    does not lose to a foreground post covering fewer samples.
+/// The object most grid samples see wins (empty counts as one candidate);
+/// ties go to the top-left sample. Votes are per object, not per part, so
+/// a background split between two parts of one building does not lose to
+/// a foreground post covering fewer samples.
 ///
 /// The representative hit is the winner's centre sample if it has one,
 /// else its first grid sample.
 fn pick(
     samples: &[Option<SurfaceHit>],
-    is_thin: &impl Fn(&SurfaceHit) -> bool,
+    hidden: &impl Fn(&SurfaceHit) -> bool,
 ) -> Option<SurfaceHit> {
     let (centre, grid) = (samples[0], &samples[1..]);
-    let same_part = |a: &SurfaceHit, b: &SurfaceHit| (a.object, a.part) == (b.object, b.part);
+    let all_hidden = grid.iter().all(|s| s.is_some_and(|h| hidden(&h)));
+    let keep = |s: &SurfaceHit| all_hidden || !hidden(s);
     let rep = |same: &dyn Fn(&SurfaceHit) -> bool| {
         centre
-            .filter(|c| same(c))
-            .or_else(|| grid.iter().flatten().find(|s| same(s)).copied())
+            .filter(|c| same(c) && keep(c))
+            .or_else(|| grid.iter().flatten().find(|s| same(s) && keep(s)).copied())
     };
-    if grid.len() == THIN_SAMPLES.len() {
-        let votes = |h: &SurfaceHit| grid.iter().flatten().filter(|s| same_part(s, h)).count();
-        let thin = grid
-            .iter()
-            .flatten()
-            .filter(|s| is_thin(s) && votes(s) >= THIN_MIN_SAMPLES)
-            .max_by(|a, b| votes(a).cmp(&votes(b)).then(b.t.total_cmp(&a.t)));
-        if let Some(t) = thin {
-            return rep(&|s: &SurfaceHit| same_part(s, t));
-        }
-    }
     // Majority by object over the grid; ties go to the top-left sample's
     // object, a fixed corner, so both edges of a part use the same
     // threshold position.
-    let object = |s: &Option<SurfaceHit>| s.map(|h| h.object);
-    let votes = |k: Option<crate::types::ObjectId>| grid.iter().filter(|s| object(s) == k).count();
-    let mut best = object(&grid[0]);
-    for s in &grid[1..] {
-        if votes(object(s)) > votes(best) {
-            best = object(s);
+    let voters: Vec<Option<crate::types::ObjectId>> = grid
+        .iter()
+        .filter(|s| s.is_none_or(|h| keep(&h)))
+        .map(|s| s.map(|h| h.object))
+        .collect();
+    let votes = |k: Option<crate::types::ObjectId>| voters.iter().filter(|&&o| o == k).count();
+    let mut best = *voters.first()?;
+    for &o in &voters[1..] {
+        if votes(o) > votes(best) {
+            best = o;
         }
     }
     let best = best?;
     rep(&|s: &SurfaceHit| s.object == best)
+}
+
+/// Most samples whose light [`face_mix`] averages for one cell.
+const FACE_MIX_SAMPLES: usize = 4;
+
+/// Normals closer than this (cosine) count as one face for [`face_mix`].
+const SAME_FACE_COS: f32 = 0.99;
+
+/// When the cell's grid samples on `rep`'s part show more than one face
+/// (normals differing by more than [`SAME_FACE_COS`]), the hits to average
+/// over: `rep` plus up to [`FACE_MIX_SAMPLES`] − 1 of those samples,
+/// spread evenly in grid order. `None` when the part shows one face here
+/// (the usual case: a cell inside a wall or a roof is unchanged).
+fn face_mix(rep: &SurfaceHit, grid: &[Option<SurfaceHit>]) -> Option<Vec<SurfaceHit>> {
+    rep.part?;
+    let same: Vec<SurfaceHit> = grid
+        .iter()
+        .flatten()
+        .filter(|s| (s.object, s.part) == (rep.object, rep.part))
+        .copied()
+        .collect();
+    if !same
+        .iter()
+        .any(|s| s.normal.dot(rep.normal) < SAME_FACE_COS)
+    {
+        return None;
+    }
+    let stride = same.len().div_ceil(FACE_MIX_SAMPLES - 1).max(1);
+    let mut set = vec![*rep];
+    set.extend(same.iter().step_by(stride).take(FACE_MIX_SAMPLES - 1));
+    Some(set)
+}
+
+/// Offsets (cells) of the probe rays [`thin_owner`] casts through a cell
+/// centre, vertically and horizontally: −1 to +1 in sixths.
+const PROBE: [f32; 13] = {
+    let mut o = [0.0; 13];
+    let mut k = 0;
+    while k < 13 {
+        o[k] = -1.0 + k as f32 / 6.0;
+        k += 1;
+    }
+    o
+};
+
+/// The thin part drawn in cell (`col`, `row`), if any. A thin part is a
+/// line one cell wide at most: along a probe through the cell centre
+/// (vertical, then horizontal) its hits span an interval, and the part owns
+/// the cell when the interval's midpoint falls in this cell (`-0.5 ≤ m <
+/// 0.5`). So each column (row) a bar crosses draws it in exactly one cell:
+/// it never breaks up or doubles as it slides or turns by less than a cell,
+/// whatever its width relative to the sample grid. Nearest owner wins.
+/// Parts whose interval reaches a probe end are wider than this rule
+/// resolves and are left to [`pick`]. Thin parts seen in the cell's
+/// samples that own nothing here go to `losers`: they are drawn in a
+/// neighbour. Deterministic: fixed rays, no state between frames.
+fn thin_owner(
+    scene: &VisualScene<'_>,
+    rays: &CellRays,
+    (col, row): (u16, u16),
+    samples: &[Option<SurfaceHit>],
+    is_thin: &impl Fn(&SurfaceHit) -> bool,
+    (cand, tests): (&[usize], &mut u64),
+    losers: &mut Vec<(crate::types::ObjectId, u16)>,
+) -> Option<SurfaceHit> {
+    let key = |h: &SurfaceHit| (h.object, h.part.unwrap_or(NO_PART));
+    let mut best: Option<SurfaceHit> = None;
+    let mut owners: Vec<(crate::types::ObjectId, u16)> = Vec::new();
+    let mut wide: Vec<(crate::types::ObjectId, u16)> = Vec::new();
+    for vertical in [true, false] {
+        let hits = PROBE.map(|o| {
+            let (dx, dy) = if vertical { (0.0, o) } else { (o, 0.0) };
+            scene.nearest_of(
+                cand.iter().copied(),
+                rays.origin_at(col, row, dx, dy),
+                rays.dir,
+                tests,
+            )
+        });
+        let mut done: Vec<(crate::types::ObjectId, u16)> = Vec::new();
+        for h in hits.iter().flatten().filter(|h| is_thin(h)) {
+            let k = key(h);
+            if done.contains(&k) {
+                continue;
+            }
+            done.push(k);
+            let on = |s: &Option<SurfaceHit>| s.is_some_and(|s| key(&s) == k);
+            let lo = hits.iter().position(on).unwrap_or(0);
+            let hi = hits.iter().rposition(on).unwrap_or(0);
+            if lo == 0 || hi == PROBE.len() - 1 {
+                wide.push(k);
+                continue;
+            }
+            let mid = (PROBE[lo] + PROBE[hi]) * 0.5;
+            if !(-0.5..0.5).contains(&mid) {
+                losers.push(k);
+                continue;
+            }
+            owners.push(k);
+            // Shade at the part's sample nearest the cell centre.
+            let near = (lo..=hi)
+                .filter(|&j| on(&hits[j]))
+                .min_by(|&a, &b| PROBE[a].abs().total_cmp(&PROBE[b].abs()))
+                .and_then(|j| hits[j]);
+            if let Some(n) = near {
+                if best.is_none_or(|b| n.t < b.t) {
+                    best = Some(n);
+                }
+            }
+        }
+    }
+    // Thin parts only in the grid samples (not on the centre lines) are
+    // drawn where their midpoint is, not here.
+    for s in samples.iter().flatten().filter(|s| is_thin(s)) {
+        if !losers.contains(&key(s)) {
+            losers.push(key(s));
+        }
+    }
+    losers.retain(|k| !owners.contains(k) && !wide.contains(k));
+    best
 }
 
 /// Depth break (world units along the view ray) that makes an outline.
@@ -537,7 +689,18 @@ fn coverage_pass(
         for (i, b) in posed.solid_part_boxes() {
             let (lo, hi) = projected(scene.camera, &b, grid);
             let size = hi - lo;
-            if size.x.min(size.y) >= THIN_CELLS || !posed.is_elongated(i, THIN_ASPECT) {
+            // A band: a plate whose thickness spans less than one cell on
+            // screen (a belt line, a trim strip) is thin there too, though
+            // its projected box is large.
+            let band = posed.thin_axis(i).is_some_and(|a| {
+                let (p0, p1) = (
+                    scene.camera.project(Vec3::ZERO, grid),
+                    scene.camera.project(a, grid),
+                );
+                let d = p1 - p0;
+                d.x.abs().max(d.y.abs()) < BAND_CELLS
+            }) && size.x * size.y <= BAND_MAX_AREA;
+            if (size.x.min(size.y) >= THIN_CELLS && !band) || !posed.is_elongated(i, THIN_ASPECT) {
                 continue;
             }
             *slot |= 1 << i;
@@ -615,6 +778,13 @@ fn coverage_pass(
         })
     };
     let cells = frame.cells_mut();
+    let mut losers = Vec::new();
+    let mut cand: Vec<usize> = Vec::new();
+    let rects: Vec<Option<(Vec3, Vec3)>> = scene
+        .entities
+        .iter()
+        .map(|e| scene.bounds[e.id.index()].map(|b| projected(scene.camera, &b, grid)))
+        .collect();
     for i in (0..w * h).filter(|&i| want[i] != Sampling::Centre) {
         if tests > MAX_COVERAGE_TESTS {
             break;
@@ -625,12 +795,49 @@ fn coverage_pass(
             _ => &EDGE_SAMPLES,
         };
         let mut buf: [Option<SurfaceHit>; 1 + THIN_SAMPLES.len()] = [None; 1 + THIN_SAMPLES.len()];
-        buf[0] = scene.nearest(rays.origin(col, row), rays.dir, &mut tests);
+        // Entities whose projected bounds reach this cell's samples and
+        // probes (one cell around it): the others cannot be hit, so
+        // testing only these gives the same hits for fewer tests.
+        let (cf, rf) = (f32::from(col), f32::from(row));
+        cand.clear();
+        cand.extend(rects.iter().enumerate().filter_map(|(k, r)| {
+            r.filter(|(lo, hi)| {
+                lo.x <= cf + 2.0 && hi.x >= cf - 1.0 && lo.y <= rf + 2.0 && hi.y >= rf - 1.0
+            })
+            .map(|_| k)
+        }));
+        buf[0] = scene.nearest_of(
+            cand.iter().copied(),
+            rays.origin(col, row),
+            rays.dir,
+            &mut tests,
+        );
         for (slot, &(dx, dy)) in buf[1..].iter_mut().zip(offsets) {
-            *slot = scene.nearest(rays.origin_at(col, row, dx, dy), rays.dir, &mut tests);
+            *slot = scene.nearest_of(
+                cand.iter().copied(),
+                rays.origin_at(col, row, dx, dy),
+                rays.dir,
+                &mut tests,
+            );
         }
         let samples = &buf[..1 + offsets.len()];
-        let rep = pick(samples, &is_thin);
+        losers.clear();
+        let owner = if want[i] == Sampling::Thin {
+            thin_owner(
+                scene,
+                rays,
+                (col, row),
+                samples,
+                &is_thin,
+                (&cand, &mut tests),
+                &mut losers,
+            )
+        } else {
+            None
+        };
+        let hidden =
+            |s: &SurfaceHit| is_thin(s) && losers.contains(&(s.object, s.part.unwrap_or(NO_PART)));
+        let rep = owner.or_else(|| pick(samples, &hidden));
         let cell = &mut cells[i];
         match rep {
             None => {
@@ -663,7 +870,27 @@ fn coverage_pass(
                     let e = (usize::from(row) + 1) * ew + usize::from(col) + 1;
                     let around = [depths[e - 1], depths[e + 1], depths[e - ew], depths[e + ew]];
                     let edge = silhouette_edge(&samples[1..], around, hit.t);
-                    (cell.glyph, cell.fg, cell.bg) = scene.shade(&hit, background, edge, !thin);
+                    let faces = if thin {
+                        None
+                    } else {
+                        face_mix(&hit, &samples[1..])
+                    };
+                    (cell.glyph, cell.fg, cell.bg) = match faces {
+                        Some(set) => {
+                            // The cell spans several faces of one part
+                            // (a trim's top and end, a curve's turn): light
+                            // and normal are the mean over those faces'
+                            // samples, so a sub-cell face sliding under the
+                            // centre ray does not flip the glyph each step.
+                            let n = set.len() as f32;
+                            let light = set.iter().map(|s| scene.light(s)).sum::<Vec3>() / n;
+                            let normal = set.iter().map(|s| s.normal).sum::<Vec3>();
+                            let mut mixed = hit;
+                            mixed.normal = normal.try_normalize().unwrap_or(hit.normal);
+                            scene.shade_lit(&mixed, light, background, edge, !thin)
+                        }
+                        None => scene.shade(&hit, background, edge, !thin),
+                    };
                 }
                 cell.depth = hit.t;
                 cell.object = Some(hit.object);
