@@ -2,7 +2,7 @@
 
 ## Latest release scope — 2026-12-04 evening
 
-Read `.kiro/steering/release-validation.md` first. User defers character fine detail to the next stage and accepts that limitation in tonight's stable release. Keep the long-term F2 verdict honest; it is not a blocker solely for deferred character polish. Concrete content12 versus content11 appearance choice is pending user reply; continue independent candidate tests. Final-build visual/input/three-language checks remain required. Integrator owns committing this handoff and updating the live checklist.
+Read `.kiro/steering/release-validation.md` first. User defers character fine detail to the next stage and accepts that limitation in tonight's stable release. Keep the long-term F2 verdict honest; it is not a blocker solely for deferred character polish. After viewing same-frame screenshots, user explicitly selected the newer content12 (main 0d078d5); keep it and do not wait for another appearance choice. Final-build visual/input/three-language checks remain required. Integrator owns committing this handoff and updating the live checklist.
 
 ## User model override — 2026-12-04
 
