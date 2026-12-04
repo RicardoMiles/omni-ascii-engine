@@ -119,3 +119,17 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
 - Run: same commands as demo-vq-1 with `git checkout demo-vq-5`.
 - Media: `r9-evidence/README.md`.
 - Status: F2 UNVERIFIED. Performance NOT MEASURED. See `acceptance.md`.
+
+## demo-vq-6 — R11 build (R10 fixes + content5)
+- Tag: `demo-vq-6` (annotated, non-moving; tag object c9dead7) → `c00234cfb772bc277248053c54ea89dfe6324f5c`
+  (author time 2026-12-04 06:51:17 UTC). Tagged 2026-12-04T07:52:08Z (tagger date) after viewing
+  both full stills, all nine named views and all six consecutive tiles. Clearly better than
+  demo-vq-5: larger figures in hill-corner with the second house turned 45° (no eave at the frame
+  edge), the walker's staff beside the coat instead of through it, the dark empty areas in
+  lantern-lane filled by pines, trees, dormers and props, warm lantern flames, and pan residue
+  medians lower (pan x 31, pan y 25.5; demo-vq-5: 35, 36). demo-vq-1..5 unchanged.
+- Adds over demo-vq-5: 9686cf1 (`--light <index|id>` for the binding parity scripts, lamp-off
+  test asserts), content5 45148df as c00234c (assets only).
+- Run: same commands as demo-vq-1 with `git checkout demo-vq-6`.
+- Media: `r11-evidence/README.md`.
+- Status: F2 UNVERIFIED. Performance NOT MEASURED. See `acceptance.md`.

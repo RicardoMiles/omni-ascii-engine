@@ -198,3 +198,19 @@ London; integration continues unattended; no auto-submission; repo stays private
 - 04:43–05:01 (file times) — R9 evidence rendered with `r9-evidence/make_evidence.py`, one run, no errors.
 - 04:45–05:09 — opened both full stills, R7 full-hill-corner, all nine named views and all six consecutive tiles.
 - 05:09:33 (tagger date) — annotated tag `demo-vq-5` (8f7040e) → 16fd8c9. demo-vq-1..4 unchanged.
+
+### R11 (engine-delivery), integrator chat-17 — real UTC times
+- 06:36:06–06:36:42 (commit times) — eb2978a R10 review copied; 9686cf1 `--light <index|id>` in the
+  parity scripts and lamp-off test asserts (R10-5, R10-6); 3b40ec2 R10-4 report fixes and open F2 gaps.
+  Checks at 9686cf1: fmt, clippy OK; 249 passed, 0 failed, 1 ignored; release OK; Python 34 OK.
+- 06:15–06:35 — parity at 9686cf1 incl. `--light` runs (`r11-evidence/bindings-9686cf1/`).
+- 06:52:09 (commit time) — content5 45148df merged as c00234c.
+- 06:56:12–07:17:24 — at c00234c: parity3 identical on six default scenes and three `--light` runs;
+  C++ build.sh 14460 checks, 0 failures in each (`r11-evidence/bindings-c00234c/run.txt`).
+  set_input alone on hill-corner: 503 cells.
+- 07:18:21–07:39:51 — R11 evidence rendered with `r11-evidence/make_evidence.py`, one run, exit 0.
+- 07:40–07:51 — opened both full stills, all nine named views and all six consecutive tiles.
+- 07:47:06 — checks at c00234c: fmt, clippy OK; 249 passed, 0 failed, 1 ignored; release OK;
+  Python 34 OK; v1 courtyard PNG identical.
+- 07:52:08 (tagger date) — annotated tag `demo-vq-6` (c9dead7) → c00234c. demo-vq-1..5 unchanged.
+- 07:54 — F7 coat and thin-part numbers on c00234c with the R10 review scripts (walker entity 60, door lamp 25).

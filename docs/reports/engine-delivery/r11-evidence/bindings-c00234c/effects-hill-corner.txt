@@ -1,0 +1,9 @@
+scene /Users/puhonghan/Desktop/omni-ascii-engine/assets/scenes/hill-corner.json
+steps 60 move [1.0, 0.0, 0.0] pan [4.0, -2.0] zoom 1.5 ids [36] light0 intensity Some(1.05)
+changed cells start -> moved: 1828
+changed cells moved -> lamp-off: 20328
+changed cells lamp-off -> lamp-on: 20328
+changed cells lamp-on -> pan: 23040
+changed cells pan -> zoom: 23040
+changed cells lamp-on -> reset: 0
+changed cells reset -> after-error: 0

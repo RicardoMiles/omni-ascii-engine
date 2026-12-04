@@ -46,6 +46,29 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 
 F2 remains UNVERIFIED until the supervisor compares this build with the reference.
 
+## R11 integrator observations — build c00234c (demo-vq-6), viewed 2026-12-04 07:40–07:51 UTC
+Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r11-evidence/README.md`.
+
+| Dimension | Current build observed | Remaining gap (integrator view) |
+|---|---|---|
+| Silhouette and detail | Lantern-lane: dormers, chimney glow, gable with arched lit windows; pines and trees now fill the former empty sky; bench and crate props. Hill-corner: house-b turned 45° shows a long lit side wall and a lit dormer; tree between the roofs | Lantern-lane roof still the largest plane; arch rings not distinct at the `terrace` zoom |
+| Character | Figures larger (content5: 258/246 cells at hill-corner default); the walker's staff is a bar beside the coat, the red coat is whole (R10-2 addressed); lit face rows; warm held lanterns on the walker and in `square` | Lamplighter's chest block still reads grey in the `lamplighter` view (R10-7 partly addressed); no hands; no warm rim light on figures |
+| Material | Shingle roofs, timber planks, path planks, hedges with flowers, tree `A` fill | Terrace still dim brown |
+| Light | Door lamp pool, lit walls, warm lantern flames, warm squares; content5 luma 62.5 → 77.9 (hill-corner) and 74.4 → 81.8 (lantern-lane) | Figures get no warm rim from nearby lamps (open F2 gap): lantern-lane uses all 8 lights (`MAX_LIGHTS`, `light.rs:18`) and a material-level rim needs core changes (`r11-content/README.md`) |
+| Composition | Dark empty areas much smaller; hill-corner top sky ~5–8 % (R9 ~17 %); no eave at the frame edge (R10-1 addressed) | Hill-corner houses still meet visually at the lower walls behind the square in `houses`; top-left ~15 % dark in `house` |
+| Stability | Pan x / pan y residue median 31 / 25.5 (R9: 35 / 36); no flicker seen in the six tiles; walker body and lantern move together | Walker still moves in whole-cell jumps (9 in 30 frames); mp4 not played; supervisor review needed |
+
+### R10 gaps after content5 (still F2)
+| ID | State at c00234c |
+|---|---|
+| R10-1 | addressed: zoom 15.7, house-b turned, figures 258/246 cells, no eave at the frame edge |
+| R10-2 | addressed: staff at the side hand on both figures |
+| R10-3 | partly: dark areas filled, dormers larger; the roof is still the largest plane |
+| R10-7 | partly: lantern flame warm in `character` and `square`; in the `lamplighter` view the chest block still reads grey |
+| new | no warm rim on figures: lantern-lane is at the 8-light cap (hill-corner uses 7); a material rim needs core work |
+
+F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+
 ## R9 integrator observations — build 16fd8c9 (demo-vq-5), viewed 2026-12-04 04:45–05:09 UTC
 Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r9-evidence/README.md`.
 
@@ -68,7 +91,7 @@ F2 remains UNVERIFIED until the supervisor compares this build with the referenc
 | R10-3 | lantern-lane roof still the largest plane (house 26.9 % of cells); small dormers (~6 cells); empty upper-left in `house`, upper-right in `terrace`, lower-right in zoom frames | lantern-lane layout and house asset |
 | R10-7 | the lamplighter's held lantern reads grey-white, while post lamp heads and the walker's lantern are warm | lamplighter asset lantern material |
 
-Content5 (`wt/vq-content5`) is working these four. F2 stays UNVERIFIED.
+Content5 (`wt/vq-content5`) worked these four; state at c00234c in "R11" above. F2 stays UNVERIFIED.
 
 ## R7 integrator observations — build 19ad5f6 (demo-vq-4), viewed 2026-12-04 03:08–03:10 UTC
 Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r7-evidence/README.md`.
