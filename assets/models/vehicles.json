@@ -1,0 +1,2015 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [
+  {
+   "id": "rover-paint",
+   "ramp": ".:-=",
+   "dark": "#2a1206",
+   "lit": "#f08c30",
+   "bg": "#241507",
+   "pattern": {
+    "type": "rows",
+    "period": 0.16
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 71,
+   "emissive": 0.3
+  },
+  {
+   "id": "rover-hood",
+   "ramp": " .,/",
+   "dark": "#2a1206",
+   "lit": "#f0a048",
+   "bg": "#24180a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.25,
+   "variation": 0.25,
+   "seed": 72,
+   "emissive": 0.3
+  },
+  {
+   "id": "rover-roof",
+   "ramp": ".:+#",
+   "dark": "#1a0c08",
+   "lit": "#9a5c30",
+   "bg": "#170d07",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.25,
+   "variation": 0.3,
+   "seed": 73
+  },
+  {
+   "id": "rover-stripe",
+   "ramp": ".-=",
+   "dark": "#2a2414",
+   "lit": "#f0e4b8",
+   "bg": "#24221b",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.1,
+   "seed": 74
+  },
+  {
+   "id": "pod-paint",
+   "ramp": ".:-=",
+   "dark": "#3a2c14",
+   "lit": "#ffdc98",
+   "bg": "#262116",
+   "pattern": {
+    "type": "rows",
+    "period": 0.16
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 75,
+   "emissive": 0.4
+  },
+  {
+   "id": "pod-lower",
+   "ramp": ".:-=",
+   "dark": "#06140e",
+   "lit": "#5cbc96",
+   "bg": "#0d1c16",
+   "pattern": {
+    "type": "rows",
+    "period": 0.12
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 76,
+   "emissive": 0.12
+  },
+  {
+   "id": "pod-hood",
+   "ramp": " .,/",
+   "dark": "#3a2c14",
+   "lit": "#ffe0a0",
+   "bg": "#262118",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.25,
+   "variation": 0.25,
+   "seed": 77,
+   "emissive": 0.4
+  },
+  {
+   "id": "pod-roof",
+   "ramp": ".:+#",
+   "dark": "#2a2010",
+   "lit": "#e0c488",
+   "bg": "#211d14",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.25,
+   "variation": 0.3,
+   "seed": 78,
+   "emissive": 0.3
+  },
+  {
+   "id": "car-glass",
+   "ramp": " .:|",
+   "dark": "#0a1418",
+   "lit": "#a8dcf0",
+   "bg": "#0a161c",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.1,
+   "variation": 0.5,
+   "seed": 79,
+   "emissive": 0.3
+  },
+  {
+   "id": "tyre",
+   "ramp": ".:oO",
+   "dark": "#18181a",
+   "lit": "#a0a09c",
+   "bg": "#181817",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 80,
+   "emissive": 0.2
+  },
+  {
+   "id": "wheel-arch",
+   "ramp": ".:;=",
+   "dark": "#121214",
+   "lit": "#8a8e98",
+   "bg": "#141516",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.2,
+   "seed": 91,
+   "emissive": 0.1
+  },
+  {
+   "id": "hub",
+   "ramp": ".:*",
+   "dark": "#2a2a28",
+   "lit": "#e8e8e0",
+   "bg": "#222221",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 81,
+   "emissive": 0.2
+  },
+  {
+   "id": "car-trim",
+   "ramp": " .:;",
+   "dark": "#030303",
+   "lit": "#30343a",
+   "bg": "#070708",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.15,
+   "variation": 0.2,
+   "seed": 82
+  },
+  {
+   "id": "chrome",
+   "ramp": "._-=",
+   "dark": "#202226",
+   "lit": "#e0e4ec",
+   "bg": "#212223",
+   "pattern": {
+    "type": "rows",
+    "period": 0.05
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 83
+  },
+  {
+   "id": "grille",
+   "ramp": " .-",
+   "dark": "#020202",
+   "lit": "#7a7c80",
+   "bg": "#121213",
+   "pattern": {
+    "type": "rows",
+    "period": 0.045
+   },
+   "feature": 0.1,
+   "variation": 0.3,
+   "seed": 84
+  },
+  {
+   "id": "headlamp",
+   "ramp": "+*oO",
+   "dark": "#a08020",
+   "lit": "#fff0a0",
+   "bg": "#5a4a10",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.15,
+   "seed": 85,
+   "emissive": 1.0
+  },
+  {
+   "id": "taillamp",
+   "ramp": ".:=",
+   "dark": "#400806",
+   "lit": "#ff4030",
+   "bg": "#300404",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 86,
+   "emissive": 0.8
+  },
+  {
+   "id": "plate",
+   "ramp": ".:=",
+   "dark": "#1a1a14",
+   "lit": "#d8d4b4",
+   "bg": "#201f1b",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 87
+  },
+  {
+   "id": "rack",
+   "ramp": ".:!|",
+   "dark": "#0a0a0c",
+   "lit": "#8a8e98",
+   "bg": "#141516",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 88
+  },
+  {
+   "id": "gravel",
+   "ramp": "  ..,:;=+#",
+   "dark": "#030405",
+   "lit": "#94805a",
+   "bg": "#0e0c09",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.35,
+    "height": 0.25
+   },
+   "feature": 0.15,
+   "variation": 0.5,
+   "seed": 90,
+   "anchor": "world"
+  },
+  {
+   "id": "firefly",
+   "ramp": "'*",
+   "dark": "#606a10",
+   "lit": "#e8ff70",
+   "bg": "#141a04",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 89,
+   "emissive": 1.0
+  }
+ ],
+ "assets": [
+  {
+   "id": "rover",
+   "parts": [
+    {
+     "name": "body",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.9500000000000002,
+       0.98,
+       0.35050000000000003
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      0,
+      0,
+      0.7495
+     ]
+    },
+    {
+     "name": "nose",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.3,
+       0.97,
+       0.37050000000000005
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      1.92,
+      0,
+      0.7495
+     ]
+    },
+    {
+     "name": "tail",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.24,
+       0.97,
+       0.37050000000000005
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      -1.95,
+      0,
+      0.7495
+     ]
+    },
+    {
+     "name": "underbody",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.8000000000000003,
+       0.88,
+       0.08
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      0,
+      0,
+      0.379
+     ]
+    },
+    {
+     "name": "hood",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.9850000000000001,
+       0.94,
+       0.05
+      ]
+     },
+     "surface": "rover-hood",
+     "offset": [
+      1.215,
+      0,
+      1.12
+     ],
+     "rotation_deg": [
+      0,
+      7,
+      0
+     ]
+    },
+    {
+     "name": "belt",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.9000000000000001,
+       1.005,
+       0.025
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      0,
+      0,
+      1.1
+     ]
+    },
+    {
+     "name": "bumper_f",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       1.02,
+       0.09
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      2.24,
+      0,
+      0.519
+     ]
+    },
+    {
+     "name": "bumper_b",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       1.02,
+       0.09
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      -2.22,
+      0,
+      0.519
+     ]
+    },
+    {
+     "name": "plate_f",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.015,
+       0.22,
+       0.06
+      ]
+     },
+     "surface": "plate",
+     "offset": [
+      2.33,
+      0,
+      0.529
+     ]
+    },
+    {
+     "name": "grille",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.4,
+       0.13
+      ]
+     },
+     "surface": "grille",
+     "offset": [
+      2.2,
+      0,
+      0.7995
+     ]
+    },
+    {
+     "name": "tyre0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.42,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      1.43,
+      0.98,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.189,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      1.43,
+      1.13,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.53,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      1.43,
+      1.06,
+      0.48
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "tyre1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.42,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      1.43,
+      -0.98,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.189,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      1.43,
+      -1.13,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.53,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      1.43,
+      -1.06,
+      0.48
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "tyre2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.42,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      -1.43,
+      0.98,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.189,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      -1.43,
+      1.13,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.53,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      -1.43,
+      1.06,
+      0.48
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "tyre3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.42,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      -1.43,
+      -0.98,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.189,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      -1.43,
+      -1.13,
+      0.42
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.53,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      -1.43,
+      -1.06,
+      0.48
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "cabin",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.8910000000000001,
+       0.86,
+       0.33
+      ]
+     },
+     "surface": "car-glass",
+     "offset": [
+      -0.561,
+      0,
+      1.43
+     ]
+    },
+    {
+     "name": "windscreen",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.84,
+       0.37
+      ]
+     },
+     "surface": "car-glass",
+     "offset": [
+      0.43,
+      0,
+      1.41
+     ],
+     "rotation_deg": [
+      0,
+      -28,
+      0
+     ]
+    },
+    {
+     "name": "pillar_b",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.06,
+       0.87,
+       0.33
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      -0.4719,
+      0,
+      1.43
+     ]
+    },
+    {
+     "name": "pillar_c",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.13,
+       0.87,
+       0.33
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      -1.352,
+      0,
+      1.43
+     ]
+    },
+    {
+     "name": "pillar_al",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.05,
+       0.37
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      0.43,
+      0.83,
+      1.41
+     ],
+     "rotation_deg": [
+      0,
+      -28,
+      0
+     ]
+    },
+    {
+     "name": "pillar_ar",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.05,
+       0.37
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      0.43,
+      -0.83,
+      1.41
+     ],
+     "rotation_deg": [
+      0,
+      -28,
+      0
+     ]
+    },
+    {
+     "name": "roof",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.8110000000000002,
+       0.7,
+       0.05
+      ]
+     },
+     "surface": "rover-roof",
+     "offset": [
+      -0.561,
+      0,
+      1.8
+     ]
+    },
+    {
+     "name": "roof_rim",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.8710000000000001,
+       0.75,
+       0.02
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      -0.561,
+      0,
+      1.765
+     ]
+    },
+    {
+     "name": "seam_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.015,
+       0.012,
+       0.35050000000000003
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      -0.5319,
+      0.995,
+      0.7495
+     ]
+    },
+    {
+     "name": "handle_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.015,
+       0.02
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      -0.1719,
+      0.995,
+      0.98
+     ]
+    },
+    {
+     "name": "mirror_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.1,
+       0.06
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      0.38,
+      1.08,
+      1.22
+     ]
+    },
+    {
+     "name": "tail_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.12,
+       0.09
+      ]
+     },
+     "surface": "taillamp",
+     "offset": [
+      -2.2,
+      0.8,
+      0.94
+     ]
+    },
+    {
+     "name": "lamp_rim_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.2,
+       0.11
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      2.2,
+      0.73,
+      0.8195
+     ]
+    },
+    {
+     "name": "lamp_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.16,
+       0.08
+      ]
+     },
+     "surface": "headlamp",
+     "offset": [
+      2.24,
+      0.73,
+      0.8195
+     ]
+    },
+    {
+     "name": "seam_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.015,
+       0.012,
+       0.35050000000000003
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      -0.5319,
+      -0.995,
+      0.7495
+     ]
+    },
+    {
+     "name": "handle_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.015,
+       0.02
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      -0.1719,
+      -0.995,
+      0.98
+     ]
+    },
+    {
+     "name": "mirror_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.1,
+       0.06
+      ]
+     },
+     "surface": "rover-paint",
+     "offset": [
+      0.38,
+      -1.08,
+      1.22
+     ]
+    },
+    {
+     "name": "tail_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.12,
+       0.09
+      ]
+     },
+     "surface": "taillamp",
+     "offset": [
+      -2.2,
+      -0.8,
+      0.94
+     ]
+    },
+    {
+     "name": "lamp_rim_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.2,
+       0.11
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      2.2,
+      -0.73,
+      0.8195
+     ]
+    },
+    {
+     "name": "lamp_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.16,
+       0.08
+      ]
+     },
+     "surface": "headlamp",
+     "offset": [
+      2.24,
+      -0.73,
+      0.8195
+     ]
+    },
+    {
+     "name": "rocker",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.7500000000000002,
+       1.006,
+       0.07
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      0,
+      0,
+      0.479
+     ]
+    },
+    {
+     "name": "stripe",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.85,
+       1.004,
+       0.035
+      ]
+     },
+     "surface": "rover-stripe",
+     "offset": [
+      0,
+      0,
+      0.8095
+     ]
+    },
+    {
+     "name": "rail_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.7710000000000001,
+       0.025,
+       0.025
+      ]
+     },
+     "surface": "rack",
+     "offset": [
+      -0.561,
+      0.66,
+      1.92
+     ]
+    },
+    {
+     "name": "rail_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.7710000000000001,
+       0.025,
+       0.025
+      ]
+     },
+     "surface": "rack",
+     "offset": [
+      -0.561,
+      -0.66,
+      1.92
+     ]
+    },
+    {
+     "name": "bar0",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.025,
+       0.6799999999999999,
+       0.02
+      ]
+     },
+     "surface": "rack",
+     "offset": [
+      -1.2293,
+      0,
+      1.95
+     ]
+    },
+    {
+     "name": "bar1",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.025,
+       0.6799999999999999,
+       0.02
+      ]
+     },
+     "surface": "rack",
+     "offset": [
+      0.1073,
+      0,
+      1.95
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pod",
+   "parts": [
+    {
+     "name": "body",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.4,
+       0.88,
+       0.34450000000000003
+      ]
+     },
+     "surface": "pod-lower",
+     "offset": [
+      0,
+      0,
+      0.7055
+     ]
+    },
+    {
+     "name": "nose",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.3,
+       0.87,
+       0.36450000000000005
+      ]
+     },
+     "surface": "pod-lower",
+     "offset": [
+      1.37,
+      0,
+      0.7055
+     ]
+    },
+    {
+     "name": "tail",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.24,
+       0.87,
+       0.36450000000000005
+      ]
+     },
+     "surface": "pod-lower",
+     "offset": [
+      -1.4,
+      0,
+      0.7055
+     ]
+    },
+    {
+     "name": "underbody",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.25,
+       0.78,
+       0.08
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      0,
+      0,
+      0.341
+     ]
+    },
+    {
+     "name": "hood",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5780000000000001,
+       0.8400000000000001,
+       0.05
+      ]
+     },
+     "surface": "pod-hood",
+     "offset": [
+      1.072,
+      0,
+      1.07
+     ],
+     "rotation_deg": [
+      0,
+      7,
+      0
+     ]
+    },
+    {
+     "name": "belt",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.3499999999999999,
+       0.905,
+       0.025
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      0,
+      0,
+      1.05
+     ]
+    },
+    {
+     "name": "bumper_f",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.92,
+       0.09
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      1.69,
+      0,
+      0.481
+     ]
+    },
+    {
+     "name": "bumper_b",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.92,
+       0.09
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      -1.67,
+      0,
+      0.481
+     ]
+    },
+    {
+     "name": "plate_f",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.015,
+       0.22,
+       0.06
+      ]
+     },
+     "surface": "plate",
+     "offset": [
+      1.78,
+      0,
+      0.491
+     ]
+    },
+    {
+     "name": "grille",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.36000000000000004,
+       0.13
+      ]
+     },
+     "surface": "grille",
+     "offset": [
+      1.65,
+      0,
+      0.7555
+     ]
+    },
+    {
+     "name": "tyre0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.38,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      0.92,
+      0.88,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.171,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      0.92,
+      1.03,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch0",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.49,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      0.92,
+      0.96,
+      0.44
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "tyre1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.38,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      0.92,
+      -0.88,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.171,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      0.92,
+      -1.03,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch1",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.49,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      0.92,
+      -0.96,
+      0.44
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "tyre2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.38,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      -0.92,
+      0.88,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.171,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      -0.92,
+      1.03,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch2",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.49,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      -0.92,
+      0.96,
+      0.44
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "tyre3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.38,
+      "half_height": 0.14
+     },
+     "surface": "tyre",
+     "offset": [
+      -0.92,
+      -0.88,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "hub3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.171,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      -0.92,
+      -1.03,
+      0.38
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "arch3",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.49,
+      "half_height": 0.04
+     },
+     "surface": "wheel-arch",
+     "offset": [
+      -0.92,
+      -0.96,
+      0.44
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "cabin",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.0065,
+       0.76,
+       0.4
+      ]
+     },
+     "surface": "car-glass",
+     "offset": [
+      -0.4125,
+      0,
+      1.45
+     ]
+    },
+    {
+     "name": "windscreen",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.74,
+       0.44
+      ]
+     },
+     "surface": "car-glass",
+     "offset": [
+      0.694,
+      0,
+      1.43
+     ],
+     "rotation_deg": [
+      0,
+      -28,
+      0
+     ]
+    },
+    {
+     "name": "pillar_b",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.06,
+       0.77,
+       0.4
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      -0.3118,
+      0,
+      1.45
+     ]
+    },
+    {
+     "name": "pillar_c",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.13,
+       0.77,
+       0.4
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      -1.319,
+      0,
+      1.45
+     ]
+    },
+    {
+     "name": "pillar_al",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.05,
+       0.44
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      0.694,
+      0.73,
+      1.43
+     ],
+     "rotation_deg": [
+      0,
+      -28,
+      0
+     ]
+    },
+    {
+     "name": "pillar_ar",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.04,
+       0.05,
+       0.44
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      0.694,
+      -0.73,
+      1.43
+     ],
+     "rotation_deg": [
+      0,
+      -28,
+      0
+     ]
+    },
+    {
+     "name": "roof",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.9564999999999999,
+       0.6000000000000001,
+       0.14
+      ]
+     },
+     "surface": "pod-roof",
+     "offset": [
+      -0.4125,
+      0,
+      1.84
+     ]
+    },
+    {
+     "name": "seam_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.015,
+       0.012,
+       0.34450000000000003
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      -0.3718,
+      0.895,
+      0.7055
+     ]
+    },
+    {
+     "name": "handle_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.015,
+       0.02
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      -0.0118,
+      0.895,
+      0.93
+     ]
+    },
+    {
+     "name": "mirror_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.1,
+       0.06
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      0.644,
+      0.98,
+      1.17
+     ]
+    },
+    {
+     "name": "tail_l",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.12,
+       0.09
+      ]
+     },
+     "surface": "taillamp",
+     "offset": [
+      -1.65,
+      0.7,
+      0.89
+     ]
+    },
+    {
+     "name": "lamp_rim_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.16,
+      "half_height": 0.04
+     },
+     "surface": "car-trim",
+     "offset": [
+      1.65,
+      0.63,
+      0.7755
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "name": "lamp_l",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.12,
+      "half_height": 0.03
+     },
+     "surface": "headlamp",
+     "offset": [
+      1.69,
+      0.63,
+      0.7755
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "name": "seam_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.015,
+       0.012,
+       0.34450000000000003
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      -0.3718,
+      -0.895,
+      0.7055
+     ]
+    },
+    {
+     "name": "handle_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.015,
+       0.02
+      ]
+     },
+     "surface": "chrome",
+     "offset": [
+      -0.0118,
+      -0.895,
+      0.93
+     ]
+    },
+    {
+     "name": "mirror_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.1,
+       0.06
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      0.644,
+      -0.98,
+      1.17
+     ]
+    },
+    {
+     "name": "tail_r",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.03,
+       0.12,
+       0.09
+      ]
+     },
+     "surface": "taillamp",
+     "offset": [
+      -1.65,
+      -0.7,
+      0.89
+     ]
+    },
+    {
+     "name": "lamp_rim_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.16,
+      "half_height": 0.04
+     },
+     "surface": "car-trim",
+     "offset": [
+      1.65,
+      -0.63,
+      0.7755
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "name": "lamp_r",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.12,
+      "half_height": 0.03
+     },
+     "surface": "headlamp",
+     "offset": [
+      1.69,
+      -0.63,
+      0.7755
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "name": "rocker",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.2,
+       0.906,
+       0.07
+      ]
+     },
+     "surface": "car-trim",
+     "offset": [
+      0,
+      0,
+      0.441
+     ]
+    },
+    {
+     "name": "upper",
+     "shape": {
+      "type": "box",
+      "half": [
+       1.3499999999999999,
+       0.903,
+       0.15225000000000002
+      ]
+     },
+     "surface": "pod-paint",
+     "offset": [
+      0,
+      0,
+      0.8878
+     ]
+    },
+    {
+     "name": "spare",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.34,
+      "half_height": 0.08
+     },
+     "surface": "tyre",
+     "offset": [
+      -1.73,
+      0,
+      0.9055
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ]
+    },
+    {
+     "name": "spare_hub",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.15,
+      "half_height": 0.02
+     },
+     "surface": "hub",
+     "offset": [
+      -1.82,
+      0,
+      0.9055
+     ],
+     "rotation_deg": [
+      0,
+      90,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "firefly",
+   "parts": [
+    {
+     "name": "glow",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.06,
+       0.06,
+       0.06
+      ]
+     },
+     "surface": "firefly",
+     "offset": [
+      0,
+      0,
+      0.06
+     ]
+    }
+   ]
+  }
+ ]
+}

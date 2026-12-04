@@ -1,0 +1,9 @@
+load assets/scenes/spatial-test.json lights=0 controlled=[4]
+render -> moved tick=60 160x90
+render -> pan tick=60 160x90
+render -> zoom tick=60 160x90
+render -> reset tick=60 160x90
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 160x90
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 5 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/spatial-test/parity3/py

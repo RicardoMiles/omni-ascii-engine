@@ -1,0 +1,9 @@
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-ffi)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.21s
++ clang++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -I/Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/include /Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/examples/scene_example.cpp -L/Users/puhonghan/Desktop/omni-ascii-engine/target/release -lomni_ffi -Wl,-rpath,/Users/puhonghan/Desktop/omni-ascii-engine/target/release -o /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/scene_example
++ clang++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -I/Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/include /Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/tests/test_omni.cpp -L/Users/puhonghan/Desktop/omni-ascii-engine/target/release -lomni_ffi -Wl,-rpath,/Users/puhonghan/Desktop/omni-ascii-engine/target/release -o /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/test_omni
++ clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -I/Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/include /Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/tests/c_smoke.c -L/Users/puhonghan/Desktop/omni-ascii-engine/target/release -lomni_ffi -Wl,-rpath,/Users/puhonghan/Desktop/omni-ascii-engine/target/release -o /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/c_smoke
++ /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/test_omni /Users/puhonghan/Desktop/omni-ascii-engine/assets/scenes/spatial-test.json
+14460 checks, 0 failures
++ /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/c_smoke /Users/puhonghan/Desktop/omni-ascii-engine/assets/scenes/spatial-test.json
+c_smoke: 14490 text bytes, first row:                                         

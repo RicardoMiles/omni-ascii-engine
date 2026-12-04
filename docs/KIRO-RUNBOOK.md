@@ -10,7 +10,7 @@ https://kiro.dev/docs/custom-agents/
 ## Kiro Crew handoff
 创建项目专用会话，把 Project/cwd 设为本目录，再发送 KIRO-KICKOFF.md 的执行要求。先确认 agent 实际读取项目 steering 和 AGENTS.md。Crew 当前 UI 有 Set a goal、Approval mode、Conductor mode；以实际界面可用选项为准，不能把 IDE／CLI 的开关当作 Crew 已开启。
 
-目标模式应以 requirements.md 全部必需项通过／外部阻塞为终点。Conductor 可将任务分到独立会话，主会话负责验收；仅在当前版本支持并且不会丢失 cwd／规则的情况下使用。自动执行不是完成保证：额度、认证、权限和机器休眠仍可阻塞。保留任务状态和证据用于恢复。
+目标模式以 engine-delivery F1–F8 全部必需项有证据为总终点；阶段通过后继续，外部阻塞记录并推进独立工作。Conductor 可将任务分到独立会话，主会话负责验收；仅在当前版本支持并且不会丢失 cwd／规则的情况下使用。自动执行不是完成保证：额度、认证、权限和机器休眠仍可阻塞。保留任务状态和证据用于恢复。
 
 ## Other surfaces (reference, not the selected executor)
 - CLI V3 本地会话：`/autonomous on` 会切到 Default agent 并启用命令 sandbox；保护无法确认则不启动。该模式不运行 declarative workflows。https://kiro.dev/docs/reference/slash-commands/

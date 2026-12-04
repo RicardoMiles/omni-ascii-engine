@@ -1,0 +1,7 @@
+   Compiling omni-core v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-core)
+   Compiling omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-scene)
+   Compiling omni-desktop v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-desktop)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.20s
+/Users/puhonghan/Desktop/omni-ascii-engine/target/macos/Omni ASCII Engine.app: replacing existing signature
+/Users/puhonghan/Desktop/omni-ascii-engine/target/macos/Omni ASCII Engine.app
+bundle id: dev.omni-ascii-engine.desktop

@@ -1,0 +1,41 @@
+Python 3.9.6
+test_null_out_pointers_are_errors (test_engine.BufferTests) ... ok
+test_raw_too_small_buffers_report_size_and_write_nothing (test_engine.BufferTests) ... ok
+test_sizes_and_text_matches_cells (test_engine.BufferTests) ... ok
+test_failed_call_does_not_change_tick (test_engine.CallErrorTests) ... ok
+test_non_finite_camera_and_input (test_engine.CallErrorTests) ... ok
+test_out_of_range_ints_rejected_in_python (test_engine.CallErrorTests) ... ok
+test_unknown_object_and_light (test_engine.CallErrorTests) ... ok
+test_camera_pan_zoom_reset (test_engine.DeterminismAndControlTests) ... ok
+test_light_toggle_changes_frame (test_engine.DeterminismAndControlTests) ... ok
+test_movement_changes_frame (test_engine.DeterminismAndControlTests) ... ok
+test_same_ops_same_frame (test_engine.DeterminismAndControlTests) ... ok
+test_close_twice_and_use_after_close (test_engine.LifetimeTests) ... ok
+test_context_manager_closes_once_even_on_error (test_engine.LifetimeTests) ... ok
+test_repeated_create_render_destroy (test_engine.LifetimeTests) ... ok
+test_unclosed_engine_is_finalized (test_engine.LifetimeTests) ... ok
+test_index_or_id (test_engine.LightChoice) ... ok
+test_empty_path (test_engine.LoadErrorTests) ... ok
+test_invalid_json (test_engine.LoadErrorTests) ... ok
+test_invalid_scene (test_engine.LoadErrorTests) ... ok
+test_invalid_utf8 (test_engine.LoadErrorTests) ... ok
+test_load_json_matches_load_path_for_v1 (test_engine.LoadErrorTests) ... ok
+test_missing_file (test_engine.LoadErrorTests) ... ok
+test_v2_missing_asset_library (test_engine.LoadErrorTests) ... ok
+test_v2_uses_not_resolved_from_json (test_engine.LoadErrorTests) ... ok
+test_example_runs_and_writes_every_frame (test_example.RunSceneExampleTests) ... ok
+test_each_status_maps_to_its_exception (test_native.ErrorMappingTests) ... ok
+test_stdlib_bases (test_native.ErrorMappingTests) ... ok
+test_unknown_status_is_base_error (test_native.ErrorMappingTests) ... ok
+test_cell_layout_matches_abi (test_native.LayoutTests) ... ok
+test_declares_exactly_the_v1_symbols (test_native.LayoutTests) ... ok
+test_abi_version (test_native.LibraryTests) ... ok
+test_engine_cannot_be_constructed_directly (test_native.LibraryTests) ... ok
+test_nul_in_path_rejected_before_call (test_native.LibraryTests) ... ok
+test_status_names (test_native.LibraryTests) ... ok
+test_full_frame_matches_rust (test_parity.RustCliParityTests) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 60.045s
+
+OK

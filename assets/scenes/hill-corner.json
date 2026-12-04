@@ -1,0 +1,1148 @@
+{
+ "schema": "omni-scene",
+ "version": 2,
+ "name": "hill-corner",
+ "seed": 4401,
+ "world": {
+  "min": [
+   -14,
+   -14,
+   -1
+  ],
+  "max": [
+   30,
+   30,
+   10
+  ]
+ },
+ "palette": [
+  "#04050a",
+  "#ffffff"
+ ],
+ "materials": [
+  {
+   "id": "none",
+   "top": {
+    "glyph": "#",
+    "fg": 1,
+    "bg": 0
+   },
+   "side_x": {
+    "glyph": "#",
+    "fg": 1,
+    "bg": 0
+   },
+   "side_y": {
+    "glyph": "#",
+    "fg": 1,
+    "bg": 0
+   }
+  }
+ ],
+ "camera": {
+  "target": [
+   7.85,
+   7.75,
+   2.1
+  ],
+  "yaw_deg": 45,
+  "pitch_deg": 30,
+  "zoom": 16.0,
+  "char_aspect": 2
+ },
+ "frame": {
+  "width": 240,
+  "height": 96,
+  "background": {
+   "glyph": " ",
+   "fg": 0,
+   "bg": 0
+  }
+ },
+ "uses": [
+  "../models/materials.json",
+  "../models/buildings.json",
+  "../models/nature.json",
+  "../models/props.json",
+  "../models/characters.json"
+ ],
+ "assets": [
+  {
+   "id": "ground",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       20,
+       20,
+       0.15
+      ]
+     },
+     "surface": "grass-ground",
+     "offset": [
+      0,
+      0,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "id": "square",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       2.2,
+       0.05
+      ]
+     },
+     "surface": "path-stone",
+     "offset": [
+      0,
+      0,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "square-curb-a",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       0.07,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "square-curb-b",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       0.07,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.8,
+       0.5,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.7,
+       0.4,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-2",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.6,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-3",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.7,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.18,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.22,
+       0.2,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-2",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.16,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  }
+ ],
+ "ambient": {
+  "color": "#56689e",
+  "intensity": 0.42
+ },
+ "lights": [
+  {
+   "id": "moon",
+   "pos": [
+    -14.0,
+    -6.0,
+    26.0
+   ],
+   "color": "#8aa4ff",
+   "intensity": 1.25,
+   "radius": 70.0
+  },
+  {
+   "id": "house-a-win-left",
+   "pos": [
+    4.65,
+    8.45,
+    1.65
+   ],
+   "color": "#ffa850",
+   "intensity": 1.0,
+   "radius": 3.0
+  },
+  {
+   "id": "house-a-win-right",
+   "pos": [
+    7.85,
+    8.45,
+    1.65
+   ],
+   "color": "#ffa850",
+   "intensity": 1.0,
+   "radius": 3.0
+  },
+  {
+   "id": "house-a-win-side",
+   "pos": [
+    2.95,
+    10.85,
+    1.65
+   ],
+   "color": "#ffa850",
+   "intensity": 1.0,
+   "radius": 3.0
+  },
+  {
+   "id": "house-b-win-side",
+   "pos": [
+    10.567,
+    3.767,
+    1.65
+   ],
+   "color": "#ffa850",
+   "intensity": 1.0,
+   "radius": 3.0
+  },
+  {
+   "id": "lamp-square",
+   "pos": [
+    6.34,
+    7.0600000000000005,
+    2.2
+   ],
+   "color": "#ffb060",
+   "intensity": 2.0,
+   "radius": 6.5,
+   "enabled": true
+  },
+  {
+   "id": "lamp-gate",
+   "pos": [
+    6.14,
+    3.06,
+    2.2
+   ],
+   "color": "#ffb060",
+   "intensity": 1.5,
+   "radius": 5.0,
+   "enabled": true
+  },
+  {
+   "id": "fill-0",
+   "pos": [
+    5.0,
+    3.7,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-1",
+   "pos": [
+    7.8,
+    3.8,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-2",
+   "pos": [
+    8.0,
+    7.2,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-3",
+   "pos": [
+    3.6,
+    7.4,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-4",
+   "pos": [
+    4.0,
+    5.3,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  }
+ ],
+ "entities": [
+  {
+   "id": "ground",
+   "material": "none",
+   "min": [
+    -12.5,
+    -12,
+    -0.3
+   ],
+   "max": [
+    27.5,
+    28,
+    0.0
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "ground"
+   }
+  },
+  {
+   "id": "square",
+   "material": "none",
+   "min": [
+    3.5999999999999996,
+    4.0,
+    -0.08
+   ],
+   "max": [
+    9.6,
+    8.4,
+    0.02
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "square"
+   }
+  },
+  {
+   "id": "square-curb-a",
+   "material": "none",
+   "min": [
+    3.5999999999999996,
+    3.8600000000000003,
+    -0.07
+   ],
+   "max": [
+    9.6,
+    4.0,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "square-curb-a"
+   }
+  },
+  {
+   "id": "square-curb-b",
+   "material": "none",
+   "min": [
+    3.5999999999999996,
+    8.4,
+    -0.07
+   ],
+   "max": [
+    9.6,
+    8.540000000000001,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "square-curb-b"
+   }
+  },
+  {
+   "id": "patch-0",
+   "material": "none",
+   "min": [
+    0.8,
+    3.5,
+    -0.045
+   ],
+   "max": [
+    2.4000000000000004,
+    4.5,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-0"
+   }
+  },
+  {
+   "id": "patch-1",
+   "material": "none",
+   "min": [
+    11.3,
+    1.6,
+    -0.045
+   ],
+   "max": [
+    12.7,
+    2.4,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-1"
+   }
+  },
+  {
+   "id": "patch-2",
+   "material": "none",
+   "min": [
+    2.7,
+    10.0,
+    -0.045
+   ],
+   "max": [
+    3.7,
+    11.2,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-2"
+   }
+  },
+  {
+   "id": "patch-3",
+   "material": "none",
+   "min": [
+    13.5,
+    7.3,
+    -0.045
+   ],
+   "max": [
+    14.5,
+    8.7,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-3"
+   }
+  },
+  {
+   "id": "flag-0",
+   "material": "none",
+   "min": [
+    4.3999999999999995,
+    3.42,
+    -0.045
+   ],
+   "max": [
+    4.8,
+    3.7800000000000002,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-0"
+   }
+  },
+  {
+   "id": "flag-1",
+   "material": "none",
+   "min": [
+    6.98,
+    3.6999999999999997,
+    -0.045
+   ],
+   "max": [
+    7.42,
+    4.1,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-1"
+   }
+  },
+  {
+   "id": "flag-2",
+   "material": "none",
+   "min": [
+    2.5999999999999996,
+    6.84,
+    -0.045
+   ],
+   "max": [
+    3.0,
+    7.16,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-2"
+   }
+  },
+  {
+   "id": "house-a",
+   "material": "none",
+   "min": [
+    3.45,
+    8.95,
+    0.0
+   ],
+   "max": [
+    9.05,
+    12.75,
+    3.6
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "steep-house"
+   }
+  },
+  {
+   "id": "house-a-roof",
+   "material": "none",
+   "min": [
+    3.45,
+    8.95,
+    0.0
+   ],
+   "max": [
+    9.05,
+    12.75,
+    3.6
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "steep-house-roof"
+   }
+  },
+  {
+   "id": "house-b",
+   "material": "none",
+   "min": [
+    9.5765,
+    2.7765,
+    0.0
+   ],
+   "max": [
+    16.2235,
+    9.4235,
+    3.6
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "steep-house",
+    "yaw_deg": 45
+   }
+  },
+  {
+   "id": "house-b-roof",
+   "material": "none",
+   "min": [
+    9.5765,
+    2.7765,
+    0.0
+   ],
+   "max": [
+    16.2235,
+    9.4235,
+    3.6
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "steep-house-roof",
+    "yaw_deg": 45
+   }
+  },
+  {
+   "id": "terrace",
+   "material": "none",
+   "min": [
+    0.0,
+    7.1,
+    0.0
+   ],
+   "max": [
+    3.2,
+    9.3,
+    1.65
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "terrace"
+   }
+  },
+  {
+   "id": "lamp-square",
+   "material": "none",
+   "min": [
+    6.02,
+    7.02,
+    0.0
+   ],
+   "max": [
+    6.38,
+    7.38,
+    3.1
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "lamp-post"
+   }
+  },
+  {
+   "id": "lamp-gate",
+   "material": "none",
+   "min": [
+    5.82,
+    3.02,
+    0.0
+   ],
+   "max": [
+    6.18,
+    3.38,
+    3.1
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "lamp-post"
+   }
+  },
+  {
+   "id": "tree",
+   "material": "none",
+   "min": [
+    11.2,
+    11.4,
+    0.0
+   ],
+   "max": [
+    11.6,
+    11.8,
+    2.2
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "broadleaf-tree"
+   }
+  },
+  {
+   "id": "pine-0",
+   "material": "none",
+   "min": [
+    0.65,
+    12.05,
+    0.0
+   ],
+   "max": [
+    0.95,
+    12.35,
+    1.0
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "pine-1",
+   "material": "none",
+   "min": [
+    2.05,
+    12.85,
+    0.0
+   ],
+   "max": [
+    2.35,
+    13.15,
+    1.0
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "pine-2",
+   "material": "none",
+   "min": [
+    17.05,
+    8.85,
+    0.0
+   ],
+   "max": [
+    17.35,
+    9.15,
+    1.0
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "conifer"
+   }
+  },
+  {
+   "id": "bush-0",
+   "material": "none",
+   "min": [
+    2.5,
+    8.0,
+    0.0
+   ],
+   "max": [
+    3.5,
+    8.8,
+    0.7
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "bush"
+   }
+  },
+  {
+   "id": "bush-1",
+   "material": "none",
+   "min": [
+    2.1,
+    4.8,
+    0.0
+   ],
+   "max": [
+    3.1,
+    5.6,
+    0.7
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "bush"
+   }
+  },
+  {
+   "id": "crates",
+   "material": "none",
+   "min": [
+    7.75,
+    2.15,
+    0.0
+   ],
+   "max": [
+    8.65,
+    3.05,
+    1.7
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "crate-stack"
+   }
+  },
+  {
+   "id": "fence-0",
+   "material": "none",
+   "min": [
+    1.4,
+    3.24,
+    0.0
+   ],
+   "max": [
+    3.4,
+    3.36,
+    0.9
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "fence"
+   }
+  },
+  {
+   "id": "fence-1",
+   "material": "none",
+   "min": [
+    3.4,
+    3.24,
+    0.0
+   ],
+   "max": [
+    5.4,
+    3.36,
+    0.9
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "fence"
+   }
+  },
+  {
+   "id": "grass-0",
+   "material": "none",
+   "min": [
+    2.75,
+    6.35,
+    0.0
+   ],
+   "max": [
+    3.25,
+    6.85,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-1",
+   "material": "none",
+   "min": [
+    9.75,
+    1.75,
+    0.0
+   ],
+   "max": [
+    10.25,
+    2.25,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-2",
+   "material": "none",
+   "min": [
+    6.15,
+    3.15,
+    0.0
+   ],
+   "max": [
+    6.65,
+    3.65,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-3",
+   "material": "none",
+   "min": [
+    0.15,
+    5.75,
+    0.0
+   ],
+   "max": [
+    0.65,
+    6.25,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-4",
+   "material": "none",
+   "min": [
+    9.35,
+    10.15,
+    0.0
+   ],
+   "max": [
+    9.85,
+    10.65,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-5",
+   "material": "none",
+   "min": [
+    9.95,
+    3.35,
+    0.0
+   ],
+   "max": [
+    10.45,
+    3.85,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-6",
+   "material": "none",
+   "min": [
+    4.95,
+    8.95,
+    0.0
+   ],
+   "max": [
+    5.45,
+    9.45,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "grass-7",
+   "material": "none",
+   "min": [
+    12.35,
+    9.95,
+    0.0
+   ],
+   "max": [
+    12.85,
+    10.45,
+    0.35
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "grass-clump"
+   }
+  },
+  {
+   "id": "wanderer",
+   "material": "none",
+   "min": [
+    3.6,
+    4.4,
+    0.0
+   ],
+   "max": [
+    4.15,
+    4.95,
+    2.6
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "wanderer"
+   },
+   "motion": {
+    "type": "waypoints",
+    "points": [
+     [
+      3.6,
+      4.4,
+      0.0
+     ],
+     [
+      8.0,
+      4.4,
+      0.0
+     ],
+     [
+      8.0,
+      7.8,
+      0.0
+     ],
+     [
+      4.2,
+      7.8,
+      0.0
+     ]
+    ],
+    "speed": 1.1,
+    "looped": true
+   }
+  },
+  {
+   "id": "lamplighter",
+   "material": "none",
+   "min": [
+    4.625,
+    5.825,
+    0.0
+   ],
+   "max": [
+    5.175,
+    6.375,
+    2.6
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "lamplighter"
+   },
+   "motion": {
+    "type": "controlled",
+    "speed": 1.4
+   }
+  }
+ ]
+}

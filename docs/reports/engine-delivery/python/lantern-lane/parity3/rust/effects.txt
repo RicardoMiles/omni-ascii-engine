@@ -1,0 +1,9 @@
+scene /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/assets/scenes/lantern-lane.json
+steps 60 move [1.0, 0.0, 0.0] pan [4.0, -2.0] zoom 1.5 ids [] light0 intensity Some(1.8)
+changed cells start -> moved: 1900
+changed cells moved -> lamp-off: 2561
+changed cells lamp-off -> lamp-on: 2561
+changed cells lamp-on -> pan: 16320
+changed cells pan -> zoom: 16320
+changed cells lamp-on -> reset: 0
+changed cells reset -> after-error: 0

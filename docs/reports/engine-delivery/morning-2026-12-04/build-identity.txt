@@ -1,0 +1,4 @@
+ca23d687065eefac37ec7016b3f119f1f940b168
+c9603d86019c696ec676384ed8980362097cec2023a88280b638db6bde4601b5  target/release/omni-desktop
+df33f39d91c08e1de60495ff6315c5a63fefa9f5625a611d7e126934b2bee29b  target/macos/Omni ASCII Engine.app/Contents/MacOS/omni-desktop
+ddb37bc0bf51fc4c09a76e9c8b1676f609cdac444e1a03171984cf3cad2631d2  .local/Morning Review.app/Contents/MacOS/omni-desktop

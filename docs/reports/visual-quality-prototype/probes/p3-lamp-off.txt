@@ -1,0 +1,60 @@
+                                         ;;;;ii;;;;;;                                                                   
+                                      ;;;;;;;;;;;;;;;;;;;                                                               
+                                  ;;;;;;;;;;;;;;;;;;;;;;;;;;                                                            
+                               ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;                                                        
+                           ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;:,,,,,:;                                                     
+                        ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;:,,,,,,,:;;;;                                                 
+                    ;;;;;;;;;i;;;;;;;;;;;;;;;;;;;;#;;;;;;:,,,,,,,,;;;;;:::                                              
+                 ;;;;;;;;iiiii;;;;i;;;;;;;;;;;;#%*####;;;,,,x%,,,;;;,,,,,,,,,,                                          
+              ;;;;;;;;;;;;ii;;;;;ii;;;;;;;;;;;;*##*##*;;,=%%%M%,,,,,,,,,,,,,,::;;                                       
+          ;;;;;;;;iiii;;;;;;;;;;;;;;;;;;;;;;;;;**%###x=%%%%%%%x%,,,,,,,,,,,,,,,:;;;;                                    
+       ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;%%%=%%%%%%%x%%x%%%%,,,,,,,,,,,,,,;;;;;;;;                                
+   iii;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;iii=~MMMM%%%x%MMM%%x=%%%::,::::,,,,,,;;;;;;;;;;;                             
+;;ii;;;;;;;;;;;;;;;;;;;;;;;;;;iii;;;;;;;;;;x%%%%MMM%%xxxx%M%xx%%%%%%,,,,,,,,,,,,,;;;oo;;;;;;;ii                         
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;=%%%%%%%xMM%%%xx=xxxxxx%x=%%M,,,,,,,,,,,,8&&&o88&o;;;;;:,,                      
+;iii;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;=%%%%%%%x=%MMMMM%=%%%xxxx=MMMM%%%%,,,,,,,,,,8@@&&8&&8&;ii;:::,,,,,                  
+;;i;;;;;;;;i;;;;;;;;;;;;;;;;;;;;;=%%%%%%%xxxx%%%M%xxx%%%%x~%%%MMMMxx%%%:,,,,,,,o8@@@@@88@&:i:::,,::,,,,,,               
+;;i;;;;;;;;i;;;;;;;;;;;;i;;;;;%%%%M%%%=%%%xxxx=%%xxxxxx%MMM%%%%xxxxxx%x=:::::&o&&&88&&&&&oo;;,,,,,,,,,,,,,;;;           
+;;;;;;ii;;;;;;;;;;;;;;;;;;;x%%x%MM%%%%MM%%x%%MM%%%x=MMM%%MM%xxxxxxx=MMMMM:::&8&&&&@@&&&&8&o&o:,,,,,,,,,,,,;;;;;;        
+;;;;;;;;;;;;;;;;;;;;;;;;;%%%Mx%xxx%%%%%x%xx%%%%%M%%MMMMMx%xxxxxx=M%%MMMM%%,o888@88@@888@@@&&::,,,,,,,,,:::i;;;;;;;;;    
+;;iiiiii;;iii;;;;;;;;;%%xxxx%M%%MxxxxMM%%%xx=MMMMMM%xxxxx%%x=M%%MMM%xx%,,,,o@@@@@8888888@@88:;,,,,,,,,,,,;;;;;;;;;;;;;; 
+;;;iiiiiiii;iiii;;iiiix%MM%=xx%xMM%%x%MMx%%MMMMMM%%%%xxxx=M%MMM%%x%=::::::,,8@@@@8@888@888&&:,,,,,,,,,,,;;;;;;;;;;;;;i;;
+;iiiiiiiiii;;;;;;;;;;,,,,xx%MM%xxxxx%MMMMM%%M%xxxx%%%x~%%MMM%%%%:=:***,,,,,:i&@@@8@@@@88&&o:,,,::,:::::;;;iiii;;;i;;;;;;
+iiiii;;;;;;;;;;;;;;;;;;i;=*#=%%%M%=xx%xMM%xxxx%xxx=%%MM%%%%x%=:=:#+#+*,:,,;iio@@@@8888&8&:,,,,,,,:::;;;;;iiii;;i;;;;i;;;
+;;;;ii;;;;;;;;M#M;;;;;;;;%#%*#+#xxx%%=%x=%%xxxx=MMM%%%%x%===#|]]H##***,:,;;;iii@8888&&8o,,,,,,::::i;;;;;;;;iiiiiiiiiiiii
+;;;;;;;;;;;;;M###Miii;;;;%#**#]#*#*==%%%%=%=MMMMMMM%%%=:=**+|H||:+++=+,,;;;;;;;;;;oo;:,,,,,,,,,,;iii;;;;;;;;;iii;iiii;;;
+ii;;;;;;;;;;M#MMM#M;i;;;;***+*HH]H****#x%MMMMMMM%%==:+**#***|IIII|++**,;;;;;;;;;;;;lll,,,,,;;;;;;;;;;;;;;;;;;;iiiiiiii;i
+;;;;;;;;;;;#########;;;;;#*#=*]H]HH+###+*#=x%%%===**|]##+**+=@@00=:=:=,,;;;;;;;;;;;IIl,;;;;;;;;;;;;iii;;;;;;;;;;;;;;;;;;
+;;;;;iiii;,A^/M#M/AA;;;;;##*#%*==#H%#%%#**+#*:==*=||H]****##+**|+*==:,,,;;;;iiiii;;;;;;;;;iiii;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;i/AAMMMMMMMAA;;;i###+#####+#***%#%+##++++|]HHH***+*****|+i;,,;;;;;;;;;;;;;;;i;;;;;;;;;;;;;;;;;;;;;iiiii;;;;;i;;;
+;;;;;;;iiAMMMMAAAMMMMA;;;;+##*+#+*+###+*%%**#=#*#|HH#H***=###+;|ii,ii;iiii;;;;;iiiiiiii;;;;;;;;;;;;;;;;;;;;iiii;;;;;;;;;
+;;;;;;ii:A//MMMMMMM//Ai;;;;;;;+%%#****###*%%*#+**|]]HH#**#iiiii|i:iiiiiiiiii;;;;;;;;;;;;iii;;;;;;;;;;;ii;;i;;;;;;;;;;;;;
+iiiiiiiMAMMMM#####MM#MAiiii;iiiii**%#+***+***++=+:]iii0oiiiiiii|:i!iiiii!!!!iiiiiiiiiiiiiiiii;;;;;;;;;;;;;;i;;;i;;;;;iii
+iiiiiii,#MMMMMMMMMMMMM#,iiiiiiiiiiii!*###******=*,i00o=o=0=iii;|;iiiii!iiiiiiiiii!!!!iiiiiiiiii;;;;i;;;;iiii;;;i;;;;;;ii
+iiii!iii::###/AAA/###,,iiii;iiiiiiiiii;;+####+*+i=oo==OOO00o000;;;iii;iiiiiiiiiiiiii!!!iiiiiiiiii;;;;;;;iiiiiiiiiiiiiiii
+iiiiiiiiiii,,,,,,,,:i;;iiiiiiiiiiiii;;;;iiiiiiiiiii!i00=oOOOO==oooiiiiii!!iiiiiiii;iiiiiiiiiiiii;;;;;;;;iiiiiiiiiiiiiiii
+i;iiiiiiiiiiiiiii;;;;;;;;iiiiiii!!!!iiiii!!!iiiiiiiiiiii=OoO=oooo=ooooi!!iiiiiiiii;;;iiiiiiiiii;iiiiiiiiiiiiiiiiiii!iiii
+iiiiiiiiiiiii;;;;;;;;;;iiiiiiiiii!!!iiiiiiiiiiiiiiiiiiiiii!!Oooooooo=OOOoiii!iiii;;;;iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+iiiiiiiiii;;;ii;;;;iiiii;;;;;;;;iiiiii;;ii;;iiii!!!iiiiiiiiiiii=-oooOOo00000;iii;;;;;;;;ii!ii!iiiiiiiiiiiiiiiiii!iiii:::
+!!!!!!!ii;;;;;;iiiiiiiiiii;;;;iii!iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii=OOOOOoOOOOO=iii;;;;iiiiiiiiiiiiiiii;iiiiiiiii:;:::::
+iiiiiiii!!iiiii;;;;;i;;;;;;;iiiiiiiiii!iiiii!!iiiiiiiiiii!!iiiiiiiiii;=OOO0Oo0o0OOO;iiiiiiiiiiiiiii;;;iiiiiiii::::;:    
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii!!!!iiiiiiiiiiiiiiiii;;=OOOOOo00000ooiiiiiiiiiiiiiiii!!!:::::::       
+iiii!!iiiiiiiiiiiiiii;;;;;;;;;iiii!!!!iii!!!iiiiiiiiiiiiiiiiiiiiiiiii;;;;;;;i=OOOooOO=00=oiiiii!!!iiiii::::::           
+iiiiiiiiiiiiiiiiiiii;;;;ii;ii!!!!i!!!!!!iiiiiiiiiiiiiiiiiiiiiiii;;;;;;iiiii!!!!i=OOOOo:iiiiiiiiiiii;::;:::              
+iiiiiiiiiiii!!!!iiii;;;;iiiii!iii!!!iiiiiiiiii!!!!!!!!!!iiiiiiiiiiiiiiiiiiiiii!iiiiiii;;iiiiiiii::::::                  
+;;iiiiiiiiiiiiiiiiiiiiiiiiii!!!iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii!!!!!!i!!iiiiiiiiiiiiiiiiiiiiii::::::                     
+;;;;;;ii!!!!!!iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii!!!!iiiiiiiiiii!!iiiiiiiiiiiiiiiiii:::;::                         
+   ;;;;;;!!!!!i!!iiiiiiiiiiiiii!!iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii!!!!!iiiiiiiiiii!iii::::::                            
+      ;;;;;;iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii!!iiiiiiiiiiiiiii!!iiiiiiiiiiiiiiiii::::::                                
+          ;;;;;;iiiiiiiiii!!!i!!!iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii::::::                                   
+             ;;;;;;iiiiiiiiiiiii!iii;iiiiiiiiiiiiiiii;;;;ii!!!iiiiiiiiiiii!:;:;:::                                      
+                ;;;;;;;iiiiiiiiiiiii;;;;iiiiiiiiiiiii!!iiiiiiii!!!!i!!ii:;::;:                                          
+                    ;;;;;;iiii;;;;;;;;iiiiiiiii!iiiiiiiiiiiii!!!iiii;:;::::                                             
+                       ;;;;;;i;iiiiiiiiiiiiiiiii!!!i!!!!iiiiiiiii;;;;:;                                                 
+                           ;;i;;;iiiiiiiiiiiiiiiii!!!ii!!!iii;;:;;:;                                                    
+                              ;;;;;;;iiiiiiiiiiiiiiiiiiiii:::;;;                                                        
+                                  ;;;;;;iiiiiiiiiiiiii;::::::                                                           
+                                     ;;;;i;;iiiiii!::;:::                                                               
+                                         ;;;;;;;:::;:;                                                                  
+                                            ;;;;::                                                                      
+                                                                                                                        

@@ -1,0 +1,15 @@
+lantern-lane e1: pops max 0 median 0.0 frames>0 0/120; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+lantern-lane e2: pops max 0 median 0.0 frames>0 0/60; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+lantern-lane e3: pops max 0 median 0.0 frames>0 0/40; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+hill-corner e1: pops max 0 median 0.0 frames>0 0/120; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+hill-corner e2: pops max 0 median 0.0 frames>0 0/60; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+hill-corner e3: pops max 0 median 0.0 frames>0 0/40; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+lantern-lane-16 e1: pops max 15 median 0.0 frames>0 52/120; luma jumps max 3 frames>0 2; glyphs differing from reference per frame max 19; mean fg luma reference-minus-A 0.06..0.07
+lantern-lane-16 e2: pops max 9 median 3.0 frames>0 55/60; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 30; mean fg luma reference-minus-A 0.06..0.12
+lantern-lane-16 e3: pops max 16 median 16.0 frames>0 40/40; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 18; mean fg luma reference-minus-A 0.06..0.06
+lantern-lane e1: pops max 0 median 0.0 frames>0 0/120; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+lantern-lane e2: pops max 0 median 0.0 frames>0 0/60; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+lantern-lane e3: pops max 0 median 0.0 frames>0 0/40; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+hill-corner e1: pops max 0 median 0.0 frames>0 0/120; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+hill-corner e2: pops max 0 median 0.0 frames>0 0/60; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00
+hill-corner e3: pops max 0 median 0.0 frames>0 0/40; luma jumps max 0 frames>0 0; glyphs differing from reference per frame max 0; mean fg luma reference-minus-A 0.00..0.00

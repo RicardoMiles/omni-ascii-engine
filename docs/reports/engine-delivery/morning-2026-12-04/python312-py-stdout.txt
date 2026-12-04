@@ -1,0 +1,13 @@
+load assets/scenes/lantern-lane.json lights=8 controlled=[]
+render -> moved tick=60 240x96
+render -> lamp-off tick=60 240x96
+render -> lamp-on tick=60 240x96
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x96
+render -> zoom tick=60 240x96
+render -> reset tick=60 240x96
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x96
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to /tmp/omni-morning-parity-py312-serial/py

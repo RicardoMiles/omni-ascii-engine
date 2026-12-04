@@ -1,0 +1,3 @@
+omni-desktop: frame 1 tick 1 (1800x2000 px, scale 2, cell 11x22 at (20,10), 21 tiles, 21 baked) written to docs/reports/visual-quality-prototype/evidence/v6/spatial-test-900x1000-start.png
+omni-desktop: frame 7 tick 7 (1800x2000 px, scale 2, cell 11x22 at (20,10), 21 tiles, 21 baked) written to docs/reports/visual-quality-prototype/evidence/v6/spatial-test-900x1000-panzoom.png
+omni-desktop: frame 10 tick 10 (1800x2000 px, scale 2, cell 11x22 at (20,10), 21 tiles, 21 baked) written to docs/reports/visual-quality-prototype/evidence/v6/spatial-test-900x1000-reset.png

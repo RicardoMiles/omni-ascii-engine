@@ -5,8 +5,9 @@
 
 use crate::collision::overlaps;
 use crate::error::CoreError;
-use crate::types::{Aabb, ObjectId, Vec3};
-use crate::world::{Entity, EntityKind, Motion, Occupancy, World};
+use crate::light::PointLight;
+use crate::types::{Aabb, LightId, ObjectId, Vec3};
+use crate::world::{Entity, EntityKind, EntityPose, Motion, Occupancy, World};
 
 /// The only simulation step length, in seconds (1/60). Ticks are integers.
 pub const FIXED_DT: f32 = 1.0 / 60.0;
@@ -38,6 +39,11 @@ struct MoverState {
     finished: bool,
     /// Normalised input direction of a `Controlled` entity.
     input: Vec3,
+    /// Horizontal distance walked, modulo the stride (drives a rigged
+    /// visual's pose).
+    walked: f32,
+    /// Target pose of a `Driven` entity (none = stand still).
+    target: Option<EntityPose>,
 }
 
 /// Owns a [`World`] and advances it one fixed tick at a time.
@@ -53,6 +59,8 @@ pub struct Simulation {
     state: Vec<MoverState>,
     occupancy: Occupancy,
     scratch: Vec<u32>,
+    /// Entities moved in the current step and their displacement.
+    moved: Vec<(usize, Vec3)>,
 }
 
 impl Simulation {
@@ -72,6 +80,7 @@ impl Simulation {
             state,
             occupancy,
             scratch: Vec::new(),
+            moved: Vec::new(),
         }
     }
 
@@ -90,6 +99,7 @@ impl Simulation {
         if !self.has_movers {
             return;
         }
+        self.turn_driven();
         let bounds = self.world.bounds();
         let entities = self.world.entities_mut();
         for i in 0..entities.len() {
@@ -99,6 +109,22 @@ impl Simulation {
                 Motion::Static => continue,
                 Motion::Linear { velocity } => (*velocity * FIXED_DT, false),
                 Motion::Controlled { speed } => (st.input * (*speed * FIXED_DT), false),
+                Motion::Driven { speed, .. } => {
+                    let Some(target) = st.target else { continue };
+                    let base = Vec3::new(
+                        (min.x + entities[i].aabb.max.x) * 0.5,
+                        (min.y + entities[i].aabb.max.y) * 0.5,
+                        min.z,
+                    );
+                    let delta = target.pos - base;
+                    let dist = delta.length();
+                    let reach = *speed * FIXED_DT;
+                    if dist <= reach {
+                        (delta, false)
+                    } else {
+                        (delta * (reach / dist), false)
+                    }
+                }
                 Motion::Waypoints { points, speed, .. } => {
                     if st.finished {
                         continue;
@@ -157,6 +183,7 @@ impl Simulation {
                 aabb.max[axis] += d;
             }
             if aabb != start {
+                self.moved.push((i, aabb.min - start.min));
                 entities[i].aabb = aabb;
                 if solid {
                     self.occupancy.update(entities[i].id, &aabb);
@@ -176,6 +203,115 @@ impl Simulation {
                 }
             }
         }
+        self.update_poses();
+        self.world.refresh_light_mounts();
+    }
+
+    /// Turns every `Driven` entity toward its target heading by at most
+    /// `turn_rate · FIXED_DT` (shortest arc) and resizes its collision box
+    /// to the turned footprint. A turn whose box would leave the world or
+    /// newly overlap another solid entity is refused for this step.
+    fn turn_driven(&mut self) {
+        let bounds = self.world.bounds();
+        for i in 0..self.world.entities().len() {
+            let e = &self.world.entities()[i];
+            let Motion::Driven { turn_rate, .. } = e.motion else {
+                continue;
+            };
+            let Some(target) = self.state[i].target else {
+                continue;
+            };
+            let id = e.id;
+            let solid = e.kind == EntityKind::Solid;
+            let old = e.aabb;
+            let yaw = self.world.heading(id).unwrap_or(0.0);
+            let diff = wrap_angle(target.yaw - yaw);
+            if diff == 0.0 {
+                continue;
+            }
+            let max = turn_rate * FIXED_DT;
+            let new_yaw = wrap_angle(yaw + diff.clamp(-max, max));
+            let Some(turned) = self.world.turned_box(id, new_yaw) else {
+                continue;
+            };
+            if !bounds.contains(&turned) {
+                continue;
+            }
+            if solid {
+                self.occupancy.query(&turned, &mut self.scratch);
+                let entities = self.world.entities();
+                let hit = self.scratch.iter().any(|&j| {
+                    let o = &entities[j as usize].aabb;
+                    j as usize != i && !overlaps(&old, o) && overlaps(&turned, o)
+                });
+                if hit {
+                    continue;
+                }
+            }
+            self.world.entities_mut()[i].aabb = turned;
+            if solid {
+                self.occupancy.update(id, &turned);
+            }
+            self.world.set_heading(id, new_yaw);
+        }
+    }
+
+    /// Sets the target pose of a `Driven` entity (ADR 0007); it applies from
+    /// the next step and stays until replaced.
+    ///
+    /// # Errors
+    /// [`CoreError::UnknownObject`], [`CoreError::NotDriven`],
+    /// [`CoreError::NonFinite`].
+    pub fn set_pose_target(&mut self, id: ObjectId, target: EntityPose) -> Result<(), CoreError> {
+        let entity = self.world.entity(id).ok_or(CoreError::UnknownObject(id))?;
+        if !matches!(entity.motion, Motion::Driven { .. }) {
+            return Err(CoreError::NotDriven(id));
+        }
+        target.validate()?;
+        self.state[id.index()].target = Some(target);
+        Ok(())
+    }
+
+    /// Current position (bottom centre of the collision box) and heading of
+    /// any entity.
+    pub fn entity_pose(&self, id: ObjectId) -> Option<EntityPose> {
+        self.world.entity_pose(id)
+    }
+
+    /// Walk animation for entities whose visual is rigged: accumulates the
+    /// horizontal distance each moved entity actually travelled this step
+    /// (after collision), evaluates its [`crate::WalkCycle`] at that
+    /// distance and turns it to face the move direction (asset +X forward).
+    /// A purely vertical move keeps the previous facing. Depends only on
+    /// fixed steps, never on wall time or frame count.
+    fn update_poses(&mut self) {
+        for k in 0..self.moved.len() {
+            let (i, delta) = self.moved[k];
+            let id = self.world.entities()[i].id;
+            let Some(inst) = self.world.visual(id) else {
+                continue;
+            };
+            let Some(walk) = self.world.visual_asset(inst.asset).and_then(|a| a.walk()) else {
+                continue;
+            };
+            let step = delta.truncate().length();
+            if step <= f32::EPSILON {
+                continue;
+            }
+            let st = &mut self.state[i];
+            // Kept modulo the stride: the pose is periodic in it, and this
+            // keeps f32 precision over long walks.
+            st.walked = (st.walked + step).rem_euclid(walk.stride);
+            let pose = walk.pose(st.walked);
+            // A driven entity keeps the heading its turn limit gave it.
+            let yaw = if matches!(self.world.entities()[i].motion, Motion::Driven { .. }) {
+                self.world.heading(id).unwrap_or(0.0)
+            } else {
+                delta.y.atan2(delta.x)
+            };
+            self.world.set_pose(id, pose, yaw);
+        }
+        self.moved.clear();
     }
 
     /// Sets the input for a `Controlled` entity; it applies from the next step.
@@ -197,6 +333,14 @@ impl Simulation {
         Ok(())
     }
 
+    /// Replaces light `id` in the simulated world (switch, dim, move).
+    ///
+    /// # Errors
+    /// As [`World::set_light`].
+    pub fn set_light(&mut self, id: LightId, light: PointLight) -> Result<(), CoreError> {
+        self.world.set_light(id, light)
+    }
+
     /// The world being simulated.
     pub fn world(&self) -> &World {
         &self.world
@@ -210,6 +354,17 @@ impl Simulation {
     /// Settings this simulation was created with.
     pub fn config(&self) -> SimConfig {
         self.config
+    }
+}
+
+/// Angle in `(-π, π]`.
+fn wrap_angle(a: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    let w = (a + PI).rem_euclid(TAU) - PI;
+    if w <= -PI {
+        w + TAU
+    } else {
+        w
     }
 }
 

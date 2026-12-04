@@ -1087,6 +1087,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "omni-ffi"
+version = "0.1.0"
+dependencies = [
+ "omni-core",
+ "omni-scene",
+]
+
+[[package]]
 name = "omni-scene"
 version = "0.1.0"
 dependencies = [

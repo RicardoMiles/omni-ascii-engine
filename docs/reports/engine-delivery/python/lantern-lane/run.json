@@ -1,0 +1,136 @@
+{
+  "scene": "assets/scenes/lantern-lane.json",
+  "library": "/Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/target/release/libomni_ffi.dylib",
+  "python": "3.12.8",
+  "platform": "Darwin 25.6.0 arm64",
+  "params": {
+    "steps": 60,
+    "move": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "controlled_ids": [],
+    "pan": [
+      4.0,
+      -2.0
+    ],
+    "zoom": 1.5,
+    "intensity": 1.8
+  },
+  "frames": {
+    "moved": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 5973,
+      "distinct_bg": 570,
+      "distinct_objects": 18
+    },
+    "lamp-off": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 5952,
+      "distinct_bg": 521,
+      "distinct_objects": 18
+    },
+    "lamp-on": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 5973,
+      "distinct_bg": 570,
+      "distinct_objects": 18
+    },
+    "pan": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 6027,
+      "distinct_bg": 573,
+      "distinct_objects": 19
+    },
+    "zoom": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 3957,
+      "distinct_bg": 502,
+      "distinct_objects": 13
+    },
+    "reset": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 5973,
+      "distinct_bg": 570,
+      "distinct_objects": 18
+    },
+    "after-error": {
+      "tick": 60,
+      "size": [
+        240,
+        68
+      ],
+      "cells": 16320,
+      "glyph_non_space": 16320,
+      "with_object": 16320,
+      "finite_depth": 16320,
+      "distinct_fg": 5973,
+      "distinct_bg": 570,
+      "distinct_objects": 18
+    }
+  },
+  "after_error_equals_reset": true,
+  "log": [
+    "load assets/scenes/lantern-lane.json lights=6 controlled=[]",
+    "render -> moved tick=60 240x68",
+    "render -> lamp-off tick=60 240x68",
+    "render -> lamp-on tick=60 240x68",
+    "lamp-off differs from lamp-on: True",
+    "lamp-on equals moved (light restored): True",
+    "render -> pan tick=60 240x68",
+    "render -> zoom tick=60 240x68",
+    "render -> reset tick=60 240x68",
+    "error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)",
+    "render -> after-error tick=60 240x68",
+    "use after close: EngineClosedError ENGINE_CLOSED: engine is closed"
+  ]
+}

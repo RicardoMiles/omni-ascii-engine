@@ -1,17 +1,23 @@
 # Omni ASCII Engine — agent execution agreement
 
 ## Read first
-完整读取 `.kiro/steering/product.md`、`tech.md`、`structure.md`，以及 `.kiro/specs/native-character-prototype/requirements.md` 和 `tasks.md`。Steering 是约束，spec 是本轮终点。用户明确授权 Kiro Crew 在本项目自主实现、测试、修复、分步提交，并创建对应 GitHub 仓库。不得将文档完成等同于引擎完成。
+完整读取 `.kiro/steering/product.md`、`tech.md`、`structure.md`，以及 `.kiro/specs/README.md` 指向的当前规格。当前处于对齐阶段时先读 alignment.md；进入实现后读取该轮 requirements.md、design.md、tasks.md。Steering 是稳定目标和约束，阶段 spec 是里程碑；总终点以 engine-delivery/requirements.md 的 F1–F8 为准。用户明确授权 Kiro Crew 在本项目自主实现、测试、修复、分步提交，并创建对应 GitHub 仓库。不得将文档完成等同于引擎完成。
 
 ## Autonomous work
 - 用户最新指定 Kiro Crew 中的 **claude-opus-5.5**，采用多 agent／多 session 并行。先在准备／编排会话确认理解，再由干净的执行会话读取本项目文件开工；子会话也应选择该模型并继承明确的项目路径与任务约束。模型不可用时明确报告，不默默换模型。
 - 根目录：`/Users/puhonghan/Desktop/omni-ascii-engine`。首个动作检查项目目录、现有文件、Git 状态；不要在 Crew 默认 workspace 中实现项目。
-- 首轮写简短 design.md，把任务变为可执行切片，然后连续实现—测试—修复，直到验收完成或遇到明确外部阻塞。常规算法、库、命名和目录选择可自主决定并记录，无需反复请求用户批准。
+- 在当前轮执行范围已明确后写简短 design.md，把任务变为可执行切片，然后连续实现—测试—修复，阶段验收后立即进入下一工作包，直到总目标 F1–F8 达成；外部阻塞时推进可独立工作并记录证据。常规算法、库、命名和目录选择可自主决定并记录，无需反复请求用户批准。
 - 可用子 agent／子会话并行研究、实现独立模块和审查；主 agent 负责集成和验收。先约定公共类型与文件所有权。不要让多个 agent 同时编辑同一文件或共享 Git index。
 - 需要并行写代码时用独立 git worktree／分支；集成者串行集成并分配正式提交日期。仅主集成者修改主分支。子 agent 不自行创建远端、分配历史日期或推送主分支。
 - 优先成熟库。自研模块应有明确必要性和测试，不允许为赶进度用 ASCII 后处理替换原生字符管线。
 - 任务状态、失败证据和下一步持续写入 tasks.md；遇到上下文压缩可以据此继续。资源／权限阻塞应报告，不能伪装完成；避免同一失败无限重试。
 - 不修改项目外的用户文件或全局工具配置。使用现有认证；不导出密钥，不改变账号权限或采购服务。
+
+## Current iteration and historical instructions
+- 当前轮以 `.kiro/specs/README.md` 为入口；2026-12-03 用户已接受视觉方向，要求文档定稿后通过 Kiro Crew 直接执行当前 visual-quality-prototype。
+- 第一轮规格、handoff、验收与执行记录保留为历史证据，不再充当当前任务队列。不重建已有仓库／workspace，不自动照搬旧 worker 分工。
+- 17 个历史提交日期槽已在第一轮耗尽（见 execution-log.md）。新提交按实际当前时间，不从 11-17 重新起算，不重写已发布历史。
+- 下一轮验收、日志和画面证据存入 `docs/reports/visual-quality-prototype/`，不覆盖第一轮报告。实际启动前以当前 Git／远端状态为准，不把历史远端阻塞当成现状。
 
 ## Git and GitHub bootstrapping
 1. 在这里初始化本地 Git（`git init -b main`），仅在尚无仓库时执行。保留本准备包为第一项真实改动，先审阅后提交。
@@ -36,7 +42,19 @@
 
 ## Validation and delivery
 - 代码改动运行相应测试；阶段完成运行 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`、`cargo build --workspace --release`。发现失败应修复，不能删测试或降低要求来伪装通过。
-- 核心必须有无窗口确定性验证；桌面效果必须运行并实际查看。GUI 无法检验时明确标记未验证。
-- 交付 docs/reports/acceptance.md：每条验收的 PASS/FAIL/BLOCKED、证据路径、命令、实际硬件、限制和后续工作；附可运行入口及两场景截图／字符输出。性能按 release 测量，不凭直觉报告。
-- 完成条件是 requirements.md 的必需项全部有证据。不能以“代码编译成功”替代空间关系／可复用性／性能验证。
-- Rust 原型完成后先交付，C++/Python 绑定和自由旋转留作下阶段，不自主无限扩展。
+- 核心必须有无窗口确定性验证；桌面效果必须运行并实际查看。视觉质量、连续运动和真实输入分别验收。GUI 无法检验时标为 BLOCKED／未验证，不用自动测试或脚本输入冒充实际键鼠体验。
+- 交付当前轮报告目录的 acceptance.md：每条验收的 PASS/FAIL/BLOCKED、证据路径、命令、实际硬件、限制和后续工作；附可运行入口及两场景截图／字符输出。本轮性能标为 NOT MEASURED，不做成本／性能测量，不凭直觉报告效率优势。
+- 阶段完成条件是对应 requirements 有证据；总完成条件是 engine-delivery F1–F8 全部满足。不能以编译成功替代空间关系、视觉质量、可复用性或真实语言调用验证。性能不测量。
+- 用户最新明确把可用 C++/Python 接口与真实示例纳入总范围，均调用同一 Rust 核心。自由旋转 UI、完整游戏仍后置。旧阶段停止条件不阻止后续工作。
+
+## Current round override
+用户明确要求本轮不测成本：不运行 benchmark／profiling／帧率／RSS 采样，不要求性能报告和数值门槛。保留必要测试、release 构建和静态／连续视觉校验，不删除已有正确性测试。按当前 V1–V9 交付，三项能力探针是首个里程碑，不是全部完成条件。
+
+## Continuous delivery override — 2026-12-03 21:16 UTC
+总督工持续目标已开启；每四小时检查仅为兜底，阶段完成立即验收和续派。旧 V1–V9 和三项探针不是总终点。主控沿用 chat-16-1796323599 与现有 workers/worktrees，先核对状态，禁止重复派工。总督工拥有 steering/spec 入口与路线图，主集成者拥有实现设计、公共接口及串行 Git 集成；每次更新明确移交文件所有权。
+当前目标：参考视觉质量 + Rust/C++/Python 同核心实际运行证据，详见 `.kiro/specs/engine-delivery/`。不得降低质量标准、伪造参考观察或以空绑定收工。
+比赛截止 2026-12-04 22:00 Europe/London；尽早记录稳定 commit/tag 与可运行演示/录屏材料入口，开发分支不能破坏唯一交付版本。无自动参赛或公开仓库授权。Go Mode 不等于安全审批授权，审批超时必须如实记录，不能自改 Trust。
+
+## Latest coordination override — 2026-12-04
+用户在 08:00 一次性复核后又明确要求恢复连续总督工、修改 steering 并继续施工；此最新指示覆盖此前停止监督安排。阶段完成立即验收／续派，四小时调度只是兜底。automation omni-ascii 已由协调会话重建，配置核实 ACTIVE、每四小时、目标本总督工会话；不能重复创建或改成一次性。只有用户明确暂停／取消或总目标实际验收完成才停止。Codex 的独立 goal 工具本次仍返回 paused，恢复未核实；不得用本文或 heartbeat ACTIVE 冒充 goal 状态。用户最新指示已撤回停止工作的要求，本轮工作继续。项目总控及子会话 Trust 已获用户明确授权并实际设置，不重复询问、不扩大到无关项目或全局 YOLO。
+用户新增第二参考 Case B（车辆／跟随伙伴），详见 `.kiro/specs/engine-delivery/case-b-vehicle-follow.md`。在当前必要集成／缺陷修复的自然边界纳入工作，不取消已有任务、不重复启动 workers、不破坏 demo-vq-6；保持 Case A 和 Rust/C++/Python 同核总目标。本说明优先于上面的历史调度状态。

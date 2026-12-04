@@ -1,0 +1,11 @@
+FMT_OK
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+CLIPPY_OK
+TESTS passed 249 failed 0 ignored 1
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-ffi)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.07s
+RELEASE_OK
+PY Ran 34 tests in 53.044s
+PY 
+PY OK
+DONE

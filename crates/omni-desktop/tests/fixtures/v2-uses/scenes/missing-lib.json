@@ -1,0 +1,17 @@
+{
+  "schema": "omni-scene",
+  "version": 2,
+  "name": "fixture-v2-missing-lib",
+  "seed": 1,
+  "uses": ["../models/missing-lib.json"],
+  "world": { "min": [0, 0, -1], "max": [12, 12, 6] },
+  "palette": ["#0b0d12", "#3a3f4b"],
+  "materials": [
+    { "id": "ground", "top": { "glyph": ".", "fg": 1, "bg": 0 }, "side_x": { "glyph": ":", "fg": 1, "bg": 0 }, "side_y": { "glyph": ":", "fg": 1, "bg": 0 } }
+  ],
+  "lights": [ { "pos": [6, 6, 3], "color": "#ffb060", "intensity": 3, "radius": 6 } ],
+  "entities": [
+    { "id": "floor", "min": [0, 0, -1], "max": [12, 12, 0], "material": "ground" },
+    { "id": "lantern", "min": [5.4, 5.4, 0], "max": [6.6, 6.6, 2.1], "material": "ground", "visual": { "asset": "lantern" } }
+  ]
+}

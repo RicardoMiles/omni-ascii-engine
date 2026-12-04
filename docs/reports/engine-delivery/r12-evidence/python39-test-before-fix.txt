@@ -1,0 +1,4 @@
+run_scene.py at 42f1eba (before the fix), /usr/bin/python3 Python 3.9.6
+TypeError: write_text() got an unexpected keyword argument 'newline'
+Ran 1 test in 1.051s
+FAILED (failures=1)

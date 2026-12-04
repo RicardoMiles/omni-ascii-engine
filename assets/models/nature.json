@@ -1,0 +1,511 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [],
+ "assets": [
+  {
+   "id": "broadleaf-tree",
+   "parts": [
+    {
+     "name": "trunk",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.17,
+      "half_height": 1.1
+     },
+     "surface": "bark",
+     "offset": [
+      0,
+      0,
+      1.1
+     ]
+    },
+    {
+     "name": "branch",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.07,
+      "half_height": 0.45
+     },
+     "surface": "bark",
+     "offset": [
+      0.28,
+      0,
+      1.9
+     ],
+     "rotation_deg": [
+      0,
+      35,
+      0
+     ]
+    },
+    {
+     "name": "crown",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       1.15,
+       1.05,
+       0.85
+      ]
+     },
+     "surface": "foliage",
+     "offset": [
+      0,
+      0,
+      2.75
+     ]
+    },
+    {
+     "name": "crown_l",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.75,
+       0.7,
+       0.6
+      ]
+     },
+     "surface": "foliage-dark",
+     "offset": [
+      -0.65,
+      0.35,
+      2.35
+     ]
+    },
+    {
+     "name": "crown_r",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.7,
+       0.75,
+       0.6
+      ]
+     },
+     "surface": "foliage",
+     "offset": [
+      0.6,
+      -0.45,
+      2.45
+     ]
+    },
+    {
+     "name": "crown_top",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.6,
+       0.6,
+       0.5
+      ]
+     },
+     "surface": "foliage",
+     "offset": [
+      0.15,
+      0.1,
+      3.45
+     ]
+    },
+    {
+     "name": "notch0",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.35,
+       0.35,
+       0.3
+      ]
+     },
+     "surface": "foliage-dark",
+     "offset": [
+      -0.95,
+      -0.55,
+      2.95
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "notch1",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     "surface": "foliage-dark",
+     "offset": [
+      0.95,
+      0.45,
+      3.0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "notch2",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.28,
+       0.28,
+       0.25
+      ]
+     },
+     "surface": "foliage-dark",
+     "offset": [
+      0.2,
+      -1.0,
+      2.6
+     ],
+     "role": "carve"
+    }
+   ]
+  },
+  {
+   "id": "conifer",
+   "parts": [
+    {
+     "name": "trunk",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.12,
+      "half_height": 0.45
+     },
+     "surface": "bark",
+     "offset": [
+      0,
+      0,
+      0.45
+     ]
+    },
+    {
+     "name": "tier0",
+     "shape": {
+      "type": "cone",
+      "radius": 0.95,
+      "half_height": 0.75
+     },
+     "surface": "foliage",
+     "offset": [
+      0,
+      0,
+      1.3
+     ]
+    },
+    {
+     "name": "tier1",
+     "shape": {
+      "type": "cone",
+      "radius": 0.75,
+      "half_height": 0.65
+     },
+     "surface": "foliage-dark",
+     "offset": [
+      0,
+      0,
+      2.0
+     ]
+    },
+    {
+     "name": "tier2",
+     "shape": {
+      "type": "cone",
+      "radius": 0.5,
+      "half_height": 0.55
+     },
+     "surface": "foliage",
+     "offset": [
+      0,
+      0,
+      2.65
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grass-clump",
+   "parts": [
+    {
+     "name": "blade0",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.11
+     },
+     "surface": "grass-blade",
+     "offset": [
+      0.05,
+      0.0,
+      0.11
+     ],
+     "rotation_deg": [
+      0.0,
+      -18.0,
+      0
+     ]
+    },
+    {
+     "name": "blade1",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.135
+     },
+     "surface": "grass-blade",
+     "offset": [
+      -0.0627,
+      0.0574,
+      0.135
+     ],
+     "rotation_deg": [
+      12.159,
+      13.273,
+      0
+     ]
+    },
+    {
+     "name": "blade2",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.16
+     },
+     "surface": "grass-blade",
+     "offset": [
+      0.0105,
+      -0.1195,
+      0.16
+     ],
+     "rotation_deg": [
+      -17.931,
+      -1.574,
+      0
+     ]
+    },
+    {
+     "name": "blade3",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.11
+     },
+     "surface": "grass-blade",
+     "offset": [
+      0.0943,
+      0.123,
+      0.11
+     ],
+     "rotation_deg": [
+      14.285,
+      -10.952,
+      0
+     ]
+    },
+    {
+     "name": "blade4",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.135
+     },
+     "surface": "grass-blade",
+     "offset": [
+      -0.1871,
+      -0.0331,
+      0.135
+     ],
+     "rotation_deg": [
+      -3.135,
+      17.725,
+      0
+     ]
+    },
+    {
+     "name": "blade5",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.16
+     },
+     "surface": "grass-blade",
+     "offset": [
+      0.1898,
+      -0.1208,
+      0.16
+     ],
+     "rotation_deg": [
+      -9.661,
+      -15.187,
+      0
+     ]
+    },
+    {
+     "name": "blade6",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.11
+     },
+     "surface": "grass-blade",
+     "offset": [
+      -0.0675,
+      0.2511,
+      0.11
+     ],
+     "rotation_deg": [
+      17.383,
+      4.673,
+      0
+     ]
+    },
+    {
+     "name": "blade7",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.135
+     },
+     "surface": "grass-blade",
+     "offset": [
+      -0.136,
+      -0.2618,
+      0.135
+     ],
+     "rotation_deg": [
+      -15.974,
+      8.297,
+      0
+     ]
+    },
+    {
+     "name": "blade8",
+     "shape": {
+      "type": "cone",
+      "radius": 0.06,
+      "half_height": 0.16
+     },
+     "surface": "grass-blade",
+     "offset": [
+      0.31,
+      0.1132,
+      0.16
+     ],
+     "rotation_deg": [
+      6.174,
+      -16.908,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bush",
+   "parts": [
+    {
+     "name": "b0",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.55,
+       0.5,
+       0.38
+      ]
+     },
+     "surface": "foliage",
+     "offset": [
+      0,
+      0,
+      0.35
+     ]
+    },
+    {
+     "name": "b1",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.38,
+       0.35,
+       0.3
+      ]
+     },
+     "surface": "foliage-dark",
+     "offset": [
+      0.35,
+      0.25,
+      0.3
+     ]
+    },
+    {
+     "name": "b2",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.32,
+       0.32,
+       0.28
+      ]
+     },
+     "surface": "foliage",
+     "offset": [
+      -0.3,
+      -0.25,
+      0.42
+     ]
+    },
+    {
+     "name": "f0",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.07,
+       0.07,
+       0.06
+      ]
+     },
+     "surface": "flower",
+     "offset": [
+      0.1,
+      -0.42,
+      0.55
+     ]
+    },
+    {
+     "name": "f1",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.07,
+       0.07,
+       0.06
+      ]
+     },
+     "surface": "flower",
+     "offset": [
+      -0.35,
+      -0.1,
+      0.66
+     ]
+    },
+    {
+     "name": "f2",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.07,
+       0.07,
+       0.06
+      ]
+     },
+     "surface": "flower",
+     "offset": [
+      0.4,
+      -0.05,
+      0.55
+     ]
+    }
+   ]
+  }
+ ]
+}

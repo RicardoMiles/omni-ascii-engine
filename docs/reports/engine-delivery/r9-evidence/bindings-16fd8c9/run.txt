@@ -1,0 +1,16 @@
+Fri Dec  4 04:29:49 UTC 2026
+16fd8c926193baa48b320f835a2d66a49fb460c9
+cpp build.sh exit 0
+14460 checks, 0 failures
+c_smoke: 14490 text bytes, first row:                                         
+hill-corner parity3: RESULT: all 21 files identical in Rust, C++ and Python
+lantern-lane parity3: RESULT: all 21 files identical in Rust, C++ and Python
+lantern-lane-lamp-off parity3: RESULT: all 21 files identical in Rust, C++ and Python
+lantern-lane-lamp-blocked parity3: RESULT: all 21 files identical in Rust, C++ and Python
+spatial-test parity3: RESULT: all 15 files identical in Rust, C++ and Python
+fixture-lantern parity3: RESULT: all 21 files identical in Rust, C++ and Python
+Ran 33 tests in 46.942s
+
+OK
+set_input alone changed glyph cells: 332
+py moved == cli --move

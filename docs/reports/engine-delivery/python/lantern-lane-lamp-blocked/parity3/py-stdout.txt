@@ -1,0 +1,13 @@
+load assets/scenes/lantern-lane-lamp-blocked.json lights=6 controlled=[]
+render -> moved tick=60 240x68
+render -> lamp-off tick=60 240x68
+render -> lamp-on tick=60 240x68
+lamp-off differs from lamp-on: True
+lamp-on equals moved (light restored): True
+render -> pan tick=60 240x68
+render -> zoom tick=60 240x68
+render -> reset tick=60 240x68
+error case: NotFoundError status=6 OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+render -> after-error tick=60 240x68
+use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+wrote 7 frames to /Users/puhonghan/Desktop/omni-ascii-engine/.worktrees/py/docs/reports/engine-delivery/python/lantern-lane-lamp-blocked/parity3/py

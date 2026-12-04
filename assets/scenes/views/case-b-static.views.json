@@ -1,0 +1,96 @@
+{
+ "schema": "omni-views",
+ "version": 1,
+ "scene": "../case-b-static.json",
+ "usage": "omni-cli render|sequence <scene> [--target X,Y,Z] [--zoom Z] [--follow ID] [--grid WxH]; values not given use the scene camera",
+ "views": [
+  {
+   "name": "full",
+   "note": "scene default camera"
+  },
+  {
+   "name": "rover-front",
+   "target": [
+    4.5,
+    12.5,
+    0.95
+   ],
+   "zoom": 22.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "rover at heading front"
+  },
+  {
+   "name": "rover-oblique",
+   "target": [
+    8.5,
+    8.5,
+    0.95
+   ],
+   "zoom": 22.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "rover at heading oblique"
+  },
+  {
+   "name": "rover-side",
+   "target": [
+    12.5,
+    4.5,
+    0.95
+   ],
+   "zoom": 22.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "rover at heading side"
+  },
+  {
+   "name": "pod-front",
+   "target": [
+    -0.5,
+    7.5,
+    0.95
+   ],
+   "zoom": 22.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "pod at heading front"
+  },
+  {
+   "name": "pod-oblique",
+   "target": [
+    3.5,
+    3.5,
+    0.95
+   ],
+   "zoom": 22.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "pod at heading oblique"
+  },
+  {
+   "name": "pod-side",
+   "target": [
+    7.5,
+    -0.5,
+    0.95
+   ],
+   "zoom": 22.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "pod at heading side"
+  }
+ ]
+}

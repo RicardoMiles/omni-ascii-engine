@@ -1,6 +1,6 @@
 //! Command-line parsing for `omni-desktop` (std only).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::input::{parse_script, ScriptCmd};
 
@@ -10,12 +10,22 @@ usage: omni-desktop <scene.json> [options]
        omni-desktop --test-pattern [options]
 
 options:
-  --font-px <px>        logical font size (default: largest of 6..=16 that fits the screen)
+  --font-px <px>        logical font size (default: largest of 6..=16 that fits the screen;
+                        16 with --dump-sequence)
+  --window-size <WxH>   window inner size in logical px (default: the grid at the font size).
+                        The whole grid is always shown, centred; cells shrink to fit.
+                        With --dump-sequence: the PNG size in px.
   --dump-png <path>     write the presented pixels of frame N to a PNG, then exit
   --after-frames <N>    frame number for --dump-png (default 1, the first frame)
+  --dump-sequence <dir> headless, no window: write frames 1..=N as dir/frame_NNNNNN.png (glyph
+                        pixels) and dir/frame_NNNNNN.txt (CharacterFrame text) plus
+                        dir/sequence.json; one 1/60 s simulation step per frame
+  --frames <N>          with --dump-sequence: frame count (default 600 = 10 s);
+                        with --bench: timed frames (default 1000)
+  --every <K>           with --dump-sequence: write every K-th frame, from frame 1 (default 1)
   --input-script <s>    run commands, one batch per frame, e.g. 'pan 5,0; dump a.png; zoom 2;
                         wait 10; reset; dump b.png; quit'; also: move x,y,z (controlled entity)
-  --bench               time frames: --warmup N (default 100) then --frames N (default 1000);
+  --bench               time frames: --warmup N (default 100) then --frames N;
                         prints a JSON report to stdout and exits
   --samples <path>      with --bench: write raw per-frame samples (ns) as JSON
   --test-pattern        show a synthetic frame (all glyphs, colour bands); no scene
@@ -41,6 +51,8 @@ pub struct Args {
     pub source: Source,
     /// Logical font size; `None` = fit the screen.
     pub font_px: Option<f32>,
+    /// `--window-size` in logical px.
+    pub window_size: Option<(u32, u32)>,
     /// `--dump-png` target.
     pub dump_png: Option<PathBuf>,
     /// Frame (1-based) dumped by `--dump-png`.
@@ -49,6 +61,8 @@ pub struct Args {
     pub script: Option<Vec<ScriptCmd>>,
     /// `--bench` settings.
     pub bench: Option<Bench>,
+    /// `--dump-sequence` settings.
+    pub sequence: Option<Sequence>,
 }
 
 /// `--bench` settings.
@@ -62,8 +76,25 @@ pub struct Bench {
     pub samples: Option<PathBuf>,
 }
 
+/// `--dump-sequence` settings.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Sequence {
+    /// Output directory.
+    pub dir: PathBuf,
+    /// Frames to simulate.
+    pub frames: u64,
+    /// Write every K-th frame.
+    pub every: u64,
+}
+
 /// Most frames `--warmup` or `--frames` accepts.
 pub const MAX_BENCH_FRAMES: u64 = 1_000_000;
+/// Most frames `--dump-sequence` simulates (10 minutes at 60 steps/s).
+pub const MAX_SEQUENCE_FRAMES: u64 = 36_000;
+/// Default `--dump-sequence` length: 10 s at the fixed step.
+pub const DEFAULT_SEQUENCE_FRAMES: u64 = 600;
+/// Bounds of each `--window-size` side, logical px.
+pub const WINDOW_SIDE: std::ops::RangeInclusive<u32> = 64..=16_384;
 
 fn count(v: &str, flag: &str) -> Result<u64, String> {
     let n: u64 = v.parse().map_err(|_| format!("{flag}: bad count {v:?}"))?;
@@ -71,6 +102,37 @@ fn count(v: &str, flag: &str) -> Result<u64, String> {
         return Err(format!("{flag}: at most {MAX_BENCH_FRAMES}"));
     }
     Ok(n)
+}
+
+fn window_size(v: &str) -> Result<(u32, u32), String> {
+    let bad = || format!("--window-size: expected WxH, e.g. 1280x800, got {v:?}");
+    let (w, h) = v.split_once(['x', 'X']).ok_or_else(bad)?;
+    let (w, h): (u32, u32) = (w.parse().map_err(|_| bad())?, h.parse().map_err(|_| bad())?);
+    if !(WINDOW_SIDE.contains(&w) && WINDOW_SIDE.contains(&h)) {
+        return Err(format!(
+            "--window-size {v}: each side must be in {}..={}",
+            WINDOW_SIDE.start(),
+            WINDOW_SIDE.end()
+        ));
+    }
+    Ok((w, h))
+}
+
+/// Scene a macOS app bundle opens when started with no arguments (Finder,
+/// `open`), relative to `Contents/Resources`. `Resources/assets/` mirrors the
+/// repo's `assets/` tree, so a scene's `uses` paths resolve unchanged.
+pub const BUNDLE_DEFAULT_SCENE: &str = "assets/scenes/default.json";
+
+/// `<X>.app/Contents/Resources/assets/scenes/default.json` when `exe` is
+/// `<X>.app/Contents/MacOS/<exe>` and that file exists.
+pub fn bundle_default_scene(exe: &Path) -> Option<PathBuf> {
+    let macos = exe.parent()?;
+    let contents = macos.parent()?;
+    if macos.file_name()? != "MacOS" || contents.file_name()? != "Contents" {
+        return None;
+    }
+    let scene = contents.join("Resources").join(BUNDLE_DEFAULT_SCENE);
+    scene.is_file().then_some(scene)
 }
 
 /// Parse result.
@@ -95,6 +157,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
     let mut scene = None;
     let mut test_pattern = false;
     let mut font_px = None;
+    let mut win = None;
     let mut dump_png = None;
     let mut after_frames = None;
     let mut script = None;
@@ -102,6 +165,8 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
     let mut warmup = None;
     let mut frames = None;
     let mut samples = None;
+    let mut seq_dir = None;
+    let mut every = None;
     while let Some(a) = it.next() {
         match a {
             "-h" | "--help" => return Ok(Parsed::Help),
@@ -116,6 +181,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
                 }
                 font_px = Some(px);
             }
+            "--window-size" => win = Some(window_size(value(&mut it, a)?)?),
             "--dump-png" => dump_png = Some(PathBuf::from(value(&mut it, a)?)),
             "--after-frames" => {
                 let v = value(&mut it, a)?;
@@ -126,6 +192,14 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
                     return Err("--after-frames must be at least 1".into());
                 }
                 after_frames = Some(n);
+            }
+            "--dump-sequence" => seq_dir = Some(PathBuf::from(value(&mut it, a)?)),
+            "--every" => {
+                let n = count(value(&mut it, a)?, a)?;
+                if n == 0 {
+                    return Err("--every must be at least 1".into());
+                }
+                every = Some(n);
             }
             "--input-script" => {
                 script = Some(
@@ -153,12 +227,39 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
     if after_frames.is_some() && dump_png.is_none() {
         return Err("--after-frames needs --dump-png".into());
     }
-    if !bench && (warmup.is_some() || frames.is_some() || samples.is_some()) {
-        return Err("--warmup/--frames/--samples need --bench".into());
+    if !bench && (warmup.is_some() || samples.is_some()) {
+        return Err("--warmup/--samples need --bench".into());
     }
-    if bench && (dump_png.is_some() || script.is_some()) {
-        return Err("--bench runs alone, without --dump-png or --input-script".into());
+    if !bench && seq_dir.is_none() && frames.is_some() {
+        return Err("--frames needs --bench or --dump-sequence".into());
     }
+    if every.is_some() && seq_dir.is_none() {
+        return Err("--every needs --dump-sequence".into());
+    }
+    if bench && (dump_png.is_some() || script.is_some() || seq_dir.is_some()) {
+        return Err(
+            "--bench runs alone, without --dump-png, --dump-sequence or --input-script".into(),
+        );
+    }
+    if seq_dir.is_some() && dump_png.is_some() {
+        return Err("--dump-sequence and --dump-png are separate modes; use 'dump' in --input-script for extra PNGs".into());
+    }
+    let sequence = match seq_dir {
+        Some(dir) => {
+            let frames = frames.unwrap_or(DEFAULT_SEQUENCE_FRAMES);
+            if frames > MAX_SEQUENCE_FRAMES {
+                return Err(format!(
+                    "--dump-sequence: at most {MAX_SEQUENCE_FRAMES} frames"
+                ));
+            }
+            Some(Sequence {
+                dir,
+                frames,
+                every: every.unwrap_or(1),
+            })
+        }
+        None => None,
+    };
     let bench = bench.then(|| Bench {
         warmup: warmup.unwrap_or(100),
         frames: frames.unwrap_or(1000),
@@ -173,10 +274,12 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
     Ok(Parsed::Run(Args {
         source,
         font_px,
+        window_size: win,
         dump_png,
         after_frames: after_frames.unwrap_or(1),
         script,
         bench,
+        sequence,
     }))
 }
 
@@ -208,7 +311,8 @@ mod tests {
             (Source::TestPattern, None, None, 1)
         );
         assert_eq!(parse(["x", "--help"]), Ok(Parsed::Help));
-        assert_eq!((a.script, a.bench), (None, None));
+        assert_eq!((a.script, a.bench, a.sequence), (None, None, None));
+        assert_eq!(a.window_size, None);
     }
 
     #[test]
@@ -233,6 +337,43 @@ mod tests {
     }
 
     #[test]
+    fn window_size_and_sequence() {
+        let a = run("s.json --window-size 1280x800").unwrap();
+        assert_eq!(a.window_size, Some((1280, 800)));
+        let a = run("s.json --dump-sequence out --window-size 900X600").unwrap();
+        assert_eq!(a.window_size, Some((900, 600)));
+        assert_eq!(
+            a.sequence,
+            Some(Sequence {
+                dir: "out".into(),
+                frames: 600,
+                every: 1
+            })
+        );
+        let s = run("s.json --dump-sequence d --frames 900 --every 3 --input-script quit")
+            .unwrap()
+            .sequence
+            .unwrap();
+        assert_eq!((s.frames, s.every), (900, 3));
+    }
+
+    #[test]
+    fn bundle_default_scene_only_inside_an_app_bundle() {
+        let root = std::env::temp_dir().join(format!("omni-bundle-{}", std::process::id()));
+        let contents = root.join("Viewer.app/Contents");
+        std::fs::create_dir_all(contents.join("MacOS")).unwrap();
+        std::fs::create_dir_all(contents.join("Resources/assets/scenes")).unwrap();
+        let exe = contents.join("MacOS/omni-desktop");
+        assert_eq!(bundle_default_scene(&exe), None, "no scene file yet");
+        let scene = contents.join("Resources").join(BUNDLE_DEFAULT_SCENE);
+        std::fs::write(&scene, "{}").unwrap();
+        assert_eq!(bundle_default_scene(&exe), Some(scene));
+        assert_eq!(bundle_default_scene(&root.join("bin/omni-desktop")), None);
+        assert_eq!(bundle_default_scene(Path::new("omni-desktop")), None);
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
     fn errors() {
         for bad in [
             "",
@@ -251,6 +392,14 @@ mod tests {
             "a.json --bench --frames 0",
             "a.json --bench --warmup 99999999",
             "a.json --bench --dump-png x.png",
+            "a.json --bench --dump-sequence d",
+            "a.json --dump-sequence d --dump-png x.png",
+            "a.json --dump-sequence d --frames 40000",
+            "a.json --dump-sequence d --every 0",
+            "a.json --every 2",
+            "a.json --window-size 800",
+            "a.json --window-size 10x10",
+            "a.json --window-size axb",
         ] {
             assert!(run(bad).is_err(), "{bad:?} should fail");
         }

@@ -1,0 +1,13 @@
+all        steps    1-1200 trail min 6.000 med 6.083 max 6.792 | centre min 5.026 max 6.792
+forward    steps    1- 360 trail min 6.000 med 6.083 max 6.792 | centre min 6.000 max 6.792
+turn-left-90 steps  361- 450 trail min 6.083 med 6.083 max 6.083 | centre min 5.299 max 6.083
+forward    steps  451- 690 trail min 6.083 med 6.083 max 6.083 | centre min 5.026 max 6.083
+turn-right-45 steps  691- 735 trail min 6.083 med 6.083 max 6.083 | centre min 5.942 max 6.083
+stop       steps  736- 915 trail min 6.042 med 6.042 max 6.083 | centre min 5.892 max 5.933
+restart    steps  916-1155 trail min 6.042 med 6.083 max 6.792 | centre min 5.693 max 6.499
+end        steps 1156-1200 trail min 6.042 med 6.042 max 6.083 | centre min 6.042 max 6.083
+max turn dps: rover 60.000 (limit 60.0), pod 60.014 (limit 90.0)
+max pod speed 3.5000 (limit 3.5)
+min centre distance 5.026 (hard minimum 4.6) -> OK
+hold/go switches: 4 [(20, 'go'), (737, 'hold'), (934, 'go'), (1157, 'hold')]
+leader stops at step 736; settled after 30 steps (limit 120)

@@ -4,7 +4,7 @@
 //! prototype; workers must not add variants. Request a change through the
 //! change protocol in the P0 handover.
 
-use crate::types::{MaterialId, ObjectId};
+use crate::types::{LightId, MaterialId, ObjectId, SurfaceMaterialId, VisualId};
 
 /// Every recoverable failure the core reports. Core functions return these
 /// instead of panicking on bad input.
@@ -75,4 +75,34 @@ pub enum CoreError {
     /// Input was sent to an entity whose motion is not `Controlled`.
     #[error("object {0:?} is not controllable")]
     NotControllable(ObjectId),
+    /// A pose target was sent to an entity whose motion is not `Driven`.
+    #[error("object {0:?} is not driven")]
+    NotDriven(ObjectId),
+    /// A visual shape or asset is malformed (bad extent, no solid part, bad rotation).
+    #[error("invalid shape: {reason}")]
+    InvalidShape {
+        /// Short reason.
+        reason: &'static str,
+    },
+    /// A visual asset id does not exist in the world.
+    #[error("unknown visual asset {0:?}")]
+    UnknownVisual(VisualId),
+    /// A surface material id does not exist in the world.
+    #[error("unknown surface material {0:?}")]
+    UnknownSurfaceMaterial(SurfaceMaterialId),
+    /// A light parameter is invalid.
+    #[error("invalid light: {field}")]
+    InvalidLight {
+        /// Which parameter rule failed.
+        field: &'static str,
+    },
+    /// A light id does not exist in the world.
+    #[error("unknown light {0:?}")]
+    UnknownLight(LightId),
+    /// A rig / walk cycle is malformed.
+    #[error("invalid rig: {reason}")]
+    InvalidRig {
+        /// Short reason.
+        reason: &'static str,
+    },
 }

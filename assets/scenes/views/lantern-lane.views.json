@@ -1,0 +1,54 @@
+{
+ "schema": "omni-views",
+ "version": 1,
+ "scene": "../lantern-lane.json",
+ "usage": "omni-cli render|sequence <scene> [--target X,Y,Z] [--zoom Z] [--follow ID] [--grid WxH]; values not given use the scene camera",
+ "views": [
+  {
+   "name": "full",
+   "note": "scene default camera"
+  },
+  {
+   "name": "house",
+   "target": [
+    5.5,
+    9.5,
+    3.14
+   ],
+   "zoom": 20.5,
+   "note": "whole house: roof, chimney, arched windows, planters, door"
+  },
+  {
+   "name": "lamp-door",
+   "target": [
+    6.9,
+    6.4,
+    1.3
+   ],
+   "zoom": 30.0,
+   "note": "door lamp, its pool on the path and the lit door wall; walker walks down the door path through the pool at ~frames 1-150",
+   "frame": 90
+  },
+  {
+   "name": "terrace",
+   "target": [
+    9.9,
+    6.7,
+    1.3
+   ],
+   "zoom": 27.0,
+   "note": "terrace rails, crates, bush"
+  },
+  {
+   "name": "character",
+   "follow": "wanderer",
+   "zoom": 36.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "walker close-up, camera follows",
+   "frame": 90
+  }
+ ]
+}

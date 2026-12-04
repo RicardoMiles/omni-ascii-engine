@@ -1,0 +1,16 @@
+Fri Dec  4 02:35:48 UTC 2026
+19ad5f62c48ff6b4cdd313467f805d759b7a5983
+cpp build.sh exit 0
++ clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -I/Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/include /Users/puhonghan/Desktop/omni-ascii-engine/bindings/cpp/tests/c_smoke.c -L/Users/puhonghan/Desktop/omni-ascii-engine/target/release -lomni_ffi -Wl,-rpath,/Users/puhonghan/Desktop/omni-ascii-engine/target/release -o /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/c_smoke
+14460 checks, 0 failures
++ /Users/puhonghan/Desktop/omni-ascii-engine/target/cpp/c_smoke /Users/puhonghan/Desktop/omni-ascii-engine/assets/scenes/spatial-test.json
+c_smoke: 14490 text bytes, first row:                                         
+hill-corner parity3: RESULT: all 21 files identical in Rust, C++ and Python
+lantern-lane parity3: RESULT: all 21 files identical in Rust, C++ and Python
+lantern-lane-lamp-off parity3: RESULT: all 21 files identical in Rust, C++ and Python
+lantern-lane-lamp-blocked parity3: RESULT: all 21 files identical in Rust, C++ and Python
+spatial-test parity3: RESULT: all 15 files identical in Rust, C++ and Python
+fixture-lantern parity3: RESULT: all 21 files identical in Rust, C++ and Python
+Ran 33 tests in 46.268s
+
+OK

@@ -1,0 +1,13 @@
+FMT_OK
+    Checking omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-ffi)
+    Checking omni-scene v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-scene)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.42s
+CLIPPY_OK
+TESTS passed 271 failed 0 ignored 1
+   Compiling omni-ffi v0.1.0 (/Users/puhonghan/Desktop/omni-ascii-engine/crates/omni-ffi)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.21s
+RELEASE_OK
+PY Ran 40 tests in 75.327s
+PY 
+PY OK
+DONE

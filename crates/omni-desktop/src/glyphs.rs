@@ -10,8 +10,23 @@ use std::collections::HashMap;
 use fontdue::{Font, FontSettings};
 use omni_core::{Cell, Rgb};
 
+use crate::fit::cell_h_for;
+
 /// The bundled font (JetBrains Mono 2.304, OFL-1.1; see `assets/fonts/SOURCE.md`).
 pub const FONT_BYTES: &[u8] = include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf");
+
+/// Parses the bundled font.
+///
+/// # Errors
+/// Font parse failure.
+pub fn bundled_font() -> Result<Font, String> {
+    Font::from_bytes(FONT_BYTES, FontSettings::default()).map_err(|e| format!("font: {e}"))
+}
+
+/// Cell width in pixels of one advance of `font` at `px` (real glyph metrics).
+pub fn cell_w_for_px(font: &Font, px: f32) -> usize {
+    font.metrics('M', px).advance_width.round().max(1.0) as usize
+}
 
 /// First and last glyph the atlas covers (printable ASCII).
 const FIRST_GLYPH: u8 = 0x20;
@@ -40,9 +55,7 @@ impl GlyphAtlas {
     /// # Errors
     /// Font parse failure or a size that gives an empty cell.
     pub fn bundled(px: f32, char_aspect: f32) -> Result<Self, String> {
-        let font = Font::from_bytes(FONT_BYTES, FontSettings::default())
-            .map_err(|e| format!("font: {e}"))?;
-        Self::from_font(&font, px, char_aspect)
+        Self::from_font(&bundled_font()?, px, char_aspect)
     }
 
     /// Rasterises `font` at `px` pixels (see [`GlyphAtlas::bundled`]).
@@ -50,15 +63,31 @@ impl GlyphAtlas {
     /// # Errors
     /// A size or aspect that gives an empty or oversized cell.
     pub fn from_font(font: &Font, px: f32, char_aspect: f32) -> Result<Self, String> {
+        Self::with_cell(font, px, cell_w_for_px(font, px), char_aspect)
+    }
+
+    /// Rasterises `font` at the size whose advance is `cell_w` pixels, so the
+    /// cell is exactly `cell_w` wide (used by the window fit).
+    ///
+    /// # Errors
+    /// A width or aspect that gives an empty or oversized cell.
+    pub fn for_cell_w(font: &Font, cell_w: usize, char_aspect: f32) -> Result<Self, String> {
+        let per_px = font.metrics('M', 100.0).advance_width / 100.0;
+        if !(per_px.is_finite() && per_px > 0.0) {
+            return Err("font has no advance width".into());
+        }
+        Self::with_cell(font, cell_w as f32 / per_px, cell_w, char_aspect)
+    }
+
+    fn with_cell(font: &Font, px: f32, cell_w: usize, char_aspect: f32) -> Result<Self, String> {
         if !(px.is_finite() && (4.0..=256.0).contains(&px)) {
             return Err(format!("font size {px} px outside 4..=256"));
         }
         if !(char_aspect.is_finite() && (0.5..=4.0).contains(&char_aspect)) {
             return Err(format!("char aspect {char_aspect} outside 0.5..=4"));
         }
-        let advance = font.metrics('M', px).advance_width;
-        let cell_w = advance.round().max(1.0) as usize;
-        let cell_h = (cell_w as f32 * char_aspect).round().max(1.0) as usize;
+        let cell_w = cell_w.max(1);
+        let cell_h = cell_h_for(cell_w, char_aspect);
         let line = font
             .horizontal_line_metrics(px)
             .ok_or("font has no horizontal line metrics")?;
@@ -212,6 +241,17 @@ mod tests {
         assert_eq!(a.cell_h(), 20);
         let b = GlyphAtlas::bundled(32.0, 2.0).unwrap();
         assert_eq!((b.cell_w(), b.cell_h()), (19, 38));
+    }
+
+    #[test]
+    fn exact_cell_widths_for_the_window_fit() {
+        let font = bundled_font().unwrap();
+        assert_eq!(cell_w_for_px(&font, 16.0), 10);
+        for cw in [3, 7, 10, 19, 40] {
+            let a = GlyphAtlas::for_cell_w(&font, cw, 2.0).unwrap();
+            assert_eq!((a.cell_w(), a.cell_h()), (cw, cw * 2));
+            assert!(a.mask(b'#').iter().any(|&c| c > 0), "cell {cw} has ink");
+        }
     }
 
     #[test]

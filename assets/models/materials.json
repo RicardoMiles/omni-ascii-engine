@@ -1,0 +1,569 @@
+{
+ "schema": "omni-assets",
+ "version": 1,
+ "surfaces": [
+  {
+   "id": "stone-plinth",
+   "ramp": ".,:;-=",
+   "dark": "#100e0c",
+   "lit": "#a88a68",
+   "bg": "#19140f",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.7,
+    "height": 0.4
+   },
+   "feature": 0.4,
+   "variation": 0.6,
+   "seed": 11,
+   "anchor": "world"
+  },
+  {
+   "id": "timber-wall",
+   "ramp": ".:-=+*#",
+   "dark": "#1a120a",
+   "lit": "#d09458",
+   "bg": "#1f160d",
+   "pattern": {
+    "type": "rows",
+    "period": 0.45
+   },
+   "feature": 0.45,
+   "variation": 0.5,
+   "seed": 12
+  },
+  {
+   "id": "roof-slate",
+   "ramp": " .,-~^",
+   "dark": "#0a0e1c",
+   "lit": "#5c6070",
+   "bg": "#0d0e10",
+   "pattern": {
+    "type": "rows",
+    "period": 0.42
+   },
+   "feature": 0.7,
+   "variation": 0.7,
+   "seed": 13
+  },
+  {
+   "id": "roof-slate-fine",
+   "ramp": " .,'\"^",
+   "dark": "#0a0e1c",
+   "lit": "#666a7a",
+   "bg": "#0f0f12",
+   "pattern": {
+    "type": "rows",
+    "period": 0.3
+   },
+   "feature": 0.5,
+   "variation": 0.6,
+   "seed": 60
+  },
+  {
+   "id": "roof-eave",
+   "ramp": " .,_=",
+   "dark": "#080c10",
+   "lit": "#465448",
+   "bg": "#0a0c0a",
+   "pattern": {
+    "type": "rows",
+    "period": 0.5
+   },
+   "feature": 0.6,
+   "variation": 0.6,
+   "seed": 61
+  },
+  {
+   "id": "trim-wood",
+   "ramp": ".:;!|I",
+   "dark": "#120c08",
+   "lit": "#86603e",
+   "bg": "#140e09",
+   "pattern": {
+    "type": "rows",
+    "period": 0.15
+   },
+   "feature": 0.25,
+   "variation": 0.4,
+   "seed": 14
+  },
+  {
+   "id": "door-wood",
+   "ramp": ".:;|]",
+   "dark": "#100a06",
+   "lit": "#8a5e38",
+   "bg": "#140e08",
+   "pattern": {
+    "type": "rows",
+    "period": 0.12
+   },
+   "feature": 0.22,
+   "variation": 0.5,
+   "seed": 15
+  },
+  {
+   "id": "arch-stone",
+   "ramp": ".:nN",
+   "dark": "#14141c",
+   "lit": "#c8bca4",
+   "bg": "#1e1c18",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.3,
+   "variation": 0.25,
+   "seed": 18
+  },
+  {
+   "id": "arch-ring",
+   "ramp": ".:nN",
+   "dark": "#4a4038",
+   "lit": "#f4e8cc",
+   "bg": "#24221e",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.15,
+   "seed": 19,
+   "emissive": 0.18
+  },
+  {
+   "id": "window-glow",
+   "ramp": "-=+HM",
+   "dark": "#6a3a14",
+   "lit": "#ffc778",
+   "bg": "#2a1606",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.3,
+   "variation": 0.35,
+   "seed": 16,
+   "emissive": 1.0
+  },
+  {
+   "id": "chimney-brick",
+   "ramp": ".:=+#",
+   "dark": "#120c0c",
+   "lit": "#8a4e40",
+   "bg": "#140b09",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.3,
+    "height": 0.15
+   },
+   "feature": 0.2,
+   "variation": 0.5,
+   "seed": 17
+  },
+  {
+   "id": "grass-ground",
+   "ramp": " .,:;",
+   "dark": "#060c0a",
+   "lit": "#4a7450",
+   "bg": "#080d09",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.35,
+   "variation": 0.45,
+   "seed": 21,
+   "anchor": "world"
+  },
+  {
+   "id": "path-stone",
+   "ramp": " .,:;-=+",
+   "dark": "#0c0c10",
+   "lit": "#a89c88",
+   "bg": "#191714",
+   "pattern": {
+    "type": "bricks",
+    "width": 0.8,
+    "height": 0.55
+   },
+   "feature": 0.4,
+   "variation": 0.55,
+   "seed": 22,
+   "anchor": "world"
+  },
+  {
+   "id": "dirt",
+   "ramp": ".,:;",
+   "dark": "#0c0a08",
+   "lit": "#6a5640",
+   "bg": "#0f0c09",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.4,
+   "variation": 0.7,
+   "seed": 23,
+   "anchor": "world"
+  },
+  {
+   "id": "bark",
+   "ramp": ".:|!lI",
+   "dark": "#0c0806",
+   "lit": "#6a4a30",
+   "bg": "#0f0b07",
+   "pattern": {
+    "type": "rows",
+    "period": 0.18
+   },
+   "feature": 0.2,
+   "variation": 0.5,
+   "seed": 24
+  },
+  {
+   "id": "foliage",
+   "ramp": ".,;:*%&",
+   "dark": "#040c06",
+   "lit": "#4a8040",
+   "bg": "#0b1309",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.3,
+   "variation": 0.9,
+   "seed": 25
+  },
+  {
+   "id": "foliage-dark",
+   "ramp": ".,;:+%8",
+   "dark": "#030805",
+   "lit": "#2e6038",
+   "bg": "#060e08",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.3,
+   "variation": 0.9,
+   "seed": 26
+  },
+  {
+   "id": "grass-blade",
+   "ramp": "',;/|\\",
+   "dark": "#061008",
+   "lit": "#6a9a48",
+   "bg": "#0f170a",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.15,
+   "variation": 0.8,
+   "seed": 27
+  },
+  {
+   "id": "flower",
+   "ramp": ".:*",
+   "dark": "#200810",
+   "lit": "#e07898",
+   "bg": "#211216",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.4,
+   "seed": 28
+  },
+  {
+   "id": "iron",
+   "ramp": ".:!|I",
+   "dark": "#0a0c12",
+   "lit": "#6a7080",
+   "bg": "#0f1013",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 31
+  },
+  {
+   "id": "lamp-glass",
+   "ramp": "+*oO0",
+   "dark": "#80501c",
+   "lit": "#ffe0a0",
+   "bg": "#3a2008",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.15,
+   "variation": 0.25,
+   "seed": 32,
+   "emissive": 1.0
+  },
+  {
+   "id": "deck-wood",
+   "ramp": ".:-=#",
+   "dark": "#100a06",
+   "lit": "#9a7448",
+   "bg": "#17110a",
+   "pattern": {
+    "type": "rows",
+    "period": 0.35
+   },
+   "feature": 0.35,
+   "variation": 0.5,
+   "seed": 33,
+   "anchor": "world"
+  },
+  {
+   "id": "rail-wood",
+   "ramp": ".:!|",
+   "dark": "#100a06",
+   "lit": "#a07a50",
+   "bg": "#18120c",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.3,
+   "seed": 34
+  },
+  {
+   "id": "coat",
+   "ramp": ".:;!(){",
+   "dark": "#2a100c",
+   "lit": "#ff9a6a",
+   "bg": "#26170f",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.12,
+   "variation": 0.35,
+   "seed": 41
+  },
+  {
+   "id": "coat-trim",
+   "ramp": ".:-=",
+   "dark": "#2a2010",
+   "lit": "#e8d49c",
+   "bg": "#221f17",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.15,
+   "seed": 58
+  },
+  {
+   "id": "coat-lining",
+   "ramp": " .:;",
+   "dark": "#0a0404",
+   "lit": "#5a2a20",
+   "bg": "#0d0604",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 59
+  },
+  {
+   "id": "trousers",
+   "ramp": ".:!|l",
+   "dark": "#10141e",
+   "lit": "#9cacd8",
+   "bg": "#171920",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.2,
+   "seed": 42
+  },
+  {
+   "id": "boots",
+   "ramp": ".:uU",
+   "dark": "#140c08",
+   "lit": "#906a44",
+   "bg": "#150f0a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.2,
+   "seed": 43
+  },
+  {
+   "id": "skin",
+   "ramp": ".:oe",
+   "dark": "#5a3020",
+   "lit": "#f4c49c",
+   "bg": "#241d17",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.15,
+   "seed": 44,
+   "emissive": 0.2
+  },
+  {
+   "id": "face",
+   "ramp": ".:oe",
+   "dark": "#6a3a24",
+   "lit": "#ffd8b0",
+   "bg": "#26201a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 56,
+   "emissive": 0.32
+  },
+  {
+   "id": "hat-felt",
+   "ramp": "-=#",
+   "dark": "#1a2414",
+   "lit": "#a8c47e",
+   "bg": "#191d12",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.2,
+   "seed": 45
+  },
+  {
+   "id": "hat-rim",
+   "ramp": "-=~",
+   "dark": "#3a3628",
+   "lit": "#e8e0c0",
+   "bg": "#22211c",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.1,
+   "seed": 55
+  },
+  {
+   "id": "hat-band",
+   "ramp": ".-~",
+   "dark": "#2a1a08",
+   "lit": "#f0b850",
+   "bg": "#241b0c",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.2,
+   "seed": 46
+  },
+  {
+   "id": "scarf",
+   "ramp": ".:~s",
+   "dark": "#2a2008",
+   "lit": "#f0d060",
+   "bg": "#241f0e",
+   "pattern": {
+    "type": "rows",
+    "period": 0.06
+   },
+   "feature": 0.1,
+   "variation": 0.3,
+   "seed": 47
+  },
+  {
+   "id": "canvas",
+   "ramp": ".:=o",
+   "dark": "#1a160c",
+   "lit": "#b8aa7c",
+   "bg": "#1b1912",
+   "pattern": {
+    "type": "rows",
+    "period": 0.08
+   },
+   "feature": 0.12,
+   "variation": 0.4,
+   "seed": 48
+  },
+  {
+   "id": "lantern-flame",
+   "ramp": "+*oO0",
+   "dark": "#a04810",
+   "lit": "#ffa840",
+   "bg": "#5a2806",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.2,
+   "seed": 57,
+   "emissive": 1.0
+  },
+  {
+   "id": "staff-wood",
+   "ramp": ".:!|",
+   "dark": "#1a1008",
+   "lit": "#d0a070",
+   "bg": "#1f1810",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.12,
+   "variation": 0.2,
+   "seed": 49
+  },
+  {
+   "id": "sleeve",
+   "ramp": ".:;=)",
+   "dark": "#1a0806",
+   "lit": "#e0704c",
+   "bg": "#21100b",
+   "pattern": {
+    "type": "rows",
+    "period": 0.1
+   },
+   "feature": 0.2,
+   "variation": 0.2,
+   "seed": 53
+  },
+  {
+   "id": "sleeve-blue",
+   "ramp": ".:;=)",
+   "dark": "#06081a",
+   "lit": "#7090e0",
+   "bg": "#101521",
+   "pattern": {
+    "type": "rows",
+    "period": 0.1
+   },
+   "feature": 0.2,
+   "variation": 0.2,
+   "seed": 54
+  },
+  {
+   "id": "coat-blue",
+   "ramp": ".:;!(){",
+   "dark": "#0c1020",
+   "lit": "#9ebcff",
+   "bg": "#171c26",
+   "pattern": {
+    "type": "strands"
+   },
+   "feature": 0.12,
+   "variation": 0.35,
+   "seed": 51
+  },
+  {
+   "id": "hat-brown",
+   "ramp": "-=#",
+   "dark": "#24160c",
+   "lit": "#c09466",
+   "bg": "#1c160f",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.2,
+   "seed": 52
+  }
+ ],
+ "assets": []
+}

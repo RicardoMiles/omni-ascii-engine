@@ -1,0 +1,462 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/main.rs (target/debug/deps/omni_cli-8900dd91bb97f177)
+
+running 8 tests
+test stats::tests::nearest_rank ... ok
+test args::tests::render_args ... ok
+test tests::background_cell_resolves_palette ... ok
+test args::tests::bench_args ... ok
+test tests::frame_json_shape ... ok
+test args::tests::move_arg ... ok
+test args::tests::sequence_and_view_args ... ok
+test args::tests::errors ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli_args.rs (target/debug/deps/cli_args-1c0969632ec05202)
+
+running 4 tests
+test help_exits_zero ... ok
+test oversized_scene_is_refused_before_reading ... ok
+test missing_scene_is_a_clean_error ... ok
+test usage_errors_exit_two ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running unittests src/lib.rs (target/debug/deps/omni_core-71d1e89a7859036c)
+
+running 13 tests
+test collision::tests::overlap_needs_all_three_axes ... ok
+test collision::tests::touching_within_epsilon_is_not_overlap ... ok
+test material::tests::shade_never_emits_non_printable_glyphs_or_missing_colours ... ok
+test material::tests::shade_picks_the_face_style_and_resolves_palette_colours ... ok
+test rig::tests::opposite_limbs_swing_opposite_and_body_dips ... ok
+test rig::tests::rest_at_zero_and_one_rotation_per_joint ... ok
+test world::tests::degenerate_world_bounds_give_one_cell ... ok
+test rig::tests::non_finite_distance_is_rest ... ok
+test rig::tests::periodic_in_stride ... ok
+test world::tests::entities_mut_bumps_revision ... ok
+test world::tests::large_entities_are_always_candidates_and_memory_is_bounded ... ok
+test world::tests::query_finds_neighbours_only_and_skips_decor ... ok
+test world::tests::update_moves_the_entry ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api_shape.rs (target/debug/deps/api_shape-5c97051b23374b1f)
+
+running 7 tests
+test frozen_signatures_compile ... ok
+test default_basis_is_right_handed_and_looks_down ... ok
+test simulation_wraps_world_at_tick_zero ... ok
+test world_assigns_dense_ids_and_bumps_revision ... ok
+test world_rejects_bad_input_without_panicking ... ok
+test entity_limit_is_enforced ... ok
+test frame_size_is_validated_and_camera_resets ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api_shape_v2.rs (target/debug/deps/api_shape_v2-60070555077f6512)
+
+running 3 tests
+test frozen_visual_signatures_compile ... ok
+test visual_bounds_use_the_visual_not_the_collision_box ... ok
+test visual_contracts_validate_inputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e_render_budget.rs (target/debug/deps/e2e_render_budget-462965cee425b312)
+
+running 1 test
+test oversized_world_is_cut_at_the_ray_test_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.33s
+
+     Running tests/render_camera.rs (target/debug/deps/render_camera-4f24ee08ba82cb93)
+
+running 11 tests
+test camera_rejects_invalid_descs ... ok
+test grid_centre_ray_passes_through_target ... ok
+test default_basis_is_orthonormal_and_looks_down_toward_plus_x_plus_y ... ok
+test char_aspect_scales_rows_only ... ok
+test camera_operations_never_change_world_coordinates ... ok
+test pan_by_whole_cells_shifts_projection_by_whole_cells ... ok
+test reset_restores_construction_state ... ok
+test project_inverts_cell_ray_origin_for_every_camera ... ok
+test top_down_pitch_looks_straight_down ... ok
+test zoom_clamps_and_ignores_bad_factors ... ok
+test zoom_scales_screen_offsets_and_visible_extent_only ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/render_frame.rs (target/debug/deps/render_frame-fc41885fa5797379)
+
+running 7 tests
+test frame_and_cell_are_serializable_with_serde_feature ... ok
+test clear_resets_depth_and_object ... ok
+test invalid_sizes_are_errors ... ok
+test empty_frame_text_is_rows_of_spaces_each_ending_in_newline ... ok
+test non_printable_glyphs_are_exported_as_question_marks ... ok
+test text_is_row_major_with_row_zero_first ... ok
+test single_cell_and_max_size_frames_export ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/render_material.rs (target/debug/deps/render_material-1af67cc5cbe711c4)
+
+running 6 tests
+test printable_ascii_range_is_exactly_0x20_to_0x7e ... ok
+test materials_with_bad_glyphs_or_palette_indices_are_rejected ... ok
+test cells_store_the_face_colours_from_the_palette ... ok
+test default_oblique_view_shows_top_and_both_side_classes_never_bottom ... ok
+test face_follows_the_view_direction ... ok
+test rendered_frames_contain_only_printable_ascii ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/render_occlusion.rs (target/debug/deps/render_occlusion-6d4355868cf1caf9)
+
+running 17 tests
+test bench_render_1000_boxes_160x90 ... ignored, timing; run in release with --ignored
+test background_cell_is_used_with_infinite_depth_and_no_object ... ok
+test boxes_on_both_sides_of_the_camera_plane_use_signed_depth ... ok
+test rays_exactly_on_box_edges_hit_inclusively ... ok
+test panning_and_zooming_change_the_view_not_the_world ... ok
+test bridge_default_view_matches_fixture ... ok
+test top_down_helper_camera_is_axis_aligned ... ok
+test stats_count_cells_objects_and_tests ... ok
+test off_grid_partial_flat_and_point_boxes ... ok
+test swapping_insertion_order_gives_identical_frame ... ok
+test intersecting_boxes_show_the_nearest_surface_per_cell ... ok
+test coplanar_tie_goes_to_lower_object_id ... ok
+test touching_boxes_share_the_edge_ray_by_lower_id ... ok
+test same_xy_different_z ... ok
+test bridge_deck_hides_object_below_from_above_but_not_from_the_side ... ok
+test rendering_is_deterministic_and_reuses_the_frame ... ok
+test random_worlds_match_the_brute_force_oracle ... ok
+
+test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/sim_motion.rs (target/debug/deps/sim_motion-bae2b28b5787072f)
+
+running 20 tests
+test controlled_input_is_normalised_validated_and_stops_on_zero ... ok
+test fast_mover_does_not_tunnel_through_a_thin_wall ... ok
+test blocked_axis_does_not_stop_the_free_axis ... ok
+test diagonal_into_a_corner_is_blocked_on_both_axes_in_one_tick ... ok
+test head_on_movers_never_overlap_and_lower_id_moves_first ... ok
+test fast_mover_reaches_the_wall_instead_of_stalling ... ok
+test decor_never_blocks_and_is_never_blocked ... ok
+test authored_overlap_can_separate ... ok
+test linear_moves_velocity_times_dt_per_tick ... ok
+test blocked_waypoint_follower_waits_then_resumes ... ok
+test passes_on_top_of_a_deck_touching_its_surface ... ok
+test single_waypoint_at_start_and_zero_speed_do_not_move ... ok
+test static_world_steps_without_changing_revision ... ok
+test passes_over_a_low_wall_but_a_same_height_wall_blocks ... ok
+test sliding_along_a_touching_wall_is_not_blocked ... ok
+test passes_under_a_raised_bridge_deck ... ok
+test world_bounds_stop_motion_exactly_at_the_edge ... ok
+test waypoints_stop_at_the_end_or_loop ... ok
+test same_scene_seed_and_steps_give_bit_identical_state ... ok
+test many_movers_stay_separated ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/sim_world.rs (target/debug/deps/sim_world-73fd2def88b40bd4)
+
+running 8 tests
+test entity_and_material_limits_are_enforced ... ok
+test inverted_and_outside_boxes_are_errors ... ok
+test ids_follow_insertion_order_and_revision_bumps ... ok
+test bad_motions_are_errors ... ok
+test label_length_is_limited ... ok
+test limits_above_hard_caps_are_errors ... ok
+test unknown_material_is_an_error ... ok
+test non_finite_and_huge_numbers_are_errors ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/visual_coverage.rs (target/debug/deps/visual_coverage-e14a495a32dc7917)
+
+running 6 tests
+test object_texture_does_not_switch_axis_when_the_object_turns ... ok
+test coverage_rendering_is_deterministic ... ok
+test a_wide_part_keeps_its_width_within_one_cell ... ok
+test sub_cell_detail_is_faded_so_slow_motion_does_not_boil ... ok
+test a_thin_bar_never_vanishes_while_it_slides_across_cells ... ok
+test drawn_width_changes_by_at_most_one_cell_per_one_percent_zoom ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.62s
+
+     Running tests/visual_figure.rs (target/debug/deps/visual_figure-9e04738307472831)
+
+running 3 tests
+test a_compact_part_is_not_dilated_like_a_thin_bar ... ok
+test a_rigged_figure_moving_sub_cell_steps_by_whole_cells_without_reshuffling ... ok
+test a_snapped_figure_keeps_its_shadow_and_light_with_it ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests/visual_geometry.rs (target/debug/deps/visual_geometry-ffa057a9d8e21288)
+
+running 13 tests
+test ellipsoid_span_follows_semi_axes ... ok
+test cylinder_has_caps_and_round_side ... ok
+test raycast_hits_v1_boxes_with_face_normals ... ok
+test box_span_reports_entry_exit_and_normals ... ok
+test rotated_and_yawed_parts_are_hit_in_their_own_frame ... ok
+test cone_narrows_to_its_apex ... ok
+test spans_are_deterministic ... ok
+test carve_cuts_a_hole_and_exposes_the_cavity_wall ... ok
+test wedge_has_sloped_roof_faces_and_a_ridge ... ok
+test raycast_takes_the_nearest_and_breaks_ties_by_id_then_part ... ok
+test render_draws_overhangs_outside_the_collision_box ... ok
+test render_is_deterministic_with_visuals ... ok
+test render_agrees_with_raycast_on_every_cell ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running tests/visual_lighting.rs (target/debug/deps/visual_lighting-3302e24c7961a900)
+
+running 11 tests
+test shade_uses_the_ramp_and_brighter_light_means_denser_glyphs ... ok
+test falloff_reaches_zero_at_the_radius_and_follows_n_dot_l ... ok
+test roof_overhang_shadows_its_own_wall_and_a_control_spot_is_lit ... ok
+test emissive_glass_does_not_block_its_own_light_but_housing_does ... ok
+test texture_varies_over_a_surface_and_stays_glued_to_moving_objects ... ok
+test a_solid_blocker_stops_the_light ... ok
+test lit_frames_are_deterministic_and_seed_dependent ... ok
+test one_cell_pan_shifts_the_texture_by_exactly_one_cell ... ok
+test lamp_on_off_changes_nearby_ground_and_wall_cells_only ... ok
+test one_row_pan_shifts_world_ground_texture_by_exactly_one_row ... ok
+test one_row_pan_keeps_thin_post_edges_steady ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.51s
+
+     Running tests/visual_tone.rs (target/debug/deps/visual_tone-c1a936b542a637d0)
+
+running 4 tests
+test strong_warm_light_tints_fg_and_spills_into_bg ... ok
+test dim_ambient_is_readable_and_full_light_reaches_the_top_glyph ... ok
+test a_thin_pole_reaching_into_the_light_does_not_swallow_it ... ok
+test flat_ground_cover_is_calm_with_sparse_blades ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/omni_desktop-4308a02bd5a3a2d1)
+
+running 37 tests
+test clock::tests::whole_steps_and_remainder_carry ... ok
+test clock::tests::long_stall_is_clamped ... ok
+test clock::tests::sixty_steps_per_second ... ok
+test args::tests::defaults_and_help ... ok
+test args::tests::scene_with_dump ... ok
+test fit::tests::exact_window_has_no_margin ... ok
+test fit::tests::large_window_is_capped_and_centred ... ok
+test fit::tests::every_fit_keeps_aspect_and_is_the_largest ... ok
+test fit::tests::narrow_window_pillarboxes_by_width ... ok
+test fit::tests::short_window_shrinks_cells_instead_of_cropping_rows ... ok
+test fit::tests::tiny_window_falls_back_to_minimum_cell ... ok
+test args::tests::window_size_and_sequence ... ok
+test args::tests::script_and_bench ... ok
+test args::tests::errors ... ok
+test dump::tests::png_round_trips_pixels ... ok
+test input::tests::camera_actions_change_only_the_camera_and_reset_restores ... ok
+test input::tests::held_moves_follow_the_screen ... ok
+test args::tests::bundle_default_scene_only_inside_an_app_bundle ... ok
+test input::tests::keys_map_to_actions ... ok
+test input::tests::runner_schedules_frames ... ok
+test input::tests::script_parses ... ok
+test input::tests::wheel_zooms_per_line ... ok
+test stats::tests::nearest_rank ... ok
+test view::tests::background_cell_resolves_palette ... ok
+test input::tests::script_errors ... ok
+test view::tests::missing_or_huge_scene_is_an_error_not_a_panic ... ok
+test view::tests::test_pattern_is_printable_and_full_size ... ok
+test glyphs::tests::tile_blends_fg_over_bg ... ok
+test glyphs::tests::space_is_blank_and_hash_has_ink ... ok
+test blit::tests::origin_centres_grid_inside_margins ... ok
+test blit::tests::cells_land_on_their_tiles ... ok
+test glyphs::tests::tiles_are_cached_per_glyph_and_colours ... ok
+test blit::tests::margins_use_clear_colour_and_edges_clip ... ok
+test glyphs::tests::exact_cell_widths_for_the_window_fit ... ok
+test glyphs::tests::cache_is_bounded ... ok
+test glyphs::tests::cell_matches_char_aspect ... ok
+test glyphs::tests::rejects_bad_sizes ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/desktop_args.rs (target/debug/deps/desktop_args-cfc19d119a2afa7c)
+
+running 6 tests
+test help_exits_zero ... ok
+test missing_scene_fails_before_any_window ... ok
+test missing_uses_library_is_reported_not_a_panic ... ok
+test bad_arguments_exit_two ... ok
+test v2_scene_with_uses_library_renders_headless ... ok
+test dump_sequence_is_headless_and_reproducible ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running unittests src/lib.rs (target/debug/deps/omni_ffi-3b62af07cb86b93a)
+
+running 3 tests
+test tests::abi_version_and_cell_layout_are_frozen ... ok
+test tests::status_names_are_static_c_strings ... ok
+test tests::guard_turns_a_panic_into_status_and_message ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ffi_abi.rs (target/debug/deps/ffi_abi-2e6ad0fc845b4f46)
+
+running 10 tests
+test errors_are_per_thread ... ok
+test load_reports_io_scene_and_argument_errors ... ok
+test too_small_buffers_report_size_and_write_nothing ... ok
+test null_engine_is_reported_everywhere ... ok
+test bad_arguments_are_rejected_and_the_engine_recovers ... ok
+test load_from_json_equals_load_from_path ... ok
+test happy_path_matches_the_rust_api ... ok
+test camera_pan_zoom_reset_change_and_restore_the_frame ... ok
+test same_steps_give_the_same_frame ... ok
+test repeated_create_render_destroy ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/ffi_parity.rs (target/debug/deps/ffi_parity-2a2db21c8132bb3f)
+
+running 1 test
+test rust_api_and_c_abi_give_identical_frames ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running unittests src/lib.rs (target/debug/deps/omni_scene-c626e344b7c68217)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api_shape.rs (target/debug/deps/api_shape-5395072696084ed9)
+
+running 1 test
+test frozen_signatures_compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e_frames.rs (target/debug/deps/e2e_frames-ef0a9f27708a3834)
+
+running 5 tests
+test invalid_inputs_are_errors_not_panics ... ok
+test moving_entities_change_the_frame ... ok
+test same_inputs_give_identical_frames ... ok
+test serde_json_export_has_every_cell ... ok
+test golden_frames_match ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/scene_bench.rs (target/debug/deps/scene_bench-a81df6070b65b22a)
+
+running 3 tests
+test bench_scene_matches_seeded_generator ... ok
+test generator_is_deterministic ... ok
+test bench_scene_builds_with_the_expected_entity_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/scene_invalid.rs (target/debug/deps/scene_invalid-c0b8bfacfee0a69b)
+
+running 16 tests
+test base_scene_is_valid ... ok
+test bad_json_is_rejected ... ok
+test duplicate_json_keys_are_rejected ... ok
+test duplicate_ids_are_rejected ... ok
+test unknown_material_reference_is_rejected ... ok
+test oversize_text_is_rejected_before_parsing ... ok
+test bad_glyphs_are_rejected ... ok
+test bad_names_are_rejected ... ok
+test bad_colours_are_rejected ... ok
+test bad_numbers_are_core_errors_with_context ... ok
+test wrong_schema_or_version_is_rejected ... ok
+test bad_camera_and_frame_are_core_errors ... ok
+test unknown_and_missing_fields_are_rejected ... ok
+test bad_palette_indices_and_sizes_are_core_errors ... ok
+test too_many_materials_is_a_limit_error ... ok
+test too_many_entities_is_a_limit_error ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/scene_load.rs (target/debug/deps/scene_load-af2e0567f8297dd1)
+
+running 4 tests
+test defaults_apply_when_optional_fields_are_missing ... ok
+test spatial_test_view_settings ... ok
+test spatial_test_loads_in_array_order ... ok
+test spatial_test_has_the_required_spatial_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scene_samples.rs (target/debug/deps/scene_samples-8613521216d715b9)
+
+running 4 tests
+test controlled_character_moves_on_a_v2_scene ... ok
+test layouts_share_libraries_and_assets ... ok
+test lamp_variants_differ_only_where_intended ... ok
+test samples_render_untruncated_with_the_walker_in_view has been running for over 60 seconds
+test samples_render_untruncated_with_the_walker_in_view ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 131.68s
+
+     Running tests/scene_shared_core.rs (target/debug/deps/scene_shared_core-ae8a1f42ec2eb46a)
+
+running 4 tests
+test courtyard_static_solids_do_not_overlap ... ok
+test courtyard_has_its_parts ... ok
+test every_scene_builds_a_world_and_a_camera ... ok
+test library_sources_never_name_a_scene ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/scene_v2.rs (target/debug/deps/scene_v2-dc8ca325f0a25470)
+
+running 13 tests
+test asset_library_schema_is_checked ... ok
+test compound_euler_rotation_is_intrinsic_xyz ... ok
+test v2_content_maps_to_core_types ... ok
+test v1_file_using_any_v2_field_needs_v2 ... ok
+test v2_scene_without_visual_content_is_the_v1_world ... ok
+test lights_toggle_at_runtime ... ok
+test walking_drives_pose_and_facing_from_distance ... ok
+test core_rejects_bad_v2_numbers_with_context ... ok
+test walk_pose_is_deterministic_and_collision_is_unchanged ... ok
+test load_path_resolves_libraries_relative_to_the_scene ... ok
+test bad_v2_references_and_syntax_are_errors ... ok
+test v1_scenes_build_the_round_one_world_through_every_entry_point ... ok
+test shipped_v2_scenes_load_via_load_path ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/scene_v2_cwd.rs (target/debug/deps/scene_v2_cwd-0421ba0c0166f52b)
+
+running 1 test
+test shipped_v2_scenes_load_from_another_cwd ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests omni_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests omni_ffi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests omni_scene
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,46 @@
+scene assets/scenes/case-b-static.json
+params --steps 60 --intensity 1.1
+library /Users/puhonghan/Desktop/omni-ascii-engine/.local/integ/r12-bindings-cd76aa5/case-b-static/lib/libomni_ffi.dylib sha256 13f25d3e70d24cb7994c964dbc376a5b5235738bb5b6b9a3883e4e5cdcd0f388
+IDENTICAL rust/after-error.txt cpp/after-error.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/after-error.txt py/after-error.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/lamp-off.txt cpp/lamp-off.txt sha256 e1bd9a9728180d9aa6f79841b388450e006b131d0ffb1559fded797533e1b1f1
+IDENTICAL rust/lamp-off.txt py/lamp-off.txt sha256 e1bd9a9728180d9aa6f79841b388450e006b131d0ffb1559fded797533e1b1f1
+IDENTICAL rust/lamp-on.txt cpp/lamp-on.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/lamp-on.txt py/lamp-on.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/moved.txt cpp/moved.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/moved.txt py/moved.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/pan.txt cpp/pan.txt sha256 e5a30a4f71ce7278a7c7ab94bbbadd068326d6b0637c6fdab058b482c362da47
+IDENTICAL rust/pan.txt py/pan.txt sha256 e5a30a4f71ce7278a7c7ab94bbbadd068326d6b0637c6fdab058b482c362da47
+IDENTICAL rust/reset.txt cpp/reset.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/reset.txt py/reset.txt sha256 634f9db4d5a3269288e5d53080c218a7de128f2638603eaa7c263019e3e11e49
+IDENTICAL rust/zoom.txt cpp/zoom.txt sha256 65b473bb352071e2de5e92d7d96c05b1d767fd81fabea5e80f1c9246ce449c0a
+IDENTICAL rust/zoom.txt py/zoom.txt sha256 65b473bb352071e2de5e92d7d96c05b1d767fd81fabea5e80f1c9246ce449c0a
+IDENTICAL rust/after-error.size cpp/after-error.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/after-error.size py/after-error.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/lamp-off.size cpp/lamp-off.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/lamp-off.size py/lamp-off.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/lamp-on.size cpp/lamp-on.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/lamp-on.size py/lamp-on.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/moved.size cpp/moved.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/moved.size py/moved.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/pan.size cpp/pan.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/pan.size py/pan.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/reset.size cpp/reset.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/reset.size py/reset.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/zoom.size cpp/zoom.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/zoom.size py/zoom.size sha256 4db71d25a705b7012912be2f00f7c72d2a2e6ab2522871adb9c6807a87532e78
+IDENTICAL rust/after-error.cells cpp/after-error.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/after-error.cells py/after-error.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/lamp-off.cells cpp/lamp-off.cells sha256 e0dfacb62a63fe6b6d15aebc5013673d2477bef76396bf8b60589926ce1ba66a
+IDENTICAL rust/lamp-off.cells py/lamp-off.cells sha256 e0dfacb62a63fe6b6d15aebc5013673d2477bef76396bf8b60589926ce1ba66a
+IDENTICAL rust/lamp-on.cells cpp/lamp-on.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/lamp-on.cells py/lamp-on.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/moved.cells cpp/moved.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/moved.cells py/moved.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/pan.cells cpp/pan.cells sha256 278e284b91f2a888aca419526ff9a15c1e0f08f5ceb8784c6eb5627ade1e120f
+IDENTICAL rust/pan.cells py/pan.cells sha256 278e284b91f2a888aca419526ff9a15c1e0f08f5ceb8784c6eb5627ade1e120f
+IDENTICAL rust/reset.cells cpp/reset.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/reset.cells py/reset.cells sha256 d0c2b1ea589e71d1ee06a3637bd195af5dda2921e758be3016694470a6201d34
+IDENTICAL rust/zoom.cells cpp/zoom.cells sha256 242c6b02a2e3931d6a300c29d823b59fa01d145639dd78b51070ec9acaf37c26
+IDENTICAL rust/zoom.cells py/zoom.cells sha256 242c6b02a2e3931d6a300c29d823b59fa01d145639dd78b51070ec9acaf37c26
+RESULT: all 21 files identical in Rust, C++ and Python

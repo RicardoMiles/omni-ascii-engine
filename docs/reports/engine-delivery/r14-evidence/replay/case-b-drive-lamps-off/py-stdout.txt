@@ -1,0 +1,5 @@
+error case mounted light move: InvalidArgumentError OMNI_E_INVALID_ARG: light 1 is mounted on an entity; move the entity instead
+error case static pose target: InvalidArgumentError OMNI_E_INVALID_ARG: object ObjectId(0) is not driven
+error case unknown object: NotFoundError OMNI_E_NOT_FOUND: unknown object ObjectId(1000000)
+error case use after close: EngineClosedError ENGINE_CLOSED: engine is closed
+replayed 2400 targets over 1200 steps into /Users/puhonghan/Desktop/omni-ascii-engine/.local/integ/r14/replay-case-b-drive-lamps-off/py
