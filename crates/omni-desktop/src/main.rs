@@ -4,7 +4,8 @@
 //! the frame's glyphs and colours into pixels: fontdue rasterises the
 //! bundled font into a per-(glyph, fg, bg) tile cache, tiles are copied row
 //! by row into a softbuffer surface in a winit window. Keys, wheel and
-//! `--input-script` drive the frozen camera/simulation API; a fixed-step
+//! `--input-script` drive the frozen camera/simulation API, `--pose-script`
+//! replays recorded pose targets on driven entities; a fixed-step
 //! accumulator paces the simulation. No world logic lives here.
 
 mod app;
@@ -15,6 +16,7 @@ mod dump;
 mod fit;
 mod glyphs;
 mod input;
+mod pose;
 mod sequence;
 mod stats;
 mod view;
@@ -28,7 +30,13 @@ use crate::view::{SceneView, View};
 
 fn run(args: args::Args) -> Result<(), String> {
     let view = match &args.source {
-        Source::Scene(path) => View::Scene(Box::new(SceneView::load(path)?)),
+        Source::Scene(path) => {
+            let mut scene = SceneView::load(path)?;
+            if let Some(p) = &args.pose_script {
+                scene.set_pose_script(pose::PoseScript::read(p)?)?;
+            }
+            View::Scene(Box::new(scene))
+        }
         Source::TestPattern => View::Static(view::test_pattern()),
     };
     if let Some(seq) = args.sequence {
@@ -68,6 +76,10 @@ fn main() -> ExitCode {
     if argv.is_empty() {
         let exe = std::env::current_exe().and_then(std::fs::canonicalize);
         if let Some(scene) = exe.ok().and_then(|e| args::bundle_default_scene(&e)) {
+            if let Some(poses) = args::bundle_default_poses(&scene) {
+                argv.push("--pose-script".into());
+                argv.push(poses.to_string_lossy().into_owned());
+            }
             argv.push(scene.to_string_lossy().into_owned());
         }
     }
@@ -76,7 +88,7 @@ fn main() -> ExitCode {
             println!("{}", args::USAGE);
             ExitCode::SUCCESS
         }
-        Ok(Parsed::Run(a)) => match run(a) {
+        Ok(Parsed::Run(a)) => match run(*a) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("omni-desktop: {e}");

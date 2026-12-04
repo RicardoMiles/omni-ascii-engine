@@ -65,7 +65,7 @@ pub fn run(mut view: View, opts: SequenceRun) -> Result<(), String> {
             Some(r) => pilot.apply(&mut view, r.next_frame())?,
             None => (None, false),
         };
-        if let Some(stats) = view.step_and_render() {
+        if let Some(stats) = view.step_and_render()? {
             truncated |= stats.truncated;
         }
         blit_frame(

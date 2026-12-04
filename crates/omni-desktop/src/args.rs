@@ -25,6 +25,9 @@ options:
   --every <K>           with --dump-sequence: write every K-th frame, from frame 1 (default 1)
   --input-script <s>    run commands, one batch per frame, e.g. 'pan 5,0; dump a.png; zoom 2;
                         wait 10; reset; dump b.png; quit'; also: move x,y,z (controlled entity)
+  --pose-script <file>  replay an `omni-pose-targets 1` file (examples/case_b_follow.rs) on the
+                        scene's driven entities, one script step per simulation step; at the
+                        end the scene restarts and the script runs again
   --bench               time frames: --warmup N (default 100) then --frames N;
                         prints a JSON report to stdout and exits
   --samples <path>      with --bench: write raw per-frame samples (ns) as JSON
@@ -59,6 +62,8 @@ pub struct Args {
     pub after_frames: u64,
     /// `--input-script` text, already parsed.
     pub script: Option<Vec<ScriptCmd>>,
+    /// `--pose-script` file.
+    pub pose_script: Option<PathBuf>,
     /// `--bench` settings.
     pub bench: Option<Bench>,
     /// `--dump-sequence` settings.
@@ -135,11 +140,20 @@ pub fn bundle_default_scene(exe: &Path) -> Option<PathBuf> {
     scene.is_file().then_some(scene)
 }
 
+/// Pose script a bundle replays on its default scene, if the bundle has one.
+pub const BUNDLE_DEFAULT_POSES: &str = "default.targets";
+
+/// `default.targets` next to a bundle's `default.json`, when it exists.
+pub fn bundle_default_poses(scene: &Path) -> Option<PathBuf> {
+    let poses = scene.with_file_name(BUNDLE_DEFAULT_POSES);
+    poses.is_file().then_some(poses)
+}
+
 /// Parse result.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Parsed {
     /// Run with these options.
-    Run(Args),
+    Run(Box<Args>),
     /// Print usage and exit 0.
     Help,
 }
@@ -161,6 +175,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
     let mut dump_png = None;
     let mut after_frames = None;
     let mut script = None;
+    let mut pose_script = None;
     let mut bench = false;
     let mut warmup = None;
     let mut frames = None;
@@ -206,6 +221,7 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
                     parse_script(value(&mut it, a)?).map_err(|e| format!("--input-script: {e}"))?,
                 )
             }
+            "--pose-script" => pose_script = Some(PathBuf::from(value(&mut it, a)?)),
             "--bench" => bench = true,
             "--warmup" => warmup = Some(count(value(&mut it, a)?, a)?),
             "--frames" => {
@@ -236,10 +252,16 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
     if every.is_some() && seq_dir.is_none() {
         return Err("--every needs --dump-sequence".into());
     }
-    if bench && (dump_png.is_some() || script.is_some() || seq_dir.is_some()) {
+    if bench
+        && (dump_png.is_some() || script.is_some() || seq_dir.is_some() || pose_script.is_some())
+    {
         return Err(
-            "--bench runs alone, without --dump-png, --dump-sequence or --input-script".into(),
+            "--bench runs alone, without --dump-png, --dump-sequence, --input-script or --pose-script"
+                .into(),
         );
+    }
+    if test_pattern && pose_script.is_some() {
+        return Err("--pose-script needs a scene".into());
     }
     if seq_dir.is_some() && dump_png.is_some() {
         return Err("--dump-sequence and --dump-png are separate modes; use 'dump' in --input-script for extra PNGs".into());
@@ -271,16 +293,17 @@ pub fn parse<'a>(args: impl IntoIterator<Item = &'a str>) -> Result<Parsed, Stri
         (Some(_), true) => return Err("give a scene or --test-pattern, not both".into()),
         (None, false) => return Err("missing scene path".into()),
     };
-    Ok(Parsed::Run(Args {
+    Ok(Parsed::Run(Box::new(Args {
         source,
         font_px,
         window_size: win,
         dump_png,
         after_frames: after_frames.unwrap_or(1),
         script,
+        pose_script,
         bench,
         sequence,
-    }))
+    })))
 }
 
 #[cfg(test)]
@@ -289,7 +312,7 @@ mod tests {
 
     fn run(s: &str) -> Result<Args, String> {
         match parse(s.split_whitespace())? {
-            Parsed::Run(a) => Ok(a),
+            Parsed::Run(a) => Ok(*a),
             Parsed::Help => Err("help".into()),
         }
     }
@@ -305,6 +328,8 @@ mod tests {
 
     #[test]
     fn defaults_and_help() {
+        let a = run("s.json --pose-script t.txt").unwrap();
+        assert_eq!(a.pose_script, Some("t.txt".into()));
         let a = run("--test-pattern").unwrap();
         assert_eq!(
             (a.source, a.font_px, a.dump_png, a.after_frames),
@@ -312,6 +337,7 @@ mod tests {
         );
         assert_eq!(parse(["x", "--help"]), Ok(Parsed::Help));
         assert_eq!((a.script, a.bench, a.sequence), (None, None, None));
+        assert_eq!(a.pose_script, None);
         assert_eq!(a.window_size, None);
     }
 
@@ -367,9 +393,13 @@ mod tests {
         assert_eq!(bundle_default_scene(&exe), None, "no scene file yet");
         let scene = contents.join("Resources").join(BUNDLE_DEFAULT_SCENE);
         std::fs::write(&scene, "{}").unwrap();
-        assert_eq!(bundle_default_scene(&exe), Some(scene));
+        assert_eq!(bundle_default_scene(&exe), Some(scene.clone()));
         assert_eq!(bundle_default_scene(&root.join("bin/omni-desktop")), None);
         assert_eq!(bundle_default_scene(Path::new("omni-desktop")), None);
+        assert_eq!(bundle_default_poses(&scene), None, "no pose script yet");
+        let poses = scene.with_file_name(BUNDLE_DEFAULT_POSES);
+        std::fs::write(&poses, "omni-pose-targets 1").unwrap();
+        assert_eq!(bundle_default_poses(&scene), Some(poses));
         std::fs::remove_dir_all(&root).ok();
     }
 
@@ -400,6 +430,9 @@ mod tests {
             "a.json --window-size 800",
             "a.json --window-size 10x10",
             "a.json --window-size axb",
+            "a.json --pose-script",
+            "--test-pattern --pose-script t.txt",
+            "a.json --bench --pose-script t.txt",
         ] {
             assert!(run(bad).is_err(), "{bad:?} should fail");
         }

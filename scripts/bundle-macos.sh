@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds a double-clickable macOS app for the desktop viewer.
 #
-#   scripts/bundle-macos.sh [--bundle-id ID] [--name NAME] [default-scene.json]
+#   scripts/bundle-macos.sh [--bundle-id ID] [--name NAME] [--pose-script FILE]
+#                           [default-scene.json]
 #
 # Each build gets its own identity, so several bundles can coexist without
 # LaunchServices or UI automation picking an older one:
@@ -12,19 +13,23 @@
 # release Mach-O named by CFBundleExecutable (no wrapper script). With no
 # arguments the app opens Contents/Resources/assets/scenes/default.json
 # (default scene: courtyard.json). Fails if any bundled scene `uses` a
-# library missing from the bundle. The bundle is ad-hoc signed with its
-# bundle id and registered with LaunchServices.
+# library missing from the bundle. --pose-script copies an
+# `omni-pose-targets 1` file to Resources/assets/scenes/default.targets; the
+# app then replays it on the default scene (omni-desktop --pose-script). The
+# bundle is ad-hoc signed with its bundle id and registered with LaunchServices.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 bundle_id=""
 name=""
 scene=""
+poses=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --bundle-id) bundle_id="${2:?--bundle-id needs a value}"; shift 2 ;;
     --name) name="${2:?--name needs a value}"; shift 2 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    --pose-script) poses="${2:?--pose-script needs a value}"; shift 2 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     -*) echo "bundle-macos.sh: unknown option $1" >&2; exit 2 ;;
     *)
       [ -z "$scene" ] || { echo "bundle-macos.sh: one scene only" >&2; exit 2; }
@@ -35,6 +40,7 @@ scene="${scene:-$root/assets/scenes/courtyard.json}"
 
 [ "$(uname -s)" = Darwin ] || { echo "bundle-macos.sh: macOS only" >&2; exit 1; }
 [ -f "$scene" ] || { echo "bundle-macos.sh: no scene $scene" >&2; exit 1; }
+[ -z "$poses" ] || [ -f "$poses" ] || { echo "bundle-macos.sh: no pose script $poses" >&2; exit 1; }
 
 stem="$(basename "$scene" .json)"
 stem="${stem//[^A-Za-z0-9-]/-}"
@@ -65,6 +71,9 @@ cp "$target/release/omni-desktop" "$app/Contents/MacOS/omni-desktop"
 # binary; its licence ships with it.
 rsync -a --exclude 'gen/' "$root/assets/" "$app/Contents/Resources/assets/"
 cp "$scene" "$app/Contents/Resources/assets/scenes/default.json"
+if [ -n "$poses" ]; then
+  cp "$poses" "$app/Contents/Resources/assets/scenes/default.targets"
+fi
 cp "$root/THIRD_PARTY_NOTICES.md" "$app/Contents/Resources/"
 
 # Every bundled scene's `uses` target must be in the bundle.

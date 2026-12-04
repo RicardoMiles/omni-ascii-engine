@@ -138,3 +138,46 @@ fn v2_scene_with_uses_library_renders_headless() {
     );
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn pose_script_needs_driven_objects_and_a_readable_file() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../");
+    let drive = format!("{root}assets/scenes/case-b-drive.json");
+    let targets = format!("{root}docs/reports/engine-delivery/case-b/case-b-drive.targets.txt");
+    let spatial = format!("{root}assets/scenes/spatial-test.json");
+    let dir = std::env::temp_dir().join(format!("omni-desktop-pose-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // spatial-test has no driven entity: refused before any window.
+    let out = desktop(&[&spatial, "--pose-script", &targets]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("--pose-script"));
+    // Missing file.
+    let out = desktop(&[&drive, "--pose-script", "/nonexistent/targets.txt"]);
+    assert_eq!(out.status.code(), Some(1));
+    // The recorded drive moves the cars: frame 1 differs from frame 11.
+    let d = dir.join("seq");
+    let out = desktop(&[
+        &drive,
+        "--pose-script",
+        &targets,
+        "--dump-sequence",
+        d.to_str().unwrap(),
+        "--frames",
+        "11",
+        "--every",
+        "10",
+        "--font-px",
+        "6",
+        "--window-size",
+        "1440x1152",
+    ]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let first = std::fs::read(d.join("frame_000001.txt")).unwrap();
+    let later = std::fs::read(d.join("frame_000011.txt")).unwrap();
+    assert_ne!(first, later);
+    std::fs::remove_dir_all(&dir).ok();
+}

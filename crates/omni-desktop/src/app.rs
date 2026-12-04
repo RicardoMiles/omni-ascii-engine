@@ -280,7 +280,7 @@ impl App {
         let mut visible = 0;
         if let View::Scene(s) = &mut self.view {
             for _ in 0..steps {
-                s.sim.step();
+                s.step()?;
             }
         }
         let t_render = Instant::now();

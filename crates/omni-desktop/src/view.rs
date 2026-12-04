@@ -11,6 +11,7 @@ use omni_core::{
 };
 
 use crate::input::{CameraAction, ScriptCmd};
+use crate::pose::PoseScript;
 
 /// Empty-cell value for `render` from the scene's background style.
 ///
@@ -40,6 +41,8 @@ pub struct SceneView {
     background: Cell,
     frame: CharacterFrame,
     warned_truncated: bool,
+    path: PathBuf,
+    poses: Option<PoseScript>,
 }
 
 impl SceneView {
@@ -63,7 +66,40 @@ impl SceneView {
             background,
             frame,
             warned_truncated: false,
+            path: path.to_path_buf(),
+            poses: None,
         })
+    }
+
+    /// Replays `poses` from now on (`--pose-script`); when the script ends,
+    /// the world restarts from the scene file and the script from step 0.
+    /// The camera is kept.
+    ///
+    /// # Errors
+    /// The script names an object that is not a driven entity of this scene.
+    pub fn set_pose_script(&mut self, poses: PoseScript) -> Result<(), String> {
+        poses.check(&self.sim)?;
+        self.poses = Some(poses);
+        Ok(())
+    }
+
+    /// One fixed simulation step, with this step's pose targets set first.
+    ///
+    /// # Errors
+    /// Reloading the scene at the end of a pose script failed, or the
+    /// simulation refused a target.
+    pub fn step(&mut self) -> Result<(), String> {
+        if let Some(poses) = self.poses.take() {
+            if self.sim.tick() >= poses.step_count() {
+                self.sim = Self::load(&self.path)?.sim;
+            }
+            let tick = self.sim.tick();
+            let applied = poses.apply(&mut self.sim, tick);
+            self.poses = Some(poses);
+            applied?;
+        }
+        self.sim.step();
+        Ok(())
     }
 
     /// Renders the current world into the reused frame.
@@ -159,13 +195,16 @@ impl View {
     }
 
     /// Steps the simulation once and renders; a static frame is unchanged.
-    pub fn step_and_render(&mut self) -> Option<RenderStats> {
+    ///
+    /// # Errors
+    /// See [`SceneView::step`].
+    pub fn step_and_render(&mut self) -> Result<Option<RenderStats>, String> {
         match self {
             View::Scene(s) => {
-                s.sim.step();
-                Some(s.render())
+                s.step()?;
+                Ok(Some(s.render()))
             }
-            View::Static(_) => None,
+            View::Static(_) => Ok(None),
         }
     }
 }
@@ -307,6 +346,78 @@ mod tests {
         assert!(f.cells().iter().all(|c| (0x20..=0x7E).contains(&c.glyph)));
         let distinct: std::collections::BTreeSet<u8> = f.cells().iter().map(|c| c.glyph).collect();
         assert_eq!(distinct.len(), 95);
+    }
+
+    const CASE_B: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../assets/scenes/case-b-drive.json"
+    );
+    const CASE_B_TARGETS: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/reports/engine-delivery/case-b/case-b-drive.targets.txt"
+    );
+
+    #[test]
+    fn pose_script_drives_the_scene_and_restarts_at_its_end() {
+        let full = PoseScript::read(Path::new(CASE_B_TARGETS)).unwrap();
+        assert_eq!(full.step_count(), 1200);
+        // The first 10 steps of the recorded drive.
+        let text = std::fs::read_to_string(CASE_B_TARGETS).unwrap();
+        let short: String = text
+            .lines()
+            .filter(|l| {
+                l.starts_with(|c: char| !c.is_ascii_digit())
+                    || l.split(' ').next().and_then(|s| s.parse::<u32>().ok()) < Some(10)
+            })
+            .map(|l| format!("{l}\n"))
+            .collect();
+        let short = PoseScript::parse(&short).unwrap();
+        assert_eq!(short.step_count(), 10);
+
+        let mut s = SceneView::load(Path::new(CASE_B)).unwrap();
+        let rover = s
+            .sim
+            .world()
+            .entities()
+            .iter()
+            .find(|e| matches!(e.motion, Motion::Driven { .. }))
+            .map(|e| e.id)
+            .unwrap();
+        let start = s.sim.entity_pose(rover).unwrap();
+        s.set_pose_script(short.clone()).unwrap();
+        for _ in 0..10 {
+            s.step().unwrap();
+        }
+        let moved = s.sim.entity_pose(rover).unwrap();
+        assert!(
+            (moved.pos - start.pos).length() > 0.1,
+            "{start:?} -> {moved:?}"
+        );
+
+        // Step 11 restarts the world and replays step 0.
+        s.step().unwrap();
+        assert_eq!(s.sim.tick(), 1);
+        let mut fresh = SceneView::load(Path::new(CASE_B)).unwrap();
+        fresh.set_pose_script(short).unwrap();
+        fresh.step().unwrap();
+        assert_eq!(s.sim.entity_pose(rover), fresh.sim.entity_pose(rover));
+    }
+
+    #[test]
+    fn pose_script_on_a_non_driven_object_is_refused() {
+        let mut s = SceneView::load(Path::new(CASE_B)).unwrap();
+        let fixed = s
+            .sim
+            .world()
+            .entities()
+            .iter()
+            .find(|e| !matches!(e.motion, Motion::Driven { .. }))
+            .map(|e| e.id.0)
+            .unwrap();
+        let bad = PoseScript::parse(&format!("omni-pose-targets 1\n0 {fixed} 0 0 0 0\n")).unwrap();
+        assert!(s.set_pose_script(bad).unwrap_err().contains("not driven"));
+        let unknown = PoseScript::parse("omni-pose-targets 1\n0 999999 0 0 0 0\n").unwrap();
+        assert!(s.set_pose_script(unknown).unwrap_err().contains("unknown"));
     }
 
     #[test]
