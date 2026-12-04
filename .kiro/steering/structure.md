@@ -62,3 +62,5 @@ docs/                       # 上手、开发、交接说明
 ## Continuous delivery layout
 `.kiro/specs/engine-delivery/` 定义总 requirements/design/tasks；`docs/ROADMAP.md` 指明阶段、依赖、所有权和稳定版。视觉阶段继续原目录，不迁走正在执行的任务。新验收汇总到 `docs/reports/engine-delivery/` 并链接原始阶段证据。
 绑定建议 `crates/omni-ffi/`、`bindings/cpp/`、`bindings/python/`、`examples/{rust,cpp,python}/`，按实际需要创建，不做空目录交付。共享 Cargo/schema/API 归主集成者；绑定 worker 不并发改共享清单。语言示例复用 assets/scenes，不复制核心算法。
+
+Case A／Case B 的场景和资产保留在同一 assets 树；Case B 的证据放 `docs/reports/engine-delivery/case-b/`，规格见 `.kiro/specs/engine-delivery/case-b-vehicle-follow.md`。跟随行为属于复用公共状态／输入接口的样例控制模块，不塞入字符渲染循环。当前已有 workers 按任务所有权续用，集成者串行提交协调文档和实现；不要因本次更新重建仓库或覆盖他人未提交代码。

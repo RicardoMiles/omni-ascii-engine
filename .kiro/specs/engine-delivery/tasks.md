@@ -1,6 +1,18 @@
 # Continuous delivery tasks
 
-Status: ACTIVE. Supervisor Go Mode created 2026-12-03 21:16 UTC; no token budget. Current main baseline 52da712. All new commits actual time.
+Status: implementation/supervision resumed by latest 2026-12-04 user instruction. Automation ACTIVE; independent Codex goal tool still paused, restoration unverified. Current N1–N5 supersedes stale operational states below. Last observed main 42f1eba, stable demo-vq-6 at c00234c. New commits actual time.
+
+## Current queue — after morning review
+
+- [ ] N1 Existing integrator finishes Python 3.9 real-example compatibility and frozen-library binding runs; review/integrate display2 1383cf7. Record exact commit, supported versions actually executed and real outputs. Preserve current main bindings edits; no duplicate worker.
+- [ ] N2 Deliver exact integrated native app path/hash and unique bundle identity. Supervisor actually views and operates pan/zoom/reset, movement, resize and exit. OS attachment failure stays BLOCKED; scripts cannot substitute.
+- [ ] N3 Continue existing core6/content6 and R12 review. Fix Case A blocky figures, repetitive X/A/v patterns, roof-heavy composition and weak warm figure separation. Compare new full/asset/character close-ups and >=10s continuous output. F2 NOT PASSED from actual morning comparison, not merely awaiting first review.
+- [ ] N4 At next integration boundary freeze Case B pose/yaw, attached-light and example-controller contracts, numeric follow limits, ABI/schema compatibility and owners. Dispatch original vehicle/follow sample and Rust/C++/Python verification under case-b-vehicle-follow.md B1–B6. Keep Case A regressions; do not interrupt active owners or duplicate task trees.
+- [ ] N5 Integrate both cases, required checks and language examples serially on frozen artifacts; actual static/moving/OS input review; update F1–F8/B1–B6, visual-gap and demo index. Preserve tags; record actual remote refs. Failures trigger next package immediately.
+
+Conductor chat-16-1796323599; integrator chat-17-1796323802. Existing workers keep files until explicit handoff. Record session/worktree, base/commit, commands/evidence and next step. Four-hour automation is fallback; do not wait for it or 11-hour UI backoff to integrate ready work. No performance/cost measurement.
+
+## Historical execution log (evidence, not current queue)
 
 - [x] D0 Activate expanded supervisor goal; update AGENTS/steering/current entry/roadmap and remove stage-only stop rules.
 - [ ] D1 Resume existing Kiro workers and persist plan-review report; freeze visual and external facade contracts/ownership. Approval timeouts observed, not code failures.

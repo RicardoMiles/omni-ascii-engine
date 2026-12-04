@@ -1,7 +1,8 @@
 # Engine delivery — stable acceptance contract
 
 User authorization: 2026-12-03. Status: ACTIVE, not achieved.
-Reference: https://www.instagram.com/reel/Df_JH2FhK_G/
+Reference Case A: https://www.instagram.com/reel/Df_JH2FhK_G/
+Supplemental reference Case B (user added 2026-12-04): https://www.instagram.com/reel/DggPO0pxGbW/ . The vehicle/following reuse case and its required evidence are defined in `case-b-vehicle-follow.md`; it extends F2/F3/F6/F7, does not replace Case A or lower its visual bar.
 
 | ID | Final required outcome | Evidence |
 |---|---|---|

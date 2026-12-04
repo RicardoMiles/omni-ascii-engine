@@ -2,6 +2,14 @@
 
 Continue existing architecture and Kiro sessions; do not restart implementation. Kiro claude-opus-5.5 remains the executor and reviewer model.
 
+## Effective plan — after 2026-12-04 morning review
+
+Use N1–N5 in tasks.md and docs/ROADMAP.md. Earlier flow below describes original contracts; do not replay completed bootstrap. Continue compatibility integration, core6/content6 and R12 review. Integrate display2 and provide identifiable native app for OS tests. Preserve demo-vq-6. F2 NOT PASSED from actual morning comparison.
+
+Before Case B, audit facade and freeze generic world pose/yaw, local light attachment, visual/collision bounds behavior and version compatibility. Following belongs to an example controller using public APIs, not scene-specific renderer code. Record deterministic follow spacing, turn bounds and stop tolerance before implementation. Share operation sequence across Rust/C++/Python; compare complete cells using frozen library. See case-b-vehicle-follow.md B1–B6. Free workers can prepare independent assets after contracts; active owners retain their files.
+
+For this update Codex temporarily owns AGENTS.md, three steering files, specs/README.md, engine-delivery/{requirements,design,tasks,case-b-vehicle-follow}.md, visual-quality-prototype/requirements.md and docs/ROADMAP.md. Kiro continues code independently. Explicit handoff returns these documents to integrator for serial review/commit and execution-status maintenance; product/acceptance changes remain coordinated.
+
 ## Flow and packages
 1. Existing visual integrator freezes geometry/material/light/schema and visual bounds, then immediately delegates complete geometry+lighting and scene+animation packages with explicit dependency boundaries. Existing V6 worker continues its worktree; existing reviewer saves findings.
 2. Integrator freezes minimal facade and ABI independently of internal visual representation: load scene, simulation step, camera/light controls, render/read CharacterFrame, error query, destroy, ABI version. Avoid binding private internal structs. This permits visual and interface work in parallel.
