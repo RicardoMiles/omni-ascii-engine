@@ -63,3 +63,19 @@ https://www.instagram.com/reel/Df_JH2FhK_G/
 ## Active direction — midday 2026-12-04
 
 Python compatibility, window identity and Case B pose/yaw/attached-light API freeze are implemented. Next delivery is dynamic reuse: deterministic leader/companion movement and moving illumination through the same Rust core and C++/Python replay. Preserve Case A quality work. Fix visible lighting discontinuities with more than eight lights before judging the new twelve-light scenes. Brighter images and readable static vehicle assets are progress, not reference-quality or motion acceptance. Current queue/evidence: engine-delivery/tasks.md and docs/reports/engine-delivery/supervisor-2026-12-04-midday.md.
+
+## Active direction — afternoon 2026-12-04
+
+Preserve demo-vq-8 while finishing desktop Case B pose playback, car framing/turn stability and Case A walking-character/face quality. R14 closes the >8-light energy defect and supplies three-language moving-scene parity, not F2 acceptance. content11 coat improvements have a reported motion-churn regression to fix before treating them as complete. Existing Kiro execution is quota-blocked as of 16:42 UTC; resume the same workers after account capacity is restored, without changing quality goals or silently changing models. Current queue and recovery evidence: engine-delivery/tasks.md and docs/reports/engine-delivery/supervisor-2026-12-04-afternoon.md. User's video workflow now runs entirely on Envision MacBook; no Hackintosh dependency.
+
+## Account restored — 2026-12-04 18:41 UTC
+
+User explicitly requested IAM login and approved Okta. Crew now explicitly runs as Company SSO / IAM Identity Center (not the separate Google CLI account). Live Crew account UI shows KIRO PRO, 4/1000 used, 996 remaining, overage used 0. This supersedes the earlier active-account quota block; the Google kiroween26 grant remains exhausted. No paid upgrade or overage setting changed. Resume the existing conductor/integrator/worktrees on claude-opus-5.5; verify actual new tool execution, not task-board status alone. Existing recovery snapshots and quality gates remain valid.
+
+## Model gate after IAM switch — 2026-12-04 18:42 UTC
+
+IAM login is complete and Crew showed 996 credits remaining. However, both its session picker and full Selectable Models list advertise only auto, claude-sonnet-4.5, claude-haiku-4.5, deepseek-3.2, minimax-m2.5, minimax-m2.1, glm-5 and qwen3-coder-next; claude-opus-5.5 is absent. Sending the resume message triggered an unexpected automatic switch from the previous Opus selection to auto. Supervisor stopped that turn after read-only work-ledger/git/resource checks were visible; no completed implementation is claimed. The mandatory Opus instruction has not been relaxed. Do not resume auto or another model without user choosing the change. Account restored is not equivalent to required model available.
+
+## User model override — 2026-12-04
+
+User explicitly requested the 1x model to reduce usage. Use **auto (1.0x credit multiplier)** for this project's conductor and all existing implementation/review workers. This supersedes the previous mandatory claude-opus-5.5 requirement and the IAM model gate; do not apply the change globally to unrelated projects. Auto is provider routing, not a guaranteed specific model or token reduction. Continue existing worktrees and preserve unfinished edits; no duplicate workers. Prioritize actual implementation and targeted validation, avoid repeated unchanged polling/full-suite reruns. Quality acceptance remains F1–F8/B1–B6; no performance/cost benchmarking. Do not purchase credits or enable overages.

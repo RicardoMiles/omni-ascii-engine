@@ -1,5 +1,9 @@
 # Omni ASCII Engine — agent execution agreement
 
+## User model override — 2026-12-04
+
+User explicitly requested the 1x model to reduce usage. Use **auto (1.0x credit multiplier)** for this project's conductor and all existing implementation/review workers. This supersedes the previous mandatory claude-opus-5.5 requirement and the IAM model gate; do not apply the change globally to unrelated projects. Auto is provider routing, not a guaranteed specific model or token reduction. Continue existing worktrees and preserve unfinished edits; no duplicate workers. Prioritize actual implementation and targeted validation, avoid repeated unchanged polling/full-suite reruns. Quality acceptance remains F1–F8/B1–B6; no performance/cost benchmarking. Do not purchase credits or enable overages.
+
 ## Read first
 完整读取 `.kiro/steering/product.md`、`tech.md`、`structure.md`，以及 `.kiro/specs/README.md` 指向的当前规格。当前处于对齐阶段时先读 alignment.md；进入实现后读取该轮 requirements.md、design.md、tasks.md。Steering 是稳定目标和约束，阶段 spec 是里程碑；总终点以 engine-delivery/requirements.md 的 F1–F8 为准。用户明确授权 Kiro Crew 在本项目自主实现、测试、修复、分步提交，并创建对应 GitHub 仓库。不得将文档完成等同于引擎完成。
 
