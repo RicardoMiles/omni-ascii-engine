@@ -185,7 +185,9 @@ impl Ambient {
 /// max(N·L, 0)`, with `falloff(d) = (1 − (d/radius)²)²` (1 at the light,
 /// smoothly 0 at `radius`). Shadowed lights test the segment from
 /// `hit.pos + hit.normal * SHADOW_EPSILON` to the light with
-/// `occluded(.., None)`, so other parts of the same asset cast shadows too.
+/// `occluded(.., None)`, so other parts of the same asset cast shadows too;
+/// a light mounted on an entity ([`World::set_light_mount`]) ignores that
+/// entity, so a headlamp set into a car body still lights the road.
 /// The light is treated as a small bulb (radius 0.1): the point nearest the
 /// surface is tested, then four rim points, giving the visible share; so
 /// geometry that only pokes into the bulb does not block it, and a light
@@ -257,7 +259,21 @@ pub(crate) fn irradiance_with(
         let d = to.length();
         let visible = if light.shadows {
             let start = hit.pos + hit.normal * SHADOW_EPSILON;
-            bulb_visibility(world, bounds, shift, start, light.pos, to / d.max(1e-6))
+            // A mounted light (headlamp) sits in its parent's body; the
+            // parent never shadows it, so the lamp need not be placed
+            // exactly on the body's surface to light the ground ahead.
+            let parent = world
+                .light_mount(crate::types::LightId(i as u16))
+                .map(|m| m.parent);
+            bulb_visibility(
+                world,
+                bounds,
+                shift,
+                start,
+                light.pos,
+                to / d.max(1e-6),
+                parent,
+            )
         } else {
             1.0
         };
@@ -285,23 +301,24 @@ fn bulb_visibility(
     start: Vec3,
     centre: Vec3,
     dir: Vec3,
+    ignore: Option<crate::types::ObjectId>,
 ) -> f32 {
     let r = LIGHT_BULB_RADIUS;
     if (centre - start).length() <= r * 2.0 {
-        return if occluded_with(world, bounds, shift, start, centre, None) {
+        return if occluded_with(world, bounds, shift, start, centre, ignore) {
             0.0
         } else {
             1.0
         };
     }
-    if !occluded_with(world, bounds, shift, start, centre - dir * r, None) {
+    if !occluded_with(world, bounds, shift, start, centre - dir * r, ignore) {
         return 1.0;
     }
     let u = dir.any_orthonormal_vector();
     let v = dir.cross(u);
     let seen = [u, -u, v, -v]
         .iter()
-        .filter(|&&o| !occluded_with(world, bounds, shift, start, centre + o * r, None))
+        .filter(|&&o| !occluded_with(world, bounds, shift, start, centre + o * r, ignore))
         .count();
     seen as f32 / 4.0
 }
