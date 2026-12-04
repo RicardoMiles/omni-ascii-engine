@@ -21,14 +21,16 @@ scene="$1" out="$2" steps="${3:-60}" py="${4:-python3}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
-# Python must load the same library the C++ side was built against.
-target="${CARGO_TARGET_DIR:-$repo/target}"
+# C++ and Python load one frozen copy of the library in this run's own
+# <out>/lib (build.sh makes it), never target/release, which a concurrent
+# release build may rewrite or remove mid-run.
 case "$(uname -s)" in
     Darwin) lib=libomni_ffi.dylib ;;
     MINGW* | MSYS* | CYGWIN*) lib=omni_ffi.dll ;;
     *) lib=libomni_ffi.so ;;
 esac
-export OMNI_FFI_LIB="$target/release/$lib"
+export OMNI_FROZEN_LIB_DIR="$out/lib"
+export OMNI_FFI_LIB="$OMNI_FROZEN_LIB_DIR/$lib"
 
 "$repo/bindings/cpp/build.sh" > "$out/cpp-build.log" 2>&1
 "$repo/bindings/cpp/parity.sh" ${light[@]+"${light[@]}"} "$scene" "$out" "$steps" > "$out/rust-cpp-parity.log" 2>&1
@@ -40,6 +42,7 @@ result="$out/parity3-result.txt"
 {
     echo "scene $scene"
     echo "params ${params[*]}"
+    echo "library $OMNI_FFI_LIB sha256 $(shasum -a 256 "$OMNI_FFI_LIB" | cut -d' ' -f1)"
     status=0
     n=0
     for f in "$out"/rust/*.txt "$out"/rust/*.size "$out"/rust/*.cells; do

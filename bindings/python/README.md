@@ -101,10 +101,19 @@ writes `NAME.txt`, `NAME.cells`/`NAME.size` (raw `OmniCell` records) and
 `run.json` per frame. Tests skip themselves when the library is missing or
 is only the ABI skeleton; `test_parity.py` compares every cell (size,
 glyph, fg, bg, object, depth bits) and the text with
-`target/release/omni-cli render --format json`.
+`target/release/omni-cli render --format json`; `test_example.py` runs
+`run_scene.py` as a script under the interpreter running the tests.
+
+`parity3.sh` and `run_evidence.sh` do not load `target/release` directly:
+`bindings/cpp/build.sh` copies the library into the run's own directory
+(`<out>/lib`, or `$OMNI_FROZEN_LIB_DIR`) and C++ and Python both load that
+copy, so a concurrent `cargo build --release` cannot swap or remove it
+mid-run. Still run one build at a time.
 
 ## Verified / not verified
 
 Evidence of real runs lives under `docs/reports/engine-delivery/python/`.
 Only what that directory records is verified (macOS arm64, CPython 3.12).
-Linux, Windows and other Python versions are not verified.
+The unit tests and the example also ran on the system CPython 3.9.6
+(`docs/reports/engine-delivery/r12-evidence/`). Linux, Windows and other
+Python versions are not verified.

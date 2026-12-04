@@ -94,7 +94,10 @@ def main(argv: list[str] | None = None) -> int:
         w, h = eng.frame_size()
         text = eng.text()
         canon = CanonicalFrame(w, h, eng.cells_bytes())
-        (args.out / f"{name}.txt").write_text(text, encoding="utf-8", newline="")
+        # open(newline="") keeps "\n" on every OS; Path.write_text has no
+        # newline argument before Python 3.10 (pyproject allows >=3.9).
+        with open(args.out / f"{name}.txt", "w", encoding="utf-8", newline="") as f:
+            f.write(text)
         write(canon, args.out / f"{name}.cells")
         frames[name] = {"tick": eng.tick(), "size": [w, h], **summary(canon)}
         log.append(f"render -> {name} tick={eng.tick()} {w}x{h}")

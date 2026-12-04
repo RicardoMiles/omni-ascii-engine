@@ -39,6 +39,18 @@ fi
 
 run cargo build -p omni-ffi --release -j 4 --locked
 run cargo build -p omni-cli --release -j 4 --locked
+# Freeze the library and omni-cli for this run (a concurrent release build may
+# rewrite target/release): build.sh copies the library into $FROZEN and runs
+# the C++ tests on that copy.
+FROZEN="$ROOT/.local/py-evidence-frozen"
+run env OMNI_FROZEN_LIB_DIR="$FROZEN" bindings/cpp/build.sh
+cp target/release/omni-cli "$FROZEN/omni-cli"
+CLI="$FROZEN/omni-cli"
+case "$(uname -s)" in
+  Darwin) export OMNI_FFI_LIB="$FROZEN/libomni_ffi.dylib" ;;
+  MINGW* | MSYS* | CYGWIN*) export OMNI_FFI_LIB="$FROZEN/omni_ffi.dll" ;;
+  *) export OMNI_FFI_LIB="$FROZEN/libomni_ffi.so" ;;
+esac
 [ -x "$VENV/bin/python" ] || run python3 -m venv "$VENV"
 run "$VENV/bin/pip" install -q -e bindings/python
 PY="$VENV/bin/python"
@@ -53,8 +65,8 @@ for scene in "${SCENES[@]}"; do
   rm -rf "$dir"; mkdir -p "$dir"
   run "$PY" bindings/python/examples/run_scene.py "$scene" --out "$dir" --steps 60 --move 1,0,0
   # Rust reference for the same scene, seed, input and steps (public Rust API via omni-cli).
-  run target/release/omni-cli render "$scene" --steps 60 --move 1,0,0 --format json --out "$dir/rust-moved.json"
-  run target/release/omni-cli render "$scene" --steps 60 --move 1,0,0 --format text --out "$dir/rust-moved.txt"
+  run "$CLI" render "$scene" --steps 60 --move 1,0,0 --format json --out "$dir/rust-moved.json"
+  run "$CLI" render "$scene" --steps 60 --move 1,0,0 --format text --out "$dir/rust-moved.txt"
   run "$PY" -m omni_ascii.compare "$dir/rust-moved.json" "$dir/moved.cells"
   run cmp "$dir/rust-moved.txt" "$dir/moved.txt"
   echo "text identical: $dir/rust-moved.txt == $dir/moved.txt" | tee -a "$LOG"

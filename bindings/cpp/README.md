@@ -42,6 +42,10 @@ clang++ -std=c++17 -Ibindings/cpp/include app.cpp \
   -Ltarget/release -lomni_ffi -Wl,-rpath,$PWD/target/release -o app
 ```
 
+`build.sh` links its programs to a frozen copy instead (`target/cpp/lib`,
+or `$OMNI_FROZEN_LIB_DIR`; on macOS with install name `@rpath/libomni_ffi.dylib`),
+so a later release build does not change the library they run on.
+
 The build produces a shared library (`libomni_ffi.dylib`) and a static one
 (`libomni_ffi.a`). Only the shared library link is verified. A static link
 also needs the system libraries Rust's standard library uses
