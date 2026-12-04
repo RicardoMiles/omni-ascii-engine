@@ -1,5 +1,17 @@
 # Continuous delivery tasks
 
+## Tonight's checklist — 2026-12-04 evening (integrator chat-17, 20:45 UTC)
+Scope: `.kiro/steering/release-validation.md`. Character detail is DEFERRED; long-term F2 stays FAIL.
+- [x] desktop `--pose-script` (41baa32); content11 (f6cc67b); caseb2 (bcee2b0); content12 (0d078d5, candidate)
+- [x] core8 REVERTED (efa1ac3): frames about 3.6x slower, too slow for a real window. Its turn-flicker gain (29.9 → 16.4) is NOT in demo-vq-9. Branch `wt/vq-core8` (e7ecfe7) kept for a later fix. R14-7 beam-edge flicker and static A-B-A stay open.
+- [ ] candidate `.app`s (hill-corner, lantern-lane, case-b-drive with pose replay) built and reported
+- [ ] one fmt/clippy/test/release run on the final source hash
+- [ ] one three-language per-cell check: Case A and moving Case B with car lamps
+- [ ] 10 s+ continuous video watched (Case A walk; Case B turn, follow, moving lamps, loop seam)
+- [ ] same-view comparison with demo-vq-8, every regression named
+- [ ] supervisor real-window results (pan, zoom, wheel, reset, resize, character control, Esc, Case B loop)
+- [ ] USER chooses content11 or content12; if content11, one new commit reverts 0d078d5. No demo-vq-9 tag before that choice.
+
 ## User model override — 2026-12-04
 
 User explicitly requested the 1x model to reduce usage. Use **auto (1.0x credit multiplier)** for this project's conductor and all existing implementation/review workers. This supersedes the previous mandatory claude-opus-5.5 requirement and the IAM model gate; do not apply the change globally to unrelated projects. Auto is provider routing, not a guaranteed specific model or token reduction. Continue existing worktrees and preserve unfinished edits; no duplicate workers. Prioritize actual implementation and targeted validation, avoid repeated unchanged polling/full-suite reruns. Quality acceptance remains F1–F8/B1–B6; no performance/cost benchmarking. Do not purchase credits or enable overages.
