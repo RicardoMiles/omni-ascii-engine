@@ -1,5 +1,9 @@
 # Current execution entry
 
+## Latest user instruction — stop at 21:10 London, 2026-12-04
+
+Scheduled supervision is cancelled (`omni-ascii` deleted). Read release-validation.md's latest stop boundary: finish the current stable release only, no new feature work, no indefinite F1–F8 loop. Stop this project's Kiro self-nudge/monitor by 21:10, preserve artifacts, report verified results and limitations, hand over video-ready launch paths. content12 remains the user's choice.
+
 ## Latest release scope — 2026-12-04 evening
 
 Read `.kiro/steering/release-validation.md` first. User defers character fine detail to the next stage and accepts that limitation in tonight's stable release. Keep the long-term F2 verdict honest; it is not a blocker solely for deferred character polish. After viewing same-frame screenshots, user explicitly selected the newer content12 (main 0d078d5); keep it and do not wait for another appearance choice. Final-build visual/input/three-language checks remain required. Integrator owns committing this handoff and updating the live checklist.
