@@ -51,10 +51,15 @@ SURFACES = [
     # away from lamps.
     surface("car-glass", " .:|", "#0a1418", "#a8dcf0", STRANDS,
             feature=0.1, variation=0.5, seed=79, emissive=0.3, bg="#0a161c"),
-    surface("tyre", ".:oO", "#040404", "#4a4a4c", NOISE,
-            feature=0.1, variation=0.2, seed=80),
-    surface("hub", ".:*", "#141414", "#c8c8c0", NOISE,
-            feature=0.1, variation=0.1, seed=81),
+    # Tyres: a mid grey rubber with a small own light, so wheels read as
+    # round marks on dark ground and gravel from every heading.
+    surface("tyre", ".:oO", "#18181a", "#a0a09c", NOISE,
+            feature=0.1, variation=0.2, seed=80, emissive=0.2),
+    # Wheel-arch flare: lighter than the dark trim, a ring round each tyre.
+    surface("wheel-arch", ".:;=", "#121214", "#8a8e98", NOISE,
+            feature=0.12, variation=0.2, seed=91, emissive=0.1),
+    surface("hub", ".:*", "#2a2a28", "#e8e8e0", NOISE,
+            feature=0.1, variation=0.1, seed=81, emissive=0.2),
     # Dark trim: wheel-arch flares, lamp housings, door seams, underbody.
     surface("car-trim", " .:;", "#030303", "#30343a", NOISE,
             feature=0.15, variation=0.2, seed=82),
@@ -96,7 +101,7 @@ def vehicle(id, length, width, body_h, cabin_h, paint, hood, roof, lower=None,
     cx, chx = (x_f + x_b) / 2, (x_f - x_b) / 2
     cz = body_h + cabin_h / 2
     wx = a - wheel_r - 0.35            # axle positions ±wx
-    wy = b - 0.12
+    wy = b - 0.02  # tyres stand flush with the body side, so they show from the front
     parts = [
         # Body: a box with rounded nose and tail (ellipsoid ends), a dark
         # underbody between the wheels.
@@ -123,7 +128,7 @@ def vehicle(id, length, width, body_h, cabin_h, paint, hood, roof, lower=None,
         parts.append(cyl(f"tyre{i}", "tyre", wheel_r, 0.14, (x, y, wheel_r), (90, 0, 0)))
         parts.append(cyl(f"hub{i}", "hub", wheel_r * 0.45, 0.02,
                          (x, sy * (wy + 0.15), wheel_r), (90, 0, 0)))
-        parts.append(cyl(f"arch{i}", "car-trim", wheel_r + 0.11, 0.04,
+        parts.append(cyl(f"arch{i}", "wheel-arch", wheel_r + 0.11, 0.04,
                          (x, sy * (wy + 0.08), wheel_r + 0.06), (90, 0, 0)))
     # Cabin: glass block with paint pillars standing just proud of it, a
     # raked windscreen, and a flat (rover) or rounded (pod) roof.

@@ -43,11 +43,11 @@
   "target": [
    7.85,
    7.75,
-   2.0
+   2.1
   ],
   "yaw_deg": 45,
   "pitch_deg": 30,
-  "zoom": 15.0,
+  "zoom": 16.0,
   "char_aspect": 2
  },
  "frame": {
@@ -300,8 +300,8 @@
   }
  ],
  "ambient": {
-  "color": "#4e66b4",
-  "intensity": 0.28
+  "color": "#56689e",
+  "intensity": 0.42
  },
  "lights": [
   {
@@ -312,7 +312,7 @@
     26.0
    ],
    "color": "#8aa4ff",
-   "intensity": 1.05,
+   "intensity": 1.25,
    "radius": 70.0
   },
   {
@@ -341,7 +341,7 @@
    "id": "house-a-win-side",
    "pos": [
     2.95,
-    11.15,
+    10.85,
     1.65
    ],
    "color": "#ffa850",
@@ -382,6 +382,66 @@
    "intensity": 1.5,
    "radius": 5.0,
    "enabled": true
+  },
+  {
+   "id": "fill-0",
+   "pos": [
+    5.0,
+    3.7,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-1",
+   "pos": [
+    7.8,
+    3.8,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-2",
+   "pos": [
+    8.0,
+    7.2,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-3",
+   "pos": [
+    3.6,
+    7.4,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-4",
+   "pos": [
+    4.0,
+    5.3,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
   }
  ],
  "entities": [
@@ -593,8 +653,8 @@
    ],
    "max": [
     9.05,
-    13.35,
-    3.2
+    12.75,
+    3.6
    ],
    "kind": "solid",
    "visual": {
@@ -611,8 +671,8 @@
    ],
    "max": [
     9.05,
-    13.35,
-    3.2
+    12.75,
+    3.6
    ],
    "kind": "decor",
    "visual": {
@@ -623,14 +683,14 @@
    "id": "house-b",
    "material": "none",
    "min": [
-    9.3645,
-    2.5645,
+    9.5765,
+    2.7765,
     0.0
    ],
    "max": [
-    16.4355,
-    9.6355,
-    3.2
+    16.2235,
+    9.4235,
+    3.6
    ],
    "kind": "solid",
    "visual": {
@@ -642,14 +702,14 @@
    "id": "house-b-roof",
    "material": "none",
    "min": [
-    9.3645,
-    2.5645,
+    9.5765,
+    2.7765,
     0.0
    ],
    "max": [
-    16.4355,
-    9.6355,
-    3.2
+    16.2235,
+    9.4235,
+    3.6
    ],
    "kind": "decor",
    "visual": {

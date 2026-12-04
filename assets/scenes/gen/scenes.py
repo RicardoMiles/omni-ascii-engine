@@ -104,15 +104,25 @@ def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True, pool=0.0):
 
 # World bounds and the cold ambient shared by both v2 layouts.
 WORLD_MIN, WORLD_MAX = (-14, -14, -1), (30, 30, 10)
-AMBIENT = {"color": "#4e66b4", "intensity": 0.28}
+AMBIENT = {"color": "#56689e", "intensity": 0.42}
 
 
-def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=1.05, radius=70.0):
+def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=1.25, radius=70.0):
     """Cold, far, shadowing light from the camera's left: separates roof
     slopes and walls from the ground by facing (N·L) and casts long cold
     shadows. Falloff over 70 units keeps it near-uniform across a scene."""
     scene["lights"].append({"id": "moon", "pos": list(pos), "color": "#8aa4ff",
                             "intensity": intensity, "radius": radius})
+
+
+def fill(scene, id, pos, intensity=2.8, radius=3.2):
+    """Warm rim/fill light at figure height on the camera side of a
+    figure's path: it lights the figure's camera-facing side more than the
+    ground round it (which it meets at a grazing angle), so walkers read
+    at least as bright as their surroundings. Unshadowed, so the figure's
+    own lantern and staff do not cut it."""
+    scene["lights"].append({"id": id, "pos": list(pos), "color": "#ffc488",
+                            "intensity": intensity, "radius": radius, "shadows": False})
 
 
 def window_light(scene, id, pos, intensity=1.0, radius=3.0):
@@ -136,7 +146,7 @@ def grass(scene, prefix, spots):
 
 # Main house collision box and window positions; keep in step with
 # HOUSE_* in assets/models/gen/models.py.
-HOUSE = (5.6, 4.4, 3.2)
+HOUSE = (5.6, 3.8, 3.6)
 HOUSE_WIN_X = 1.6
 
 
@@ -208,7 +218,7 @@ def lantern_lane():
     # Layer 2: house (front -Y face at y = 7.8) and the terrace beside it.
     # The side window keeps its glow but not its spill light: the scene
     # is at the 8-light cap and the two lamp ground pools need the slots.
-    house(s, "house", (6.0, 10.0), windows=("win-left", "win-right"))
+    house(s, "house", (6.0, 9.7), windows=("win-left", "win-right"))
     place(s, "terrace", "terrace", (10.5, 8.9), (3.2, 2.2, 1.65))
     place(s, "crates", "crate-stack", (12.6, 7.2), (0.9, 0.9, 1.7))
     # Layer 1 (behind): trees and a pine.
@@ -246,6 +256,9 @@ def lantern_lane():
         place(s, f"fence-{i}", "fence", (x, 2.5), (2.0, 0.12, 0.9))
     # Loop: door path down (facing the camera), along the lane, up beside
     # the terrace and back to the door, passing the door lamp's pool.
+    # Rim/fill lights along the walker's loop (camera side, chest height).
+    for i, pos in enumerate([(4.9, 5.6, 1.7), (5.6, 2.4, 1.7), (8.8, 2.4, 1.7), (8.6, 5.0, 1.7)]):
+        fill(s, f"fill-{i}", pos)
     walker(s, [(5.75, 6.9), (5.75, 3.2), (9.6, 3.2), (9.6, 5.6), (6.5, 5.6),
                (6.5, 6.9)], speed=1.1, yaw=-90)
     return s
@@ -274,7 +287,7 @@ def hill_corner():
     `set_input` / the desktop IJKL keys)."""
     s = scene_base(
         "hill-corner", 4401, WORLD_MIN, WORLD_MAX,
-        {"target": [7.85, 7.75, 2.0], "yaw_deg": 45, "pitch_deg": 30, "zoom": 15.0,
+        {"target": [7.85, 7.75, 2.1], "yaw_deg": 45, "pitch_deg": 30, "zoom": 16.0,
          "char_aspect": 2},
         AMBIENT, frame=(240, 96))
     moon(s)
@@ -288,7 +301,7 @@ def hill_corner():
     # gable end (side window, round gable window) faces the camera: a
     # narrow A-shape that reads apart from house-a's long roof, and both
     # fit across the frame at zoom 15 with a gap between them.
-    house(s, "house-a", (6.25, 11.15))
+    house(s, "house-a", (6.25, 10.85))
     house(s, "house-b", (12.9, 6.1), yaw=45, windows=("win-side",))
     place(s, "terrace", "terrace", (1.6, 8.2), (3.2, 2.2, 1.65))
     lamp(s, "lamp-square", (6.2, 7.2), intensity=2.0)
@@ -303,6 +316,10 @@ def hill_corner():
         place(s, f"fence-{i}", "fence", (x, 3.3), (2.0, 0.12, 0.9))
     grass(s, "grass-", [(3.0, 6.6), (10.0, 2.0), (6.4, 3.4), (0.4, 6.0), (9.6, 10.4),
                          (10.2, 3.6), (5.2, 9.2), (12.6, 10.2)])
+    # Rim/fill lights along the wanderer's loop and at the lamplighter.
+    for i, pos in enumerate([(5.0, 3.7, 1.7), (7.8, 3.8, 1.7), (8.0, 7.2, 1.7), (3.6, 7.4, 1.7),
+                             (4.0, 5.3, 1.7)]):
+        fill(s, f"fill-{i}", pos)
     walker(s, [(3.6, 4.4), (8.0, 4.4), (8.0, 7.8), (4.2, 7.8)], speed=1.1)
     place(s, "lamplighter", "lamplighter", (4.9, 6.1), WALKER,
           motion={"type": "controlled", "speed": 1.4})

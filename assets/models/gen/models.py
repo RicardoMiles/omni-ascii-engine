@@ -129,9 +129,9 @@ SURFACES = [
     # shingle (A), timber (#), stone (=), cloth (X), legs (|) and hat (=/~)
     # apart; `@` is not used by any material.
     # Buildings
-    surface("stone-plinth", ".,:;-=", "#0c0e14", "#8a8580", bricks(0.7, 0.4),
+    surface("stone-plinth", ".,:;-=", "#100e0c", "#a88a68", bricks(0.7, 0.4),
             feature=0.4, variation=0.6, seed=11, anchor="world"),
-    surface("timber-wall", ".:-=+*#", "#14110f", "#b89c74", rows(0.45),
+    surface("timber-wall", ".:-=+*#", "#1a120a", "#d09458", rows(0.45),
             feature=0.45, variation=0.5, seed=12),
     # Staggered shingle courses (bricks), a cold blue-grey so the roof
     # separates from the dark green ground. Pattern sizes are chosen for
@@ -162,7 +162,7 @@ SURFACES = [
     surface("chimney-brick", ".:=+#", "#120c0c", "#8a4e40", bricks(0.3, 0.15),
             feature=0.2, variation=0.5, seed=17),
     # Ground and nature
-    surface("grass-ground", " .,:;", "#040908", "#36563a", STRANDS, bg_share=0.12,
+    surface("grass-ground", " .,:;", "#060c0a", "#4a7450", STRANDS, bg_share=0.12,
             feature=0.35, variation=0.45, seed=21, anchor="world"),
     surface("path-stone", " .,:;-=+", "#0c0c10", "#a89c88", bricks(0.8, 0.55),
             feature=0.4, variation=0.55, seed=22, anchor="world"),
@@ -193,7 +193,7 @@ SURFACES = [
     # Coat cloth: vertical strands (drape running down the skirt and over
     # the fold ridges) and a ramp of light strokes and curved marks, not a
     # dense block glyph, so lit cloth reads as fabric with creases.
-    surface("coat", ".:;!(){", "#2a100c", "#d0583c", STRANDS,
+    surface("coat", ".:;!(){", "#2a100c", "#ff9a6a", STRANDS,
             feature=0.12, variation=0.35, seed=41),
     # Coat edging (hem, front edge, cuffs): pale braid on either coat.
     surface("coat-trim", ".:-=", "#2a2010", "#e8d49c", NOISE,
@@ -201,7 +201,7 @@ SURFACES = [
     # Inside of the coat, seen in the front slit.
     surface("coat-lining", " .:;", "#0a0404", "#5a2a20", NOISE,
             feature=0.1, variation=0.2, seed=59),
-    surface("trousers", ".:!|l", "#10141e", "#8090c0", NOISE,
+    surface("trousers", ".:!|l", "#10141e", "#9cacd8", NOISE,
             feature=0.2, variation=0.2, seed=42),
     surface("boots", ".:uU", "#140c08", "#906a44", NOISE,
             feature=0.12, variation=0.2, seed=43),
@@ -233,11 +233,11 @@ SURFACES = [
             feature=0.12, variation=0.2, seed=49),
     # Sleeves: darker than the coat and a different ramp, so arms read as
     # separate strokes in front of the body.
-    surface("sleeve", ".:;=)", "#1a0806", "#8e3426", rows(0.1),
+    surface("sleeve", ".:;=)", "#1a0806", "#e0704c", rows(0.1),
             feature=0.2, variation=0.2, seed=53),
-    surface("sleeve-blue", ".:;=)", "#06081a", "#36508e", rows(0.1),
+    surface("sleeve-blue", ".:;=)", "#06081a", "#7090e0", rows(0.1),
             feature=0.2, variation=0.2, seed=54),
-    surface("coat-blue", ".:;!(){", "#0c1020", "#5c7cd0", STRANDS,
+    surface("coat-blue", ".:;!(){", "#0c1020", "#9ebcff", STRANDS,
             feature=0.12, variation=0.35, seed=51),
     surface("hat-brown", "-=#", "#24160c", "#c09466", NOISE,
             feature=0.2, variation=0.2, seed=52),
@@ -310,12 +310,12 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
 
 
 # Main house dimensions (shared with assets/scenes/gen/scenes.py).
-HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 3.2
+HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 1.9, 3.6
 # Front windows sit at x = ±HOUSE_WIN_X from the door.
 HOUSE_WIN_X = 1.6
 # Ridge height above the walls: ~38 degree pitch on taller walls, so the
 # walls (windows, door, trim) and not the roof carry the house.
-HOUSE_GABLE = 1.75
+HOUSE_GABLE = 1.55
 # Arched openings: sill, width and straight height below the half-round
 # head. The straight part is short so the round head is a large share of
 # the opening and reads as an arch, not a lit rectangle.
@@ -442,7 +442,7 @@ def house_roof_trim():
     # Two dormers on the front slope. Dormer size follows the slope: front
     # face at y_f, base just below the slope there (the window sill clears
     # the 0.14 roof slab), body height H so its cap stays under the ridge.
-    y_f, H = -1.5, 0.78
+    y_f, H = -0.68 * hy, 0.78
     slope_z = lambda y: wall_h + gable * (1 + y / hy)
     for k, dx0 in enumerate((-1.45, 1.45)):
         dy0, dz0 = y_f + 0.6, slope_z(y_f) - 0.05

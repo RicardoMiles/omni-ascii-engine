@@ -5,9 +5,9 @@
   {
    "id": "stone-plinth",
    "ramp": ".,:;-=",
-   "dark": "#0c0e14",
-   "lit": "#8a8580",
-   "bg": "#141313",
+   "dark": "#100e0c",
+   "lit": "#a88a68",
+   "bg": "#19140f",
    "pattern": {
     "type": "bricks",
     "width": 0.7,
@@ -21,9 +21,9 @@
   {
    "id": "timber-wall",
    "ramp": ".:-=+*#",
-   "dark": "#14110f",
-   "lit": "#b89c74",
-   "bg": "#1b1711",
+   "dark": "#1a120a",
+   "lit": "#d09458",
+   "bg": "#1f160d",
    "pattern": {
     "type": "rows",
     "period": 0.45
@@ -161,9 +161,9 @@
   {
    "id": "grass-ground",
    "ramp": " .,:;",
-   "dark": "#040908",
-   "lit": "#36563a",
-   "bg": "#060a06",
+   "dark": "#060c0a",
+   "lit": "#4a7450",
+   "bg": "#080d09",
    "pattern": {
     "type": "strands"
    },
@@ -327,8 +327,8 @@
    "id": "coat",
    "ramp": ".:;!(){",
    "dark": "#2a100c",
-   "lit": "#d0583c",
-   "bg": "#1f0d09",
+   "lit": "#ff9a6a",
+   "bg": "#26170f",
    "pattern": {
     "type": "strands"
    },
@@ -366,8 +366,8 @@
    "id": "trousers",
    "ramp": ".:!|l",
    "dark": "#10141e",
-   "lit": "#8090c0",
-   "bg": "#13151c",
+   "lit": "#9cacd8",
+   "bg": "#171920",
    "pattern": {
     "type": "noise"
    },
@@ -514,8 +514,8 @@
    "id": "sleeve",
    "ramp": ".:;=)",
    "dark": "#1a0806",
-   "lit": "#8e3426",
-   "bg": "#150705",
+   "lit": "#e0704c",
+   "bg": "#21100b",
    "pattern": {
     "type": "rows",
     "period": 0.1
@@ -528,8 +528,8 @@
    "id": "sleeve-blue",
    "ramp": ".:;=)",
    "dark": "#06081a",
-   "lit": "#36508e",
-   "bg": "#080c15",
+   "lit": "#7090e0",
+   "bg": "#101521",
    "pattern": {
     "type": "rows",
     "period": 0.1
@@ -542,8 +542,8 @@
    "id": "coat-blue",
    "ramp": ".:;!(){",
    "dark": "#0c1020",
-   "lit": "#5c7cd0",
-   "bg": "#0d121f",
+   "lit": "#9ebcff",
+   "bg": "#171c26",
    "pattern": {
     "type": "strands"
    },

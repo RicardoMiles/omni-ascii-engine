@@ -447,8 +447,8 @@
   }
  ],
  "ambient": {
-  "color": "#4e66b4",
-  "intensity": 0.28
+  "color": "#56689e",
+  "intensity": 0.42
  },
  "lights": [
   {
@@ -459,7 +459,7 @@
     26.0
    ],
    "color": "#8aa4ff",
-   "intensity": 1.05,
+   "intensity": 1.25,
    "radius": 70.0
   },
   {
@@ -545,6 +545,54 @@
    "radius": 3.6,
    "shadows": false,
    "enabled": true
+  },
+  {
+   "id": "fill-0",
+   "pos": [
+    4.9,
+    5.6,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-1",
+   "pos": [
+    5.6,
+    2.4,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-2",
+   "pos": [
+    8.8,
+    2.4,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
+  },
+  {
+   "id": "fill-3",
+   "pos": [
+    8.6,
+    5.0,
+    1.7
+   ],
+   "color": "#ffc488",
+   "intensity": 2.8,
+   "radius": 3.2,
+   "shadows": false
   }
  ],
  "entities": [
@@ -882,8 +930,8 @@
    ],
    "max": [
     8.8,
-    12.2,
-    3.2
+    11.6,
+    3.6
    ],
    "kind": "solid",
    "visual": {
@@ -900,8 +948,8 @@
    ],
    "max": [
     8.8,
-    12.2,
-    3.2
+    11.6,
+    3.6
    ],
    "kind": "decor",
    "visual": {
