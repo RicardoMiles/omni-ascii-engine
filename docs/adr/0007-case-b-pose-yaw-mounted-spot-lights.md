@@ -103,3 +103,19 @@ headlamps that move with the car and light the ground ahead. At 4fe3604:
   (9/12 equal and near-equal lights, irradiance never drops when a light is
   added, pan continuity, the 12-light Case A scenes). The rule it chooses is
   added here as a further dated amendment. Until then demo-vq-8 is not tagged.
+- **2026-12-04 13:56 UTC — all-light rule chosen (core7, merged as 59bd0fc…8326e9f).**
+  The withdrawn `CUT_FADE 0.25` rule is not implemented. Every light that
+  reaches a surface point is evaluated with its shadow:
+  `MAX_LIGHTS_PER_HIT = MAX_LIGHTS = 32` (`crates/omni-core/src/light.rs`).
+  Why: with no ranking cut the direct light is the exact sum, so equal lights add
+  up, adding a light never lowers irradiance, and a light crossing a rank cannot
+  pop. Shadow work per point stays bounded by `MAX_LIGHTS` (32 bulb tests,
+  not 8; cost NOT MEASURED). Rejected: top 8 shadowed plus the rest unshadowed
+  (the pop moves into shadows and unshadowed light leaks through walls).
+  Also in core7: a mounted light's parent entity is skipped in its shadow test,
+  so a headlamp inside the car's nose lights the ground ahead (before it lit
+  nothing). Tests: `crates/omni-core/tests/light_many.rs` (1, 8, 9, 12, 32 equal
+  lights add up exactly; 12 near-equal lights; monotone when adding 32 lights;
+  a light sweeping through the ranking; 16 lights with 4 moving: deterministic
+  and pan-continuous), `case_b_headlamp.rs`. Evidence:
+  `docs/reports/engine-delivery/core7/README.md`.

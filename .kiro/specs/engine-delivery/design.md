@@ -47,6 +47,26 @@ Inputs: `docs/reports/engine-delivery/case-b/content/README.md` (content7 needs 
 
 Not frozen here (owned by the next items): runtime mount/spot changes through the ABI (scenes set them; `omni_engine_light_set` still switches and dims), oriented-box collision, light cookies.
 
+### Amendment 2026-12-04 14:00 UTC — all-light rule chosen (closes the light-cut gate)
+`CUT_FADE 0.25` stays **WITHDRAWN** (never implemented). core7 (merged on main
+59bd0fc…8326e9f) evaluates every light reaching a point with its shadow:
+`MAX_LIGHTS_PER_HIT = MAX_LIGHTS = 32`. Why: no ranking cut, so the direct light
+is the exact sum (equal lights add up, adding a light never lowers irradiance,
+no rank-crossing pops); shadow work stays bounded at 32 per point (cost NOT
+MEASURED). Rejected: top 8 shadowed + the rest unshadowed (pops move into
+shadows; light leaks through walls). A mounted light also skips its parent in
+its own shadow test (headlamps inside the nose now light the ground). Tests:
+`crates/omni-core/tests/light_many.rs` (1/8/9/12/32 equal lights, 12 near-equal,
+monotone adding, sweep through the ranking, 16 lights with 4 moving),
+`case_b_headlamp.rs`. Status: `docs/reports/engine-delivery/supervisor-light-cut-review.md`.
+
+### Amendment 2026-12-04 14:00 UTC — follow stop rule reading confirmed
+The companion holds at trail distance ≤ 6.25 **only while the leader is
+still** (and below the 4.6 hard minimum at any time); it goes again at > 6.75.
+Applied while both cars move, the hold band would stop and restart the pod
+about every 0.3 s. This is the reading `examples/case_b_follow.rs` implements
+and matches the settle row ("after the leader stops").
+
 ### Amendment 2026-12-04 13:20 UTC — light-cut fade WITHDRAWN
 The `CUT_FADE 0.25` rule below (`w = smoothstep((a − a₉) / (0.25 · a₉))`) is
 **WITHDRAWN**; do not implement or rebuild it. Counterexample
