@@ -4,14 +4,15 @@ Written by the integrator (Kiro Crew chat-17, claude-opus-5.5), 2026-12-03
 (time = this file's commit time). This is the integrator's claim; an independent reviewer checks it
 next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 
-- **Build judged:** `19ad5f62c48ff6b4cdd313467f805d759b7a5983`, annotated tag
-  `demo-vq-4` (R7, 2026-12-04; see "R7" below). Before it: `e1c13b9`, tag
-  `demo-vq-3` (R5). The earlier stable tags `demo-vq-1` → `3c98384`,
-  `demo-vq-2` → `65a8108` and `demo-vq-3` → `e1c13b9` are unchanged. The report commits come after the
-  tag and change docs only. F1–F7 below cite the 19ad5f6 run and
-  `r7-evidence/` first; older runs are kept as history. R7 changed the core
-  renderer as well as assets (core4: thin-part width, whole-cell figure steps,
-  exact vertical pan; `render.rs` +234/−88 lines).
+- **Build judged:** `16fd8c926193baa48b320f835a2d66a49fb460c9`, annotated tag
+  `demo-vq-5` (R9, 2026-12-04; see "R9" below). Before it: `19ad5f6`, tag
+  `demo-vq-4` (R7). The earlier stable tags `demo-vq-1` → `3c98384`,
+  `demo-vq-2` → `65a8108`, `demo-vq-3` → `e1c13b9` and `demo-vq-4` → `19ad5f6`
+  are unchanged. The report commits come after the tag and change docs only.
+  F1–F7 below cite the 16fd8c9 run and `r9-evidence/` first; older runs are
+  kept as history. R9 changed the core renderer as well as assets (core5:
+  shadow and body light follow the snapped figure, view-facing normal on thin
+  bars; `render.rs`, `surface.rs`, `light.rs`, 2 new tests).
 - **Platform actually run:** macOS 26.6 (Darwin 25.6.0) arm64, Apple M2 Pro,
   rustc 1.95.0, Apple clang 21.0.0, CPython 3.12.8. No other OS, CPU or
   low-spec machine was run.
@@ -39,8 +40,8 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 - **Collision and visual are separate:** `World::visual_bounds` against
   `Entity.aabb`. Tests: `crates/omni-core/tests/api_shape_v2.rs` and
   `visual_geometry.rs` (an overhang outside the collision box renders).
-- **Regressions:** `cargo test --workspace --locked` gives 247 passed, 0 failed, 1 ignored (the timing bench) at 19ad5f6
-  (R7; reproduced by the R8 review). Earlier: 243 at e1c13b9, 236 at 65a8108.
+- **Regressions:** `cargo test --workspace --locked` gives 249 passed, 0 failed, 1 ignored (the timing bench) at 16fd8c9
+  (R9). Earlier: 247 at 19ad5f6 (reproduced by the R8 review), 243 at e1c13b9, 236 at 65a8108.
   The round-1 goldens in `crates/omni-scene/tests/golden/` are unchanged. The
   courtyard `--dump-png` frame 1 is byte-identical to the pre-round-2 smoke run
   (see the execution log).
@@ -55,7 +56,14 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   under "R3 integrator observations".
 - R5 (demo-vq-3): the integrator viewed this build, see `r5-evidence/README.md`
   and "R5 integrator observations" in `visual-gap.md`.
-- R7 (demo-vq-4, build judged): `r7-evidence/README.md` and "R7 integrator
+- R9 (demo-vq-5, build judged): `r9-evidence/README.md` and "R9 integrator
+  observations" in `visual-gap.md`. Every still except lamp-off/-blocked, all
+  nine named views and all six consecutive tiles were opened. The R8 gaps
+  addressed by content4/core5: smaller brims with lit heads and faces (R8-2),
+  hill-corner houses apart (R8-3), lamp pools and worn patches (R8-6), shadow
+  and body light move with the snapped walker (R8-1). Still visible: large dark
+  empty areas in zoomed and full views, a thin post crossing the walker in close views.
+- R7 (demo-vq-4): `r7-evidence/README.md` and "R7 integrator
   observations" in `visual-gap.md`. Gaps the R8 review lists: whole-cell walker
   steps (R8-1), oversized hats with no head or face (R8-2), roofs dominate and the
   hill-corner houses merge (R8-3), faint ground pools (R8-6).
@@ -67,8 +75,9 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 - Original asset libraries are in `assets/models/*.json` (sources in
   `assets/models/README.md`).
 - Two layouts use the same libraries and schema v2: `assets/scenes/lantern-lane.json`
-  and `assets/scenes/hill-corner.json`. Images at 19ad5f6: `r7-evidence/out/full-*.png`
-  (the R8 review reproduced them byte for byte). Earlier: `r3-evidence/out/full-*.png`.
+  and `assets/scenes/hill-corner.json`. Images at 16fd8c9: `r9-evidence/out/full-*.png`.
+  Earlier: `r7-evidence/out/full-*.png` (the R8 review reproduced them byte for
+  byte), `r3-evidence/out/full-*.png`.
 - No engine branch looks at a scene name.
 - Old scenes load: v1 scenes load unchanged. Tests: `crates/omni-scene/tests/scene_v2.rs`
   (a v1 file using a v2 field is refused), `scene_samples.rs` and the v1 goldens.
@@ -89,10 +98,11 @@ V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
 - **Files:** C header `bindings/cpp/include/omni.h`, move-only RAII wrapper
   `bindings/cpp/include/omni.hpp`, example `bindings/cpp/examples/scene_example.cpp`,
   tests `bindings/cpp/tests/test_omni.cpp` and `c_smoke.c`.
-- **Build and test at 19ad5f6 (demo-vq-4, build judged):** `bindings/cpp/build.sh`
+- **Build and test at 16fd8c9 (demo-vq-5, build judged):** `bindings/cpp/build.sh`
   exits 0 and reports "14460 checks, 0 failures"; the C11 smoke test passes. Log:
-  `r7-evidence/bindings-19ad5f6/run.txt` (reproduced by the R8 review). The same
-  result at e1c13b9 and 65a8108: `r5-evidence/bindings-e1c13b9/run.txt`,
+  `r9-evidence/bindings-16fd8c9/run.txt`. The same result at 19ad5f6, e1c13b9 and
+  65a8108: `r7-evidence/bindings-19ad5f6/run.txt` (reproduced by the R8 review),
+  `r5-evidence/bindings-e1c13b9/run.txt`,
   `r3-evidence/bindings-65a8108/run.txt`.
 - **ABI:** version 1. The `OmniCell` size and offsets are checked.
 - **Limit (R4 review F4):** `build.sh` runs `test_omni` and `c_smoke` on
@@ -109,11 +119,12 @@ V6 notes: `docs/reports/visual-quality-prototype/evidence/v6/notes.md`.
 - **Package:** `bindings/python` (ctypes over the same `libomni_ffi`).
 - **Real `pip install -e` and import:** `python/commands.log`. Platform:
   `python/environment.txt`.
-- **Tests at 19ad5f6 (demo-vq-4, build judged):** `python3 -m unittest discover -s bindings/python/tests`
+- **Tests at 16fd8c9 (demo-vq-5, build judged):** `python3 -m unittest discover -s bindings/python/tests`
   ran 33 tests, all OK, 0 skipped. This covers errors, `NotFound`, close twice,
-  use after close and the context manager. Log: `r7-evidence/bindings-19ad5f6/run.txt`
-  (reproduced by the R8 review). The same result at e1c13b9 and 65a8108:
-  `r5-evidence/bindings-e1c13b9/run.txt`, `r3-evidence/bindings-65a8108/run.txt`.
+  use after close and the context manager. Log: `r9-evidence/bindings-16fd8c9/run.txt`.
+  The same result at 19ad5f6, e1c13b9 and 65a8108: `r7-evidence/bindings-19ad5f6/run.txt`
+  (reproduced by the R8 review), `r5-evidence/bindings-e1c13b9/run.txt`,
+  `r3-evidence/bindings-65a8108/run.txt`.
 - **Example:** `bindings/python/examples/run_scene.py`, outputs in `python/<scene>/`.
 
 ## F6 — Rust/C++/Python consistency: PASS
@@ -121,7 +132,19 @@ The check is `bindings/python/parity3.sh <scene> <out> 60`. It
 compares the frame size and every cell's glyph, fg, bg, object and depth bits,
 plus the text.
 
-**R7, at 19ad5f6 (demo-vq-4, build judged), 2026-12-04 02:35:48 UTC**
+**R9, at 16fd8c9 (demo-vq-5, build judged), 2026-12-04 04:29:49 UTC**
+(`r9-evidence/bindings-16fd8c9/`):
+
+| Scene | Result |
+|---|---|
+| hill-corner | all 21 files identical; controlled lamplighter `ids [36]`; set_input alone changes 332 cells (start → moved: 1271, includes the waypoint walker); Python `moved.txt` = `omni-cli --move` render byte for byte |
+| lantern-lane | all 21 files identical |
+| lantern-lane-lamp-off | all 21 files identical |
+| lantern-lane-lamp-blocked | all 21 files identical |
+| spatial-test | all 15 files identical |
+| v2-uses fixture lantern | all 21 files identical |
+
+**R7, at 19ad5f6 (demo-vq-4), 2026-12-04 02:35:48 UTC**
 (`r7-evidence/bindings-19ad5f6/`; the R8 review got the same sha256 lines):
 
 | Scene | Result |
@@ -163,7 +186,8 @@ and parity3 at e1c13b9 drives it through `set_input` in all three languages
 `start -> moved: 1875` count also includes the waypoint walker; set_input alone
 (same tick, move vs no move) changes 486 cells (R6 review R6-5). At 19ad5f6
 content3 renumbered the scene: the lamplighter is `ids [36]` and set_input alone
-changes 518 cells. Lantern-lane still has no controlled entity (`ids []`); its "moved" stage
+changes 518 cells; at 16fd8c9 the ids are unchanged and set_input alone
+changes 332 cells. Lantern-lane still has no controlled entity (`ids []`); its "moved" stage
 is the waypoint walker. Plan item 1 of `binding-review-plan.md` is now met on a
 v2 scene. The bindings call the Rust core; no
 renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
@@ -171,10 +195,12 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 ## F7 — Integrated stable version, dimensions verified separately: UNVERIFIED
 | Dimension | Status | Evidence |
 |---|---|---|
-| Correctness | PASS | four checks at 19ad5f6: fmt, clippy OK, 247 passed, 1 ignored (execution log; reproduced by R8) |
+| Correctness | PASS | four checks at 16fd8c9: fmt, clippy OK, 249 passed, 0 failed, 1 ignored (execution log). At 19ad5f6: 247 passed (reproduced by R8) |
 | Release build | PASS | same |
-| Visual: full view, assets, character close-ups (R7, build judged) | UNVERIFIED (captured; integrator viewed) | `r7-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: full lantern-lane, `house`, `character`, `lamplighter`, `square`. Opened by the R8 review only: `full-hill-corner`, `lamp-door`, `terrace`, lamp on/off/blocked. Opened by nobody: `houses-f121`, both `full-f121`. The R8 review reproduced all stills and named views byte for byte. Quality judgement stays under F2. |
-| Visual: ≥10 s continuous sequence (R7, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r7-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Pan-y residue after undoing the shift median 36 cells, same as pan x (R6: 152). Numbers on 19ad5f6 (R8 review, new entity ids): door lamp (entity 23) post 3 cells wide at every zoom step k=0..12, widest cage row 14 → 16 one cell at a time; walker (`wanderer`, entity 43) red-coat glyph change 6.3 % per frame raw, 4.9 % after the whole-cell shift (R6 at e1c13b9: 16.3 %). The R7 probe numbers in `probes/r7/` were measured on a23e941 with old ids (9, 29) (R8-5). **Known motion trait (R8-1):** the walker is drawn on whole cells: it holds 2–4 frames, then jumps one column or row (9 jumps in ticks 101–130), while its shadow and lantern light move smoothly, up to half a cell apart. The supervisor judges this in playback. |
+| Visual: full view, assets, character close-ups (R9, build judged) | UNVERIFIED (captured; integrator viewed) | `r9-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`) and R7's `full-hill-corner` for comparison. Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The hill-corner houses now stand apart with a gap and a tree; in R7 they formed one roof mass. Quality judgement stays under F2. |
+| Visual: ≥10 s continuous sequence (R9, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r9-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Opened all six consecutive tiles (walk, pan x, pan y, zoom in, zoom out, close). Residue after undoing the shift: pan x median 35 (R7 36), pan y median 36 (R7 36), max 254/227. No thin-post light/dark flip seen on pan y (core5 test: 3 flips → 0, `probes/r9/README.md`). **R8-1 fixed in core5:** the walker is still drawn on whole cells (9 jumps of 158–197 cells in ticks 101–130), but body, shadow and body light now move in the same frame; held frames change 0–40 cells from other animation and frame 129 changes 0. Core5's own numbers: coat glyph churn median 6.6 % → 5.3 % (entity 43). |
+| Visual (R7, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r7-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: full lantern-lane, `house`, `character`, `lamplighter`, `square`. Opened by the R8 review only: `full-hill-corner`, `lamp-door`, `terrace`, lamp on/off/blocked. Opened by nobody: `houses-f121`, both `full-f121`. The R8 review reproduced all stills and named views byte for byte. Quality judgement stays under F2. |
+| Visual (R7, superseded): ≥10 s continuous sequence | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r7-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Pan-y residue after undoing the shift median 36 cells, same as pan x (R6: 152). Numbers on 19ad5f6 (R8 review, new entity ids): door lamp (entity 23) post 3 cells wide at every zoom step k=0..12, widest cage row 14 → 16 one cell at a time; walker (`wanderer`, entity 43) red-coat glyph change 6.3 % per frame raw, 4.9 % after the whole-cell shift (R6 at e1c13b9: 16.3 %). The R7 probe numbers in `probes/r7/` were measured on a23e941 with old ids (9, 29) (R8-5). **Known motion trait (R8-1):** the walker is drawn on whole cells: it holds 2–4 frames, then jumps one column or row (9 jumps in ticks 101–130), while its shadow and lantern light move smoothly, up to half a cell apart. The supervisor judges this in playback. |
 | Visual (R5, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r5-evidence/README.md` lists every file and whether it was opened. Opened: both full views, lamp-off, named views `house`, `lamp-door`, `terrace`, `character` (lantern-lane), `houses`, `lamplighter` (hill-corner). Not opened: `lamp-on`, `lamp-blocked`, `full-f121` ×2, `square-f121`. The R4 F7-4 crops are gone: the house is whole and the lamp-door view shows the pool with the walker in it. Quality judgement stays under F2. |
 | Visual (R5, superseded): ≥10 s continuous sequence | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r5-evidence/out/dense-lantern-lane.mp4`, 720 frames, every frame, one camera command per frame (`wait 1` after each). Frame diffs: the camera changes on every frame from 241 to 541; a zoom step changes about 1,600 cells. Opened: `consecutive-walk-100-105`, `consecutive-pan-300-305`, `consecutive-zoom-400-405` (six raw consecutive frames each) and both contact sheets: decoded frames viewed. The R6 review also decoded mp4 frames 360–365. The mp4s are yuv420p crf 20, which softens one-cell coloured glyphs, so the PNG frames are the primary evidence. Playback in a player is left to the supervisor (R6-6). Open: thin parts widen under zoom (R6-1), coat glyph churn 16.3 % (R6-2), ground sparkle on vertical pan (R6-3). |
 | Visual (R3, superseded): full view, assets, character close-ups | UNVERIFIED (captured; partly viewed) | `r3-evidence/README.md` lists which files were opened; `close-terrace-crates`, `close-lamp-door`, `close-hill-houses` were not opened by the integrator. R4 review F7-4: `close-lamp-door.png` shows no visible light pool and cuts the walker; `close-house.png` is mostly roof plane with windows cut at the bottom edge. Quality judgement stays under F2. |
@@ -183,7 +209,8 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 
 ## F8 — Delivery recorded, stable demo available: PASS
 **Recorded:**
-- tags `demo-vq-1`, `demo-vq-2`, `demo-vq-3` and `demo-vq-4` with index `demo-index.md`
+- tags `demo-vq-1` to `demo-vq-5` with index `demo-index.md`
+- `r9-evidence/README.md` (R9 media index)
 - `r7-evidence/README.md` (R7 media index)
 - `r5-evidence/README.md` (R5 media index)
 - this file and `visual-gap.md`
@@ -232,6 +259,30 @@ Independent review: `r4-review.md` (chat-24). Changes applied:
 - stale `#[ignore]` removed (F1-1)
 
 The F2 gaps the review lists stay open (see `visual-gap.md` and `r4-review.md`).
+
+## R9 — demo-vq-5 (16fd8c9)
+Merged in series on main: content4 `c93f274` as `ec95aab` (smaller brims with
+lit head and face, hill-corner houses apart, lantern-lane dormers and chimney
+glow, arch rings and keystones, door and west lamp pools with worn patches),
+then core5 as `74a202f` + `16fd8c9` (one snap shift moves body, shadow and body
+light together; view-facing normal on thin bars; 2 new tests). The lamp-off
+test now also expects `lamp-door-pool` off and still requires every other
+light unchanged, so it is not weaker. Media index: `r9-evidence/README.md`.
+
+| Item | R9 result at 16fd8c9 |
+|---|---|
+| F1 checks | `cargo fmt` OK, `clippy -D warnings` OK, `cargo test` **249 passed, 0 failed, 1 ignored**, release build OK; v1 courtyard PNG byte-identical |
+| F4 C++ | `bindings/cpp/build.sh` exit 0, 14460 checks, 0 failures, C11 smoke OK (`r9-evidence/bindings-16fd8c9/run.txt`) |
+| F5 Python | 33 tests OK (same `run.txt`) |
+| F6 parity | all 21 files identical on hill-corner, lantern-lane, -lamp-off, -lamp-blocked, v2-uses fixture lantern; spatial-test 15/15. hill-corner `ids [36]`; set_input alone changes 332 cells; Python `moved.txt` = `omni-cli --move` render byte for byte |
+| F7 continuous | every frame 241–541 a camera step; residue after undoing the shift pan x median 35, pan y median 36; all six consecutive tiles opened (decoded frames viewed; mp4 playback left to the supervisor); walker body, shadow and light move together (R8-1) |
+| F7 close-ups | both full stills and all nine named views opened; `lamp-off`, `lamp-blocked` not opened |
+| Tag | `demo-vq-5` → 16fd8c9: clearly better than demo-vq-4 (houses apart, lit faces under smaller brims, dormers and chimney glow, residue equal or lower) |
+| F2 | UNVERIFIED: integrator notes in `visual-gap.md` "R9"; no reference comparison by the supervisor |
+| Performance | NOT MEASURED |
+
+Status labels F1–F8 are unchanged by R9: F1, F4, F5, F6, F8 PASS; F2, F3, F7
+UNVERIFIED (real keyboard/mouse on the new layouts and supervisor viewing open).
 
 ## R7 — demo-vq-4 (19ad5f6)
 Merged in series on main: content3 `e2489f1` (hat rims and fill, slate roof

@@ -187,3 +187,14 @@ London; integration continues unattended; no auto-submission; repo stays private
 - 02:48:41–03:08:40 — R7 evidence rendered; tile step rerun after an ffmpeg option fix.
 - 03:08–03:10 — opened full lantern-lane, house, character, lamplighter, square, pan-y and zoom-in tiles.
 - 03:09:53 (tagger date) — annotated tag `demo-vq-4` → 19ad5f6.
+
+### R9 (engine-delivery), integrator chat-17 — real UTC times
+- 03:41:57 — item start. 03:42:15 f5cf85d R8 review copied; 03:43:32 b528f29 R8-4/R8-5/R8-1 report fixes.
+- 04:16:18 (commit time) — content4 c93f274 merged as ec95aab; lamp-off test edit checked (not weaker).
+- 04:25:34 (commit time) — core5 merged as 74a202f, 16fd8c9. fmt, clippy OK; 249 passed, 0 failed,
+  1 ignored; release OK; Python OK; v1 courtyard PNG identical.
+- 04:29:49 — at 16fd8c9: C++ build.sh exit 0 (14460 checks, 0 failures); parity3 identical on six scenes;
+  Python 33 OK (`r9-evidence/bindings-16fd8c9/run.txt`). set_input alone on hill-corner: 332 cells.
+- 04:43–05:01 (file times) — R9 evidence rendered with `r9-evidence/make_evidence.py`, one run, no errors.
+- 04:45–05:09 — opened both full stills, R7 full-hill-corner, all nine named views and all six consecutive tiles.
+- 05:09:33 (tagger date) — annotated tag `demo-vq-5` (8f7040e) → 16fd8c9. demo-vq-1..4 unchanged.

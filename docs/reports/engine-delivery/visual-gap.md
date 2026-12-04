@@ -46,6 +46,20 @@ Observer: integrator chat-17 (not the supervisor). Current engine output only, n
 
 F2 remains UNVERIFIED until the supervisor compares this build with the reference.
 
+## R9 integrator observations — build 16fd8c9 (demo-vq-5), viewed 2026-12-04 04:45–05:09 UTC
+Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r9-evidence/README.md`.
+
+| Dimension | Current build observed | Remaining gap (integrator view) |
+|---|---|---|
+| Silhouette and detail | Lantern-lane house: two dormers with lit windows, chimney with orange glow cells, shingle roof with ridge lines. Hill-corner: two separate houses with a dark gap and a tree between (R8-3 addressed) | Arch rings and keystones not distinct at the `terrace` zoom |
+| Character | Narrower brims; lit face rows under the hat; red or blue coat, legs in stride, boots, held lantern (R8-2 addressed) | No hands; a thin lamp post crosses the walker in `character` and `lamp-door`; figures small at default zoom |
+| Material | Shingle v/A roofs, timber planks, brick-rhythm path, hedges with red flowers | Path still mostly `+=-` |
+| Light | Door lamp pool and worn patch on the path; lit wall behind the door lamp; warm square in hill-corner (R8-6 addressed) | Default frame still dark overall |
+| Composition | Full views show the whole house or both houses, nothing clipped | Large dark empty areas: top sky in full views, lower right in zoom tiles, upper right in `terrace` |
+| Stability | Pan x / pan y residue median 35 / 36; no thin-post flip seen on pan y; walker body, shadow and light move together (R8-1 addressed) | mp4 not played; supervisor review needed |
+
+F2 remains UNVERIFIED until the supervisor compares this build with the reference.
+
 ## R7 integrator observations — build 19ad5f6 (demo-vq-4), viewed 2026-12-04 03:08–03:10 UTC
 Observer: integrator chat-17 (not the supervisor). Engine output only, not a reference comparison. Files: `r7-evidence/README.md`.
 
@@ -67,3 +81,6 @@ holds still for 2–4 frames, then jumps one column or one row (9 jumps in ticks
 up to half a cell from the body. This removed the coat churn (red coat 16.3 % →
 6.3 % per frame). The supervisor judges in mp4 playback whether it reads as a
 stepped gait or as jitter.
+
+At demo-vq-5 (core5) the shadow and body light move with the snapped body in
+the same frame; the whole-cell steps remain (9 jumps in ticks 101–130).

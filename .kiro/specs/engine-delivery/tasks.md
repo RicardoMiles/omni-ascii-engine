@@ -37,3 +37,9 @@ Update each with owner, session/worktree, commit, commands, evidence, failure/ne
 - content3 (e2489f1) and core4 (83789f0, 19ad5f6) merged; tag `demo-vq-4` → 19ad5f6.
 - Evidence `docs/reports/engine-delivery/r7-evidence/README.md`; parity identical on all v2 scenes.
 - Open: F2 supervisor comparison, mp4 playback, real input on the new layouts. Performance NOT MEASURED.
+
+## Status 2026-12-04 05:10 UTC (integrator chat-17, R9)
+- R8 review committed (f5cf85d); R8-4/R8-5/R8-1 report fixes (b528f29).
+- content4 (ec95aab) and core5 (74a202f, 16fd8c9) merged; tag `demo-vq-5` → 16fd8c9.
+- Evidence `docs/reports/engine-delivery/r9-evidence/README.md`; parity identical on all v2 scenes; 249 tests passed.
+- Open: F2 supervisor comparison, mp4 playback, real input on the new layouts. Performance NOT MEASURED.

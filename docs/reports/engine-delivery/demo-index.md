@@ -106,3 +106,16 @@ on spatial-test, the lantern fixture and lantern-lane; final acceptance per
 - Run: same commands as demo-vq-1 with `git checkout demo-vq-4`.
 - Media: `r7-evidence/README.md`.
 - Status: F2 UNVERIFIED. Performance NOT MEASURED. See `acceptance.md`.
+
+## demo-vq-5 — R9 build (content4 + core5)
+- Tag: `demo-vq-5` (annotated, non-moving; tag object 8f7040e) → `16fd8c926193baa48b320f835a2d66a49fb460c9`
+  (author time 2026-12-04 04:25:34 UTC). Tagged 2026-12-04T05:09:33Z (tagger date) after viewing
+  both full stills, all nine named views and all six consecutive tiles. Clearly better than
+  demo-vq-4: the hill-corner houses stand apart (R7 showed one roof mass), smaller brims with lit
+  faces, dormers and chimney glow on the lantern-lane house, lamp pools on the path, pan residue
+  equal or lower and no thin-post flip seen on pan y. demo-vq-1..4 unchanged.
+- Adds over demo-vq-4: content4 ec95aab, core5 74a202f (shadow and body light follow the snapped
+  figure; view-facing normal on thin bars) + 16fd8c9 (probe evidence).
+- Run: same commands as demo-vq-1 with `git checkout demo-vq-5`.
+- Media: `r9-evidence/README.md`.
+- Status: F2 UNVERIFIED. Performance NOT MEASURED. See `acceptance.md`.
