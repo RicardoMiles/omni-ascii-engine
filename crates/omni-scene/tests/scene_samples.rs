@@ -135,3 +135,46 @@ fn samples_render_untruncated_with_the_walker_in_view() {
         }
     }
 }
+
+#[test]
+fn controlled_character_moves_on_a_v2_scene() {
+    use omni_core::{Input, Motion, Vec3};
+    let s = scene("hill-corner.json");
+    let id = id_of(&s, "lamplighter");
+    assert!(matches!(
+        s.world.entity(id).unwrap().motion,
+        Motion::Controlled { .. }
+    ));
+    let asset = s.world.visual(id).unwrap().asset;
+    assert!(s.world.visual_asset(asset).unwrap().walk().is_some());
+    let start = s.world.entity(id).unwrap().aabb;
+    let mut sim = Simulation::new(s.world, SimConfig { seed: s.desc.seed });
+    sim.set_input(
+        id,
+        Input {
+            move_dir: Vec3::new(-1.0, 0.0, 0.0),
+        },
+    )
+    .unwrap();
+    let rest = sim.world().pose(id).unwrap().clone();
+    for _ in 0..30 {
+        sim.step();
+    }
+    let moved = sim.world().entity(id).unwrap().aabb;
+    // 30 steps at 1.4 units/s toward -X: 0.7 units, nothing in the way.
+    assert!(
+        (start.min.x - moved.min.x - 0.7).abs() < 1e-3,
+        "{start:?} -> {moved:?}"
+    );
+    assert_eq!(start.min.y, moved.min.y);
+    // The rig walks and turns to face -X (yaw ±π).
+    assert_ne!(sim.world().pose(id).unwrap(), &rest);
+    let yaw = sim.world().visual(id).unwrap().yaw;
+    assert!((yaw.abs() - std::f32::consts::PI).abs() < 1e-4, "{yaw}");
+    // Stopping keeps the last pose and facing.
+    sim.set_input(id, Input::default()).unwrap();
+    let held = sim.world().pose(id).unwrap().clone();
+    sim.step();
+    assert_eq!(sim.world().entity(id).unwrap().aabb, moved);
+    assert_eq!(sim.world().pose(id).unwrap(), &held);
+}

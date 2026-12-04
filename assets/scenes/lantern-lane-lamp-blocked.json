@@ -10,9 +10,9 @@
    -1
   ],
   "max": [
-   26,
-   24,
-   12
+   20,
+   20,
+   10
   ]
  },
  "palette": [
@@ -41,18 +41,18 @@
  ],
  "camera": {
   "target": [
-   9.8,
-   6.0,
-   1.8
+   6.8,
+   7.5,
+   2.45
   ],
   "yaw_deg": 45,
   "pitch_deg": 35.264,
-  "zoom": 20.0,
+  "zoom": 17.5,
   "char_aspect": 2
  },
  "frame": {
   "width": 240,
-  "height": 68,
+  "height": 96,
   "background": {
    "glyph": " ",
    "fg": 0,
@@ -74,8 +74,8 @@
      "shape": {
       "type": "box",
       "half": [
-       14,
-       13,
+       9,
+       8,
        0.15
       ]
      },
@@ -95,8 +95,8 @@
      "shape": {
       "type": "box",
       "half": [
-       0.8,
-       3.6,
+       0.7,
+       1.9,
        0.05
       ]
      },
@@ -116,8 +116,8 @@
      "shape": {
       "type": "box",
       "half": [
-       6.6,
-       0.8,
+       7.5,
+       0.7,
        0.05
       ]
      },
@@ -133,37 +133,48 @@
  ],
  "ambient": {
   "color": "#4e66b4",
-  "intensity": 0.22
+  "intensity": 0.2
  },
  "lights": [
   {
-   "id": "win-left",
+   "id": "moon",
    "pos": [
-    6.25,
-    9.45,
-    1.55
+    -14.0,
+    -6.0,
+    26.0
+   ],
+   "color": "#8aa4ff",
+   "intensity": 0.9,
+   "radius": 70.0
+  },
+  {
+   "id": "house-win-left",
+   "pos": [
+    4.4,
+    7.3,
+    1.45
    ],
    "color": "#ffa850",
    "intensity": 1.0,
    "radius": 3.0
   },
   {
-   "id": "win-right",
+   "id": "house-win-right",
    "pos": [
-    9.75,
-    9.45,
-    1.55
+    7.6,
+    7.3,
+    1.45
    ],
    "color": "#ffa850",
    "intensity": 1.0,
    "radius": 3.0
   },
   {
-   "id": "win-side",
+   "id": "house-win-side",
    "pos": [
-    4.45,
-    12.4,
-    1.6
+    2.7,
+    10.0,
+    1.45
    ],
    "color": "#ffa850",
    "intensity": 1.0,
@@ -172,8 +183,8 @@
   {
    "id": "lamp-door",
    "pos": [
-    9.74,
-    6.260000000000001,
+    7.64,
+    6.36,
     2.2
    ],
    "color": "#ffb060",
@@ -184,25 +195,25 @@
   {
    "id": "lamp-lane",
    "pos": [
-    5.739999999999999,
-    2.06,
+    11.040000000000001,
+    4.260000000000001,
     2.2
    ],
    "color": "#ffb060",
-   "intensity": 1.8,
-   "radius": 6.5,
+   "intensity": 1.6,
+   "radius": 5.5,
    "enabled": true
   },
   {
-   "id": "lamp-terrace",
+   "id": "lamp-west",
    "pos": [
-    17.04,
-    7.260000000000001,
+    2.54,
+    4.260000000000001,
     2.2
    ],
    "color": "#ffb060",
    "intensity": 1.4,
-   "radius": 5.5,
+   "radius": 5.0,
    "enabled": true
   }
  ],
@@ -211,13 +222,13 @@
    "id": "ground",
    "material": "none",
    "min": [
-    -3,
-    -3,
+    -2,
+    0,
     -0.3
    ],
    "max": [
-    25,
-    23,
+    16,
+    16,
     0.0
    ],
    "kind": "decor",
@@ -229,13 +240,13 @@
    "id": "path-door",
    "material": "none",
    "min": [
-    7.2,
-    2.6,
+    5.3,
+    4.0,
     -0.08
    ],
    "max": [
-    8.8,
-    9.8,
+    6.7,
+    7.800000000000001,
     0.02
    ],
    "kind": "decor",
@@ -247,13 +258,13 @@
    "id": "path-lane",
    "material": "none",
    "min": [
-    4.800000000000001,
-    1.5999999999999999,
+    -1.0,
+    2.7,
     -0.08
    ],
    "max": [
-    18.0,
-    3.2,
+    14.0,
+    4.1,
     0.02
    ],
    "kind": "decor",
@@ -265,14 +276,14 @@
    "id": "house",
    "material": "none",
    "min": [
-    5.0,
-    10.0,
+    3.2,
+    7.8,
     0.0
    ],
    "max": [
-    11.0,
-    14.8,
-    3.4
+    8.8,
+    12.2,
+    2.9
    ],
    "kind": "solid",
    "visual": {
@@ -283,13 +294,13 @@
    "id": "terrace",
    "material": "none",
    "min": [
-    12.8,
-    8.5,
+    8.9,
+    7.8,
     0.0
    ],
    "max": [
-    16.0,
-    10.7,
+    12.1,
+    10.0,
     1.65
    ],
    "kind": "solid",
@@ -301,13 +312,13 @@
    "id": "crates",
    "material": "none",
    "min": [
-    11.35,
-    8.55,
+    12.15,
+    6.75,
     0.0
    ],
    "max": [
-    12.25,
-    9.45,
+    13.05,
+    7.65,
     1.7
    ],
    "kind": "solid",
@@ -316,70 +327,16 @@
    }
   },
   {
-   "id": "lamp-door",
-   "material": "none",
-   "min": [
-    9.42,
-    6.22,
-    0.0
-   ],
-   "max": [
-    9.78,
-    6.58,
-    3.1
-   ],
-   "kind": "solid",
-   "visual": {
-    "asset": "lamp-post"
-   }
-  },
-  {
-   "id": "lamp-lane",
-   "material": "none",
-   "min": [
-    5.42,
-    2.02,
-    0.0
-   ],
-   "max": [
-    5.78,
-    2.38,
-    3.1
-   ],
-   "kind": "solid",
-   "visual": {
-    "asset": "lamp-post"
-   }
-  },
-  {
-   "id": "lamp-terrace",
-   "material": "none",
-   "min": [
-    16.72,
-    7.22,
-    0.0
-   ],
-   "max": [
-    17.08,
-    7.58,
-    3.1
-   ],
-   "kind": "solid",
-   "visual": {
-    "asset": "lamp-post"
-   }
-  },
-  {
    "id": "tree-west",
    "material": "none",
    "min": [
-    2.0,
-    14.4,
+    1.4,
+    12.4,
     0.0
    ],
    "max": [
-    2.4,
-    14.8,
+    1.8,
+    12.8,
     2.2
    ],
    "kind": "solid",
@@ -391,13 +348,13 @@
    "id": "tree-east",
    "material": "none",
    "min": [
-    18.8,
-    12.8,
+    10.8,
+    12.4,
     0.0
    ],
    "max": [
-    19.2,
-    13.2,
+    11.2,
+    12.8,
     2.2
    ],
    "kind": "solid",
@@ -409,13 +366,13 @@
    "id": "pine-0",
    "material": "none",
    "min": [
-    0.45,
-    7.35,
+    13.25,
+    10.25,
     0.0
    ],
    "max": [
-    0.75,
-    7.65,
+    13.55,
+    10.55,
     1.0
    ],
    "kind": "solid",
@@ -424,52 +381,70 @@
    }
   },
   {
-   "id": "pine-1",
+   "id": "lamp-door",
    "material": "none",
    "min": [
-    20.35,
-    6.35,
+    7.32,
+    6.32,
     0.0
    ],
    "max": [
-    20.65,
-    6.65,
-    1.0
+    7.68,
+    6.68,
+    3.1
    ],
    "kind": "solid",
    "visual": {
-    "asset": "conifer"
+    "asset": "lamp-post"
    }
   },
   {
-   "id": "pine-2",
+   "id": "lamp-lane",
    "material": "none",
    "min": [
-    13.85,
-    15.45,
+    10.72,
+    4.22,
     0.0
    ],
    "max": [
-    14.15,
-    15.75,
-    1.0
+    11.08,
+    4.58,
+    3.1
    ],
    "kind": "solid",
    "visual": {
-    "asset": "conifer"
+    "asset": "lamp-post"
+   }
+  },
+  {
+   "id": "lamp-west",
+   "material": "none",
+   "min": [
+    2.22,
+    4.22,
+    0.0
+   ],
+   "max": [
+    2.58,
+    4.58,
+    3.1
+   ],
+   "kind": "solid",
+   "visual": {
+    "asset": "lamp-post"
    }
   },
   {
    "id": "bush-0",
    "material": "none",
    "min": [
-    4.5,
-    8.9,
+    2.3,
+    6.9,
     0.0
    ],
    "max": [
-    5.5,
-    9.7,
+    3.3,
+    7.7,
     0.7
    ],
    "kind": "decor",
@@ -481,13 +456,13 @@
    "id": "bush-1",
    "material": "none",
    "min": [
-    10.5,
-    9.0,
+    8.3,
+    6.4,
     0.0
    ],
    "max": [
-    11.5,
-    9.8,
+    9.3,
+    7.2,
     0.7
    ],
    "kind": "decor",
@@ -499,13 +474,13 @@
    "id": "bush-2",
    "material": "none",
    "min": [
-    16.9,
-    8.4,
+    11.4,
+    5.0,
     0.0
    ],
    "max": [
-    17.9,
-    9.2,
+    12.4,
+    5.8,
     0.7
    ],
    "kind": "decor",
@@ -514,88 +489,52 @@
    }
   },
   {
-   "id": "fence-0",
+   "id": "bush-3",
    "material": "none",
    "min": [
-    12.0,
-    0.54,
+    0.5,
+    5.8,
     0.0
    ],
    "max": [
-    14.0,
-    0.66,
-    0.9
+    1.5,
+    6.6,
+    0.7
    ],
-   "kind": "solid",
+   "kind": "decor",
    "visual": {
-    "asset": "fence"
+    "asset": "bush"
    }
   },
   {
-   "id": "fence-1",
+   "id": "bush-4",
    "material": "none",
    "min": [
-    14.0,
-    0.54,
+    2.9,
+    4.5,
     0.0
    ],
    "max": [
-    16.0,
-    0.66,
-    0.9
+    3.9,
+    5.3,
+    0.7
    ],
-   "kind": "solid",
+   "kind": "decor",
    "visual": {
-    "asset": "fence"
-   }
-  },
-  {
-   "id": "fence-2",
-   "material": "none",
-   "min": [
-    16.0,
-    0.54,
-    0.0
-   ],
-   "max": [
-    18.0,
-    0.66,
-    0.9
-   ],
-   "kind": "solid",
-   "visual": {
-    "asset": "fence"
-   }
-  },
-  {
-   "id": "fence-3",
-   "material": "none",
-   "min": [
-    18.0,
-    0.54,
-    0.0
-   ],
-   "max": [
-    20.0,
-    0.66,
-    0.9
-   ],
-   "kind": "solid",
-   "visual": {
-    "asset": "fence"
+    "asset": "bush"
    }
   },
   {
    "id": "grass-0",
    "material": "none",
    "min": [
-    2.75,
-    4.25,
+    3.45,
+    5.65,
     0.0
    ],
    "max": [
-    3.25,
-    4.75,
+    3.95,
+    6.15,
     0.35
    ],
    "kind": "decor",
@@ -607,13 +546,13 @@
    "id": "grass-1",
    "material": "none",
    "min": [
-    5.55,
-    7.35,
+    2.95,
+    5.35,
     0.0
    ],
    "max": [
-    6.05,
-    7.85,
+    3.45,
+    5.85,
     0.35
    ],
    "kind": "decor",
@@ -625,13 +564,13 @@
    "id": "grass-2",
    "material": "none",
    "min": [
-    10.15,
-    4.55,
+    9.15,
+    5.35,
     0.0
    ],
    "max": [
-    10.65,
-    5.05,
+    9.65,
+    5.85,
     0.35
    ],
    "kind": "decor",
@@ -643,13 +582,13 @@
    "id": "grass-3",
    "material": "none",
    "min": [
-    12.35,
-    6.15,
+    10.95,
+    5.95,
     0.0
    ],
    "max": [
-    12.85,
-    6.65,
+    11.45,
+    6.45,
     0.35
    ],
    "kind": "decor",
@@ -661,13 +600,13 @@
    "id": "grass-4",
    "material": "none",
    "min": [
+    0.95,
     5.95,
-    0.15,
     0.0
    ],
    "max": [
+    1.45,
     6.45,
-    0.65,
     0.35
    ],
    "kind": "decor",
@@ -679,13 +618,13 @@
    "id": "grass-5",
    "material": "none",
    "min": [
-    1.75,
-    9.95,
+    3.95,
+    1.95,
     0.0
    ],
    "max": [
-    2.25,
-    10.45,
+    4.45,
+    2.45,
     0.35
    ],
    "kind": "decor",
@@ -697,13 +636,13 @@
    "id": "grass-6",
    "material": "none",
    "min": [
-    17.55,
-    3.75,
+    8.55,
+    1.75,
     0.0
    ],
    "max": [
-    18.05,
-    4.25,
+    9.05,
+    2.25,
     0.35
    ],
    "kind": "decor",
@@ -715,13 +654,13 @@
    "id": "grass-7",
    "material": "none",
    "min": [
-    16.15,
-    11.35,
+    0.35,
+    9.15,
     0.0
    ],
    "max": [
-    16.65,
-    11.85,
+    0.85,
+    9.65,
     0.35
    ],
    "kind": "decor",
@@ -733,13 +672,13 @@
    "id": "grass-8",
    "material": "none",
    "min": [
-    0.75,
-    1.75,
+    13.35,
+    8.35,
     0.0
    ],
    "max": [
-    1.25,
-    2.25,
+    13.85,
+    8.85,
     0.35
    ],
    "kind": "decor",
@@ -751,13 +690,13 @@
    "id": "grass-9",
    "material": "none",
    "min": [
-    9.35,
-    -0.05,
+    6.65,
+    4.45,
     0.0
    ],
    "max": [
-    9.85,
-    0.45,
+    7.15,
+    4.95,
     0.35
    ],
    "kind": "decor",
@@ -766,89 +705,53 @@
    }
   },
   {
-   "id": "grass-10",
+   "id": "fence-0",
    "material": "none",
    "min": [
-    18.95,
-    9.35,
+    6.9,
+    2.44,
     0.0
    ],
    "max": [
-    19.45,
-    9.85,
-    0.35
+    8.9,
+    2.56,
+    0.9
    ],
-   "kind": "decor",
+   "kind": "solid",
    "visual": {
-    "asset": "grass-clump"
+    "asset": "fence"
    }
   },
   {
-   "id": "grass-11",
+   "id": "fence-1",
    "material": "none",
    "min": [
-    11.95,
-    12.55,
+    8.9,
+    2.44,
     0.0
    ],
    "max": [
-    12.45,
-    13.05,
-    0.35
+    10.9,
+    2.56,
+    0.9
    ],
-   "kind": "decor",
+   "kind": "solid",
    "visual": {
-    "asset": "grass-clump"
-   }
-  },
-  {
-   "id": "grass-12",
-   "material": "none",
-   "min": [
-    3.75,
-    16.15,
-    0.0
-   ],
-   "max": [
-    4.25,
-    16.65,
-    0.35
-   ],
-   "kind": "decor",
-   "visual": {
-    "asset": "grass-clump"
-   }
-  },
-  {
-   "id": "grass-13",
-   "material": "none",
-   "min": [
-    20.15,
-    2.35,
-    0.0
-   ],
-   "max": [
-    20.65,
-    2.85,
-    0.35
-   ],
-   "kind": "decor",
-   "visual": {
-    "asset": "grass-clump"
+    "asset": "fence"
    }
   },
   {
    "id": "wanderer",
    "material": "none",
    "min": [
-    7.75,
-    7.4,
+    5.75,
+    6.9,
     0.0
    ],
    "max": [
-    8.25,
-    7.9,
-    2.3
+    6.3,
+    7.45,
+    2.6
    ],
    "kind": "solid",
    "visual": {
@@ -859,37 +762,37 @@
     "type": "waypoints",
     "points": [
      [
-      7.75,
-      7.4,
+      5.75,
+      6.9,
       0.0
      ],
      [
-      7.75,
-      2.6,
+      5.75,
+      3.2,
       0.0
      ],
      [
-      13.0,
-      2.6,
+      9.6,
+      3.2,
       0.0
      ],
      [
-      13.0,
-      5.4,
+      9.6,
+      5.6,
       0.0
      ],
      [
-      10.4,
-      5.4,
+      6.5,
+      5.6,
       0.0
      ],
      [
-      10.4,
-      7.4,
+      6.5,
+      6.9,
       0.0
      ]
     ],
-    "speed": 1.25,
+    "speed": 1.1,
     "looped": true
    }
   },
@@ -897,13 +800,13 @@
    "id": "blocker",
    "material": "none",
    "min": [
-    8.85,
-    6.75,
+    7.1,
+    6.9,
     0.0
    ],
    "max": [
-    9.75,
-    7.65,
+    7.9,
+    7.5,
     1.7
    ],
    "kind": "solid",

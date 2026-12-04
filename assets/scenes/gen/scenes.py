@@ -24,7 +24,7 @@ USES = [
 ]
 
 # Character collision box (asset origin = bottom centre of this box).
-WALKER = (0.5, 0.5, 2.3)
+WALKER = (0.55, 0.55, 2.6)
 LAMP = (0.36, 0.36, 3.1)
 # Light position relative to a lamp-post base: just under the lantern cage
 # and off the pole. Shadow rays start at lit surfaces and end at the light
@@ -93,6 +93,14 @@ def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True):
                             "enabled": enabled})
 
 
+def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=0.9, radius=70.0):
+    """Cold, far, shadowing light from the camera's left: separates roof
+    slopes and walls from the ground by facing (N·L) and casts long cold
+    shadows. Falloff over 70 units keeps it near-uniform across a scene."""
+    scene["lights"].append({"id": "moon", "pos": list(pos), "color": "#8aa4ff",
+                            "intensity": intensity, "radius": radius})
+
+
 def window_light(scene, id, pos, intensity=1.0, radius=3.0):
     scene["lights"].append({"id": id, "pos": list(pos), "color": "#ffa850",
                             "intensity": intensity, "radius": radius})
@@ -112,44 +120,70 @@ def grass(scene, prefix, spots):
         place(scene, f"{prefix}{i}", "grass-clump", (x, y), (0.5, 0.5, 0.35), kind="decor")
 
 
-# ------------------------------------------------------------- layout A
+# Main house collision box and window positions; keep in step with
+# HOUSE_* in assets/models/gen/models.py.
+HOUSE = (5.6, 4.4, 2.9)
+HOUSE_WIN_X = 1.6
+
+
+def house(scene, id, centre, yaw=0, spill=1.0, windows=("win-left", "win-right", "win-side")):
+    """The steep-house asset plus a warm PointLight just outside each
+    glowing window, rotated with the house (asset front faces -Y)."""
+    import math
+    hx, hy = HOUSE[0] / 2, HOUSE[1] / 2
+    size = HOUSE if yaw % 180 == 0 else (HOUSE[1], HOUSE[0], HOUSE[2])
+    place(scene, id, "steep-house", centre, size, yaw=yaw)
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    for name, (lx, ly, lz) in [("win-left", (-HOUSE_WIN_X, -hy - 0.5, 1.45)),
+                               ("win-right", (HOUSE_WIN_X, -hy - 0.5, 1.45)),
+                               ("win-side", (-hx - 0.5, 0.0, 1.45))]:
+        if name not in windows:
+            continue
+        window_light(scene, f"{id}-{name}",
+                     (round(centre[0] + c * lx - s_ * ly, 3),
+                      round(centre[1] + s_ * lx + c * ly, 3), lz), intensity=spill)
+
+
 def lantern_lane():
-    """Night lane: a steep-roofed house with warm arched windows, a terrace,
-    trees and two lamp posts; the wanderer walks a loop past the lamps."""
+    """Night lane, framed tight: a steep-roofed house with warm arched
+    windows and planters, a railed terrace beside it, a rail along the
+    lane in front, trees behind and plants in front (four depth layers),
+    two lamp posts; the wanderer walks a loop past the door lamp."""
     s = scene_base(
-        "lantern-lane", 1203, (-4, -4, -1), (26, 24, 12),
-        {"target": [9.8, 6.0, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 20.0,
+        "lantern-lane", 1203, (-4, -4, -1), (20, 20, 10),
+        {"target": [6.8, 7.5, 2.45], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 17.5,
          "char_aspect": 2},
-        {"color": "#4e66b4", "intensity": 0.22})
-    slab(s, "ground", "grass-ground", (11, 10), (14, 13))
-    slab(s, "path-door", "path-stone", (8, 6.2), (0.8, 3.6), top=0.02, depth=0.1)
-    slab(s, "path-lane", "path-stone", (11.4, 2.4), (6.6, 0.8), top=0.02, depth=0.1)
-    # House front (-Y face) at y = 10; footprint 6 × 4.8.
-    place(s, "house", "steep-house", (8, 12.4), (6.0, 4.8, 3.4))
-    window_light(s, "win-left", (6.25, 9.45, 1.55))
-    window_light(s, "win-right", (9.75, 9.45, 1.55))
-    window_light(s, "win-side", (4.45, 12.4, 1.6))
-    place(s, "terrace", "terrace", (14.4, 9.6), (3.2, 2.2, 1.65))
-    place(s, "crates", "crate-stack", (11.8, 9.0), (0.9, 0.9, 1.7))
-    lamp(s, "lamp-door", (9.6, 6.4))
-    lamp(s, "lamp-lane", (5.6, 2.2))
-    lamp(s, "lamp-terrace", (16.9, 7.4), intensity=1.4, radius=5.5)
-    place(s, "tree-west", "broadleaf-tree", (2.2, 14.6), (0.4, 0.4, 2.2))
-    place(s, "tree-east", "broadleaf-tree", (19.0, 13.0), (0.4, 0.4, 2.2))
-    place(s, "pine-0", "conifer", (0.6, 7.5), (0.3, 0.3, 1.0))
-    place(s, "pine-1", "conifer", (20.5, 6.5), (0.3, 0.3, 1.0))
-    place(s, "pine-2", "conifer", (14.0, 15.6), (0.3, 0.3, 1.0))
-    place(s, "bush-0", "bush", (5.0, 9.3), (1.0, 0.8, 0.7), kind="decor")
-    place(s, "bush-1", "bush", (11.0, 9.4), (1.0, 0.8, 0.7), kind="decor")
-    place(s, "bush-2", "bush", (17.4, 8.8), (1.0, 0.8, 0.7), kind="decor")
-    for i, x in enumerate((13.0, 15.0, 17.0, 19.0)):
-        place(s, f"fence-{i}", "fence", (x, 0.6), (2.0, 0.12, 0.9))
-    grass(s, "grass-", [(3.0, 4.5), (5.8, 7.6), (10.4, 4.8), (12.6, 6.4), (6.2, 0.4),
-                         (2.0, 10.2), (17.8, 4.0), (16.4, 11.6), (1.0, 2.0), (9.6, 0.2),
-                         (19.2, 9.6), (12.2, 12.8), (4.0, 16.4), (20.4, 2.6)])
-    # Loop down the door path, along the lane, and back past the door lamp.
-    walker(s, [(7.75, 7.4), (7.75, 2.6), (13.0, 2.6), (13.0, 5.4), (10.4, 5.4),
-               (10.4, 7.4)], yaw=-90)
+        {"color": "#4e66b4", "intensity": 0.2}, frame=(240, 96))
+    moon(s)
+    slab(s, "ground", "grass-ground", (7, 8), (9, 8))
+    slab(s, "path-door", "path-stone", (6, 5.9), (0.7, 1.9), top=0.02, depth=0.1)
+    slab(s, "path-lane", "path-stone", (6.5, 3.4), (7.5, 0.7), top=0.02, depth=0.1)
+    # Layer 2: house (front -Y face at y = 7.8) and the terrace beside it.
+    house(s, "house", (6.0, 10.0))
+    place(s, "terrace", "terrace", (10.5, 8.9), (3.2, 2.2, 1.65))
+    place(s, "crates", "crate-stack", (12.6, 7.2), (0.9, 0.9, 1.7))
+    # Layer 1 (behind): trees and a pine.
+    place(s, "tree-west", "broadleaf-tree", (1.6, 12.6), (0.4, 0.4, 2.2))
+    place(s, "tree-east", "broadleaf-tree", (11.0, 12.6), (0.4, 0.4, 2.2))
+    place(s, "pine-0", "conifer", (13.4, 10.4), (0.3, 0.3, 1.0))
+    # Layer 3: lamps, bushes, grass around the paths.
+    lamp(s, "lamp-door", (7.5, 6.5))
+    lamp(s, "lamp-lane", (10.9, 4.4), intensity=1.6, radius=5.5)
+    lamp(s, "lamp-west", (2.4, 4.4), intensity=1.4, radius=5.0)
+    place(s, "bush-0", "bush", (2.8, 7.3), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-1", "bush", (8.8, 6.8), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-2", "bush", (11.9, 5.4), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-3", "bush", (1.0, 6.2), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-4", "bush", (3.4, 4.9), (1.0, 0.8, 0.7), kind="decor")
+    grass(s, "grass-", [(3.7, 5.9), (3.2, 5.6), (9.4, 5.6), (11.2, 6.2), (1.2, 6.2),
+                         (4.2, 2.2), (8.8, 2.0), (0.6, 9.4), (13.6, 8.6), (6.9, 4.7)])
+    # Layer 4 (front): a rail along the near side of the lane.
+    for i, x in enumerate((7.9, 9.9)):
+        place(s, f"fence-{i}", "fence", (x, 2.5), (2.0, 0.12, 0.9))
+    # Loop: door path down (facing the camera), along the lane, up beside
+    # the terrace and back to the door, passing the door lamp's pool.
+    walker(s, [(5.75, 6.9), (5.75, 3.2), (9.6, 3.2), (9.6, 5.6), (6.5, 5.6),
+               (6.5, 6.9)], speed=1.1, yaw=-90)
     return s
 
 
@@ -163,41 +197,43 @@ def lamp_variants(base):
     blocked = copy.deepcopy(base)
     blocked["name"] = base["name"] + "-lamp-blocked"
     # A crate stack right beside the lamp, between it and the house front.
-    place(blocked, "blocker", "crate-stack", (9.3, 7.2), (0.9, 0.9, 1.7))
+    place(blocked, "blocker", "crate-stack", (7.5, 7.2), (0.8, 0.6, 1.7))
     return off, blocked
 
 
 # ------------------------------------------------------------- layout B
 def hill_corner():
-    """Second layout: two houses at a corner (one turned to face -X), a
-    terrace between them, a pine row and one lamp; a different walk loop."""
+    """Second layout from the same libraries: two houses at a corner (one
+    turned to face -X) round a paved square with one lamp, a terrace, a
+    tree and pines behind; the wanderer walks a loop round the square and a
+    second character, the lamplighter, is `controlled` (moved by
+    `set_input` / the desktop IJKL keys)."""
     s = scene_base(
-        "hill-corner", 4401, (-4, -4, -1), (24, 24, 12),
-        {"target": [8.0, 7.4, 1.8], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 18.0,
+        "hill-corner", 4401, (-4, -4, -1), (20, 20, 10),
+        {"target": [7.5, 7.5, 2.1], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.5,
          "char_aspect": 2},
-        {"color": "#4e66b4", "intensity": 0.22})
-    slab(s, "ground", "grass-ground", (10, 10), (13, 13))
-    slab(s, "square", "path-stone", (7.5, 6.5), (3.5, 3.0), top=0.02, depth=0.1)
-    # House A faces -Y at the back; house B is turned 90° so its front
-    # (asset -Y) faces world +X... yaw -90 turns asset -Y toward world -X.
-    place(s, "house-a", "steep-house", (9.5, 14.0), (6.0, 4.8, 3.4))
-    window_light(s, "a-win-left", (7.75, 11.05, 1.55))
-    window_light(s, "a-win-right", (11.25, 11.05, 1.55))
-    place(s, "house-b", "steep-house", (15.6, 6.0), (4.8, 6.0, 3.4), yaw=-90)
-    window_light(s, "b-win", (13.65, 4.25, 1.55))
-    place(s, "terrace", "terrace", (4.0, 11.2), (3.2, 2.2, 1.65))
-    lamp(s, "lamp-square", (5.2, 5.0), intensity=2.0)
-    for i, x in enumerate((0.5, 2.0, 3.5)):
-        place(s, f"pine-{i}", "conifer", (x, 2.0 + i * 0.4), (0.3, 0.3, 1.0))
-    place(s, "tree", "broadleaf-tree", (18.5, 13.5), (0.4, 0.4, 2.2))
-    place(s, "bush-0", "bush", (13.0, 11.0), (1.0, 0.8, 0.7), kind="decor")
-    place(s, "bush-1", "bush", (1.4, 8.6), (1.0, 0.8, 0.7), kind="decor")
-    for i, y in enumerate((9.5, 11.5, 13.5)):
-        place(s, f"fence-{i}", "fence", (13.3, y), (0.12, 2.0, 0.9), yaw=90)
-    grass(s, "grass-", [(2.0, 5.0), (11.6, 3.0), (6.5, 1.0), (10.8, 9.6), (16.5, 11.0),
-                         (1.0, 12.8), (8.0, 10.6), (19.5, 3.0), (15.0, 1.5)])
-    walker(s, [(4.0, 4.0), (10.6, 4.0), (10.6, 9.4), (6.6, 9.4), (6.6, 7.8), (4.0, 7.8)],
-           speed=1.15)
+        {"color": "#4e66b4", "intensity": 0.2}, frame=(240, 96))
+    moon(s)
+    slab(s, "ground", "grass-ground", (7.5, 8), (9.5, 8.5))
+    slab(s, "square", "path-stone", (6.6, 6.2), (3.0, 2.2), top=0.02, depth=0.1)
+    house(s, "house-a", (6.0, 11.0))
+    house(s, "house-b", (11.1, 5.9), yaw=-90, windows=("win-left", "win-right"))
+    place(s, "terrace", "terrace", (1.6, 8.2), (3.2, 2.2, 1.65))
+    lamp(s, "lamp-square", (6.2, 7.2), intensity=2.0)
+    lamp(s, "lamp-gate", (6.0, 3.2), intensity=1.5, radius=5.0)
+    place(s, "tree", "broadleaf-tree", (11.4, 11.6), (0.4, 0.4, 2.2))
+    for i, (x, y) in enumerate(((0.8, 12.2), (2.2, 13.0), (14.4, 9.8))):
+        place(s, f"pine-{i}", "conifer", (x, y), (0.3, 0.3, 1.0))
+    place(s, "bush-0", "bush", (9.0, 9.4), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "bush-1", "bush", (2.6, 5.2), (1.0, 0.8, 0.7), kind="decor")
+    place(s, "crates", "crate-stack", (8.2, 2.6), (0.9, 0.9, 1.7))
+    for i, x in enumerate((2.4, 4.4)):
+        place(s, f"fence-{i}", "fence", (x, 3.3), (2.0, 0.12, 0.9))
+    grass(s, "grass-", [(3.0, 6.6), (10.0, 2.0), (6.4, 3.4), (0.4, 6.0), (9.6, 10.4),
+                         (13.8, 3.0), (5.2, 9.2), (12.6, 10.2)])
+    walker(s, [(3.6, 4.4), (8.2, 4.4), (8.2, 7.8), (4.2, 7.8)], speed=1.1)
+    place(s, "lamplighter", "lamplighter", (4.9, 6.1), WALKER,
+          motion={"type": "controlled", "speed": 1.4})
     return s
 
 

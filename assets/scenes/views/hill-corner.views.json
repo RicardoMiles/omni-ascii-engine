@@ -1,0 +1,44 @@
+{
+ "schema": "omni-views",
+ "version": 1,
+ "scene": "../hill-corner.json",
+ "usage": "omni-cli render|sequence <scene> [--target X,Y,Z] [--zoom Z] [--follow ID] [--grid WxH]; values not given use the scene camera",
+ "views": [
+  {
+   "name": "full",
+   "note": "scene default camera"
+  },
+  {
+   "name": "houses",
+   "target": [
+    8.06,
+    7.96,
+    3.13
+   ],
+   "zoom": 14.6,
+   "note": "both houses round the square"
+  },
+  {
+   "name": "square",
+   "target": [
+    6.4,
+    6.4,
+    1.2
+   ],
+   "zoom": 28.0,
+   "note": "square lamp pool with both characters",
+   "frame": 121
+  },
+  {
+   "name": "lamplighter",
+   "follow": "lamplighter",
+   "zoom": 44.0,
+   "grid": [
+    120,
+    60
+   ],
+   "note": "controlled character close-up",
+   "frame": 121
+  }
+ ]
+}

@@ -95,66 +95,86 @@ def library(surfaces=(), assets=()):
 # `lit` is the colour under white light of intensity 1; scenes light them
 # with a cold dim ambient and warm point lights. Ramps run sparse → dense.
 SURFACES = [
+    # Glyph families: each material owns a distinct brightest glyph, so the
+    # top mark alone tells window (M), lamp glass (0), foliage (&/8), roof
+    # shingle (A), timber (#), stone (=), cloth (X), legs (|) and hat (=/~)
+    # apart; `@` is not used by any material.
     # Buildings
-    surface("stone-plinth", ".,:;=+*#", "#101218", "#8a8580", bricks(0.55, 0.28),
-            feature=0.3, variation=0.6, seed=11, anchor="world"),
-    surface("timber-wall", ".:-=+*#%", "#14110f", "#a89a86", rows(0.32),
-            feature=0.35, variation=0.55, seed=12),
-    surface("roof-slate", ".,-~=^*#", "#0e0f14", "#8e7a70", rows(0.3),
-            feature=0.28, variation=0.65, seed=13),
-    surface("trim-wood", ".:;!|I#", "#120c08", "#86603e", rows(0.15),
+    surface("stone-plinth", ".,:;-=", "#0c0e14", "#8a8580", bricks(0.7, 0.4),
+            feature=0.4, variation=0.6, seed=11, anchor="world"),
+    surface("timber-wall", ".:-=+*#", "#14110f", "#a89a86", rows(0.45),
+            feature=0.45, variation=0.5, seed=12),
+    # Staggered shingle courses (bricks), a cold blue-grey so the roof
+    # separates from the dark green ground. Pattern sizes are chosen for
+    # the scene zooms (~17-20 columns per unit): the core band-limits
+    # texture below ~2.5 cells, so smaller courses and seams would fade.
+    surface("roof-slate", " .,-~^vA", "#0a0e1c", "#9aa4c4", bricks(0.9, 0.6),
+            feature=0.5, variation=0.7, seed=13),
+    surface("trim-wood", ".:;!|I", "#120c08", "#86603e", rows(0.15),
             feature=0.25, variation=0.4, seed=14),
-    surface("door-wood", ".:;|!I#H", "#100a06", "#7a5232", NOISE,
+    surface("door-wood", ".:;|]", "#100a06", "#8a5e38", rows(0.12),
             feature=0.22, variation=0.5, seed=15),
-    surface("window-glow", "-=+*o#@", "#6a3a14", "#ffc778", NOISE,
+    surface("window-glow", "-=+HM", "#6a3a14", "#ffc778", NOISE,
             feature=0.3, variation=0.35, seed=16, emissive=1.0, bg="#2a1606"),
     surface("chimney-brick", ".:=+#", "#120c0c", "#8a4e40", bricks(0.3, 0.15),
             feature=0.2, variation=0.5, seed=17),
     # Ground and nature
-    surface("grass-ground", " .,:;", "#050a08", "#40603c", STRANDS,
-            feature=0.35, variation=0.35, seed=21, anchor="world"),
-    surface("path-stone", ".,:;-=+", "#0e0e10", "#a89c88", bricks(0.6, 0.4),
-            feature=0.3, variation=0.45, seed=22, anchor="world"),
+    surface("grass-ground", " .,:;", "#040908", "#36563a", STRANDS,
+            feature=0.35, variation=0.45, seed=21, anchor="world"),
+    surface("path-stone", " .,:;-=+", "#0c0c10", "#a89c88", bricks(0.8, 0.55),
+            feature=0.4, variation=0.55, seed=22, anchor="world"),
     surface("dirt", ".,:;", "#0c0a08", "#6a5640", NOISE,
             feature=0.4, variation=0.7, seed=23, anchor="world"),
     surface("bark", ".:|!lI", "#0c0806", "#6a4a30", rows(0.18),
             feature=0.2, variation=0.5, seed=24),
-    surface("foliage", ".,;:*%&@", "#040c06", "#3f7438", STRANDS,
+    surface("foliage", ".,;:*%&", "#040c06", "#4a8040", STRANDS,
             feature=0.3, variation=0.9, seed=25),
-    surface("foliage-dark", ".,;:%&#", "#030805", "#2c5a34", STRANDS,
+    surface("foliage-dark", ".,;:+%8", "#030805", "#2e6038", STRANDS,
             feature=0.3, variation=0.9, seed=26),
     surface("grass-blade", "',;/|\\", "#061008", "#6a9a48", STRANDS,
             feature=0.15, variation=0.8, seed=27),
-    surface("flower", ".*o@", "#200810", "#d87890", NOISE,
-            feature=0.2, variation=0.5, seed=28),
+    surface("flower", ".:*", "#200810", "#e07898", NOISE,
+            feature=0.2, variation=0.4, seed=28),
     # Props
-    surface("iron", ".:!|I", "#08090c", "#5a606c", NOISE,
+    surface("iron", ".:!|I", "#0a0c12", "#6a7080", NOISE,
             feature=0.2, variation=0.3, seed=31),
-    surface("lamp-glass", "o*O@", "#80501c", "#ffe0a0", NOISE,
+    surface("lamp-glass", "+*oO0", "#80501c", "#ffe0a0", NOISE,
             feature=0.15, variation=0.25, seed=32, emissive=1.0, bg="#3a2008"),
-    surface("deck-wood", ".:=#", "#100a06", "#8e6a44", rows(0.2),
-            feature=0.25, variation=0.5, seed=33, anchor="world"),
-    surface("rail-wood", ".:!|", "#100a06", "#7a5a3a", NOISE,
+    surface("deck-wood", ".:-=#", "#100a06", "#9a7448", rows(0.35),
+            feature=0.35, variation=0.5, seed=33, anchor="world"),
+    surface("rail-wood", ".:!|", "#100a06", "#a07a50", NOISE,
             feature=0.2, variation=0.3, seed=34),
-    # Character
-    surface("coat", ":;=+x%#", "#2a100c", "#c4523a", rows(0.11),
-            feature=0.18, variation=0.6, seed=41),
-    surface("trousers", ":;=+", "#10141e", "#6e7ca4", rows(0.09),
-            feature=0.15, variation=0.4, seed=42),
-    surface("boots", ":oO0", "#140c08", "#80603e", NOISE,
-            feature=0.12, variation=0.3, seed=43),
-    surface("skin", ":oO@", "#3a2014", "#f0bc94", NOISE,
-            feature=0.12, variation=0.2, seed=44),
-    surface("hat-felt", "-=+#", "#0e140c", "#8aa868", rows(0.07),
-            feature=0.12, variation=0.5, seed=45),
-    surface("hat-band", ":=#", "#2a1a08", "#e8b04c", NOISE,
+    # Character. Low variation on large cloth parts keeps the walking
+    # figure from shimmering (object-anchored texture still shifts with the
+    # pose); vertical ramps on legs and staff, horizontal on the hat.
+    surface("coat", ".:;=+xX", "#2a100c", "#d0583c", rows(0.14),
+            feature=0.25, variation=0.25, seed=41),
+    surface("trousers", ".:!|l", "#10141e", "#8090c0", NOISE,
+            feature=0.2, variation=0.2, seed=42),
+    surface("boots", ".:uU", "#140c08", "#906a44", NOISE,
+            feature=0.12, variation=0.2, seed=43),
+    surface("skin", ".:oe", "#3a2014", "#f4c49c", NOISE,
+            feature=0.12, variation=0.15, seed=44),
+    surface("hat-felt", ".-=", "#0e140c", "#9ab872", NOISE,
+            feature=0.2, variation=0.2, seed=45),
+    surface("hat-band", ".-~", "#2a1a08", "#f0b850", NOISE,
             feature=0.1, variation=0.2, seed=46),
-    surface("scarf", ":~=%", "#2a2008", "#ecca5c", rows(0.06),
-            feature=0.1, variation=0.5, seed=47),
-    surface("canvas", ":=#", "#1a160c", "#b0a274", rows(0.08),
-            feature=0.12, variation=0.5, seed=48),
-    surface("staff-wood", ":|!I", "#1a1008", "#c09060", NOISE,
-            feature=0.12, variation=0.3, seed=49),
+    surface("scarf", ".:~s", "#2a2008", "#f0d060", rows(0.06),
+            feature=0.1, variation=0.3, seed=47),
+    surface("canvas", ".:=O", "#1a160c", "#b8aa7c", rows(0.08),
+            feature=0.12, variation=0.4, seed=48),
+    surface("staff-wood", ".:!|", "#1a1008", "#d0a070", NOISE,
+            feature=0.12, variation=0.2, seed=49),
+    # Sleeves: darker than the coat and a different ramp, so arms read as
+    # separate strokes in front of the body.
+    surface("sleeve", ".:;=)", "#1a0806", "#8e3426", rows(0.1),
+            feature=0.2, variation=0.2, seed=53),
+    surface("sleeve-blue", ".:;=)", "#06081a", "#36508e", rows(0.1),
+            feature=0.2, variation=0.2, seed=54),
+    surface("coat-blue", ".:;=+xX", "#0c1020", "#5c7cd0", rows(0.14),
+            feature=0.25, variation=0.25, seed=51),
+    surface("hat-brown", ".-=", "#140c08", "#b08458", NOISE,
+            feature=0.2, variation=0.2, seed=52),
 ]
 
 
@@ -207,6 +227,12 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
     return parts
 
 
+# Main house dimensions (shared with assets/scenes/gen/scenes.py).
+HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 2.9
+# Front windows sit at x = ±HOUSE_WIN_X from the door.
+HOUSE_WIN_X = 1.6
+
+
 def roof_slabs(hx, hy, wall_h, gable, eave=0.5, end=0.45, t=0.14):
     """Two thin slabs lying on the gable slopes (ridge along X at y = 0)."""
     theta = math.atan2(gable, hy)
@@ -229,8 +255,10 @@ def roof_slabs(hx, hy, wall_h, gable, eave=0.5, end=0.45, t=0.14):
 
 
 def house():
-    hx, hy, wall_h = 3.0, 2.4, 3.4
-    gable = 2.9  # ridge height above the walls: ~50 degree pitch
+    # Keep in step with HOUSE in assets/scenes/gen/scenes.py (collision box
+    # 2*hx x 2*hy x wall_h, window light positions).
+    hx, hy, wall_h = HOUSE_HX, HOUSE_HY, HOUSE_WALL
+    gable = 2.5  # ridge height above the walls: ~49 degree pitch
     parts = [
         box("plinth", "stone-plinth", (hx + 0.12, hy + 0.12, 0.25), (0, 0, 0.25)),
         box("walls", "timber-wall", (hx, hy, wall_h / 2), (0, 0, wall_h / 2)),
@@ -245,19 +273,26 @@ def house():
         *roof_slabs(hx, hy, wall_h, gable),
         box("ridge", "trim-wood", (hx + 0.5, 0.1, 0.07), (0, 0, wall_h + gable + 0.12)),
         # Chimney through the back slope.
-        box("chimney", "chimney-brick", (0.3, 0.3, 1.2), (1.6, 1.0, wall_h + gable - 0.3)),
-        box("chimney_cap", "iron", (0.38, 0.38, 0.06), (1.6, 1.0, wall_h + gable + 0.96)),
+        box("chimney", "chimney-brick", (0.28, 0.28, 1.1), (1.4, 0.9, wall_h + gable - 0.3)),
+        box("chimney_cap", "iron", (0.36, 0.36, 0.06), (1.4, 0.9, wall_h + gable + 0.86)),
     ]
     # Front (-Y): two arched windows either side of an arched door.
-    for i, x in enumerate((-1.75, 1.75)):
-        parts += arched_opening(f"win{i}", x, -hy, 0.95, 1.0, 1.15, 0.14, "window-glow")
-    door = arched_opening("door", 0.0, -hy, 0.5, 1.1, 1.3, 0.14, "door-wood")
+    for i, x in enumerate((-HOUSE_WIN_X, HOUSE_WIN_X)):
+        parts += arched_opening(f"win{i}", x, -hy, 0.9, 0.95, 1.05, 0.14, "window-glow")
+        # Planter under each window: a trim box with a foliage mound and
+        # flowers (plants layered against the wall).
+        parts.append(box(f"planter{i}", "trim-wood", (0.55, 0.14, 0.09), (x, -hy - 0.16, 0.72)))
+        parts.append(ell(f"plants{i}", "foliage", (0.5, 0.13, 0.12), (x, -hy - 0.17, 0.84)))
+        for k, dx in enumerate((-0.3, 0.05, 0.32)):
+            parts.append(ell(f"bloom{i}{k}", "flower", (0.06, 0.05, 0.05),
+                             (x + dx, -hy - 0.25, 0.93)))
+    door = arched_opening("door", 0.0, -hy, 0.5, 1.0, 1.5, 0.14, "door-wood")
     # The door has no sill; keep cuts, leaf and frame.
     parts += [p for p in door if not p["name"].endswith(("_sill", "_mullion", "_transom"))]
-    parts.append(box("step", "stone-plinth", (0.75, 0.3, 0.12), (0, -hy - 0.3, 0.38)))
+    parts.append(box("step", "stone-plinth", (0.7, 0.3, 0.12), (0, -hy - 0.3, 0.38)))
     # Door lantern glow (small warm transom over the door).
     # Side (-X): one tall arched window.
-    parts += arched_opening("side", 0.0, -hx, 0.95, 1.0, 1.2, 0.14, "window-glow", facing="-x")
+    parts += arched_opening("side", 0.0, -hx, 0.9, 0.95, 1.1, 0.14, "window-glow", facing="-x")
     # Round gable window in the -X gable end, under the overhang.
     parts.append(cyl("gable_cut", "trim-wood", 0.34, 0.1, (-hx + 0.08, 0, wall_h + 0.8),
                      (0, 90, 0), role="carve"))
@@ -391,22 +426,27 @@ def fence():
 
 
 # ---------------------------------------------------------------- character
-def wanderer():
-    """Original traveller: wide-brim hat, long coat with fold rows, scarf,
-    bedroll pack, boots, swinging arms; carries a tall staff in the right
-    hand. Faces +X; left is +Y. ~2.45 units tall."""
+def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
+    """Original traveller rig: wide-brim hat with band, knee-length coat
+    with fold rows and tails, scarf, bedroll pack, legs and boots below the
+    hem, sleeves and hands, and a tall staff in the right hand with a small
+    lantern hanging from a hook on its outer side (the held item), clear of
+    the face. Faces +X; left is +Y.
+    ~2.4 units tall. `coat`/`hat` pick the surfaces, so the same rig gives
+    differently dressed characters."""
     hip = 0.95
     sh = 1.72
     parts = [
-        # Legs and boots (each leg joint moves its leg and boot).
-        cyl("leg_l", "trousers", 0.09, 0.4, (0, 0.13, hip - 0.4)),
-        box("boot_l", "boots", (0.17, 0.09, 0.08), (0.05, 0.13, 0.08)),
-        cyl("leg_r", "trousers", 0.09, 0.4, (0, -0.13, hip - 0.4)),
-        box("boot_r", "boots", (0.17, 0.09, 0.08), (0.05, -0.13, 0.08)),
-        # Long coat: flared skirt (cone), torso, belt.
-        cone("coat_skirt", "coat", 0.38, 0.46, (0, 0, 1.16)),
-        ell("torso", "coat", (0.22, 0.27, 0.36), (0, 0, 1.42)),
-        cyl("belt", "hat-band", 0.235, 0.035, (0, 0, 1.17)),
+        # Legs and boots (each leg joint moves its leg and boot). The coat
+        # hem stops at 0.84, so legs read as two strokes below it.
+        cyl("leg_l", "trousers", 0.1, 0.42, (0, 0.15, hip - 0.42)),
+        box("boot_l", "boots", (0.2, 0.1, 0.09), (0.06, 0.15, 0.09)),
+        cyl("leg_r", "trousers", 0.1, 0.42, (0, -0.15, hip - 0.42)),
+        box("boot_r", "boots", (0.2, 0.1, 0.09), (0.06, -0.15, 0.09)),
+        # Coat: flared skirt (cone), torso, belt.
+        cone("coat_skirt", coat, 0.36, 0.36, (0, 0, 1.2)),
+        ell("torso", coat, (0.22, 0.27, 0.36), (0, 0, 1.42)),
+        cyl("belt", "hat-band", 0.235, 0.035, (0, 0, 1.2)),
         # Bedroll pack on the back (-X), lying along Y.
         cyl("pack", "canvas", 0.12, 0.22, (-0.27, 0, 1.55), (90, 0, 0)),
         # Scarf and head.
@@ -414,37 +454,69 @@ def wanderer():
         box("scarf_tail", "scarf", (0.03, 0.07, 0.16), (0.16, 0.08, 1.62), (0, -10, 0)),
         ell("head", "skin", (0.16, 0.15, 0.18), (0.05, 0, 1.97)),
         ell("nose", "skin", (0.045, 0.035, 0.04), (0.21, 0, 1.95)),
-        # Wide-brim hat with a band and a dented crown.
-        cyl("hat_brim", "hat-felt", 0.42, 0.025, (0, 0, 2.12), (0, -8, 0)),
-        cyl("hat_band", "hat-band", 0.2, 0.035, (0, 0, 2.17)),
-        ell("hat_crown", "hat-felt", (0.2, 0.19, 0.2), (0, 0, 2.25)),
-        # Arms (left swings free; right holds the staff).
-        cyl("arm_l", "coat", 0.085, 0.3, (0, 0.31, sh - 0.3), (-8, 0, 0)),
-        ell("hand_l", "skin", (0.07, 0.06, 0.08), (0, 0.35, sh - 0.66)),
-        cyl("arm_r", "coat", 0.085, 0.3, (0.06, -0.31, sh - 0.3), (8, -12, 0)),
-        ell("hand_r", "skin", (0.07, 0.06, 0.08), (0.14, -0.35, sh - 0.64)),
-        cyl("staff", "staff-wood", 0.035, 0.95, (0.16, -0.36, 1.05)),
-        ell("staff_knob", "staff-wood", (0.06, 0.06, 0.08), (0.16, -0.36, 2.03)),
+        # Wide-brim hat: thin wide brim, bright band, dented crown.
+        cyl("hat_brim", hat, 0.45, 0.03, (0.02, 0, 2.14), (0, -20, 0)),
+        cyl("hat_band", "hat-band", 0.21, 0.04, (0, 0, 2.18)),
+        ell("hat_crown", hat, (0.2, 0.19, 0.2), (0, 0, 2.26)),
+        # Sleeves and hands (left swings free; right holds the staff).
+        cyl("arm_l", sleeve, 0.1, 0.31, (0, 0.34, sh - 0.31), (-8, 0, 0)),
+        ell("hand_l", "skin", (0.08, 0.07, 0.09), (0, 0.38, sh - 0.68)),
+        cyl("arm_r", sleeve, 0.1, 0.31, (0.06, -0.34, sh - 0.31), (8, -12, 0)),
+        ell("hand_r", "skin", (0.08, 0.07, 0.09), (0.15, -0.38, sh - 0.66)),
+        cyl("staff", "staff-wood", 0.045, 1.0, (0.17, -0.4, 1.08)),
+        ell("staff_knob", "staff-wood", (0.07, 0.07, 0.08), (0.17, -0.4, 2.1)),
+        box("staff_hook", "iron", (0.02, 0.12, 0.02), (0.17, -0.5, 2.02)),
+        box("lantern", "lamp-glass", (0.07, 0.07, 0.09), (0.17, -0.62, 1.86)),
+        box("lantern_cap", "iron", (0.09, 0.09, 0.02), (0.17, -0.62, 1.97)),
         # Coat tails behind, swinging with the walk.
-        box("coat_tail", "coat", (0.05, 0.22, 0.26), (-0.3, 0, 0.92), (0, 12, 0)),
+        box("coat_tail", coat, (0.05, 0.22, 0.24), (-0.3, 0, 1.0), (0, 12, 0)),
     ]
     walk = {
         "stride": 1.7,
-        "bob": 0.07,
+        "bob": 0.08,
         "joints": [
-            {"parts": ["leg_l", "boot_l"], "pivot": [0, 0.13, hip], "axis": [0, 1, 0],
-             "amplitude_deg": 28},
-            {"parts": ["leg_r", "boot_r"], "pivot": [0, -0.13, hip], "axis": [0, 1, 0],
-             "amplitude_deg": 28, "phase": 0.5},
-            {"parts": ["arm_l", "hand_l"], "pivot": [0, 0.31, sh], "axis": [0, 1, 0],
-             "amplitude_deg": 24, "phase": 0.5},
-            {"parts": ["arm_r", "hand_r", "staff", "staff_knob"], "pivot": [0, -0.31, sh],
-             "axis": [0, 1, 0], "amplitude_deg": 9},
-            {"parts": ["coat_tail"], "pivot": [-0.25, 0, 1.12], "axis": [0, 1, 0],
-             "amplitude_deg": 8, "phase": 0.25},
+            {"parts": ["leg_l", "boot_l"], "pivot": [0, 0.15, hip], "axis": [0, 1, 0],
+             "amplitude_deg": 36},
+            {"parts": ["leg_r", "boot_r"], "pivot": [0, -0.15, hip], "axis": [0, 1, 0],
+             "amplitude_deg": 36, "phase": 0.5},
+            {"parts": ["arm_l", "hand_l"], "pivot": [0, 0.34, sh], "axis": [0, 1, 0],
+             "amplitude_deg": 34, "phase": 0.5},
+            {"parts": ["arm_r", "hand_r", "staff", "staff_knob", "staff_hook", "lantern",
+                       "lantern_cap"], "pivot": [0, -0.34, sh], "axis": [0, 1, 0],
+             "amplitude_deg": 14},
+            {"parts": ["coat_tail"], "pivot": [-0.25, 0, 1.2], "axis": [0, 1, 0],
+             "amplitude_deg": 12, "phase": 0.25},
         ],
     }
-    return {"id": "wanderer", "parts": parts, "walk": walk}
+    return scaled({"id": id, "parts": parts, "walk": walk}, CHARACTER_SCALE)
+
+
+# Uniform scale of the character rig: 1.1 makes it ~2.65 units tall, so
+# legs, sleeves, hat brim and the held lantern span whole cells at the
+# default scene zoom.
+CHARACTER_SCALE = 1.1
+
+
+def scaled(asset, k):
+    """Copy of `asset` with every length (offsets, extents, pivots, stride,
+    bob) multiplied by `k`."""
+    a = json.loads(json.dumps(asset))
+    for p in a["parts"]:
+        p["offset"] = [round(v * k, 4) for v in p["offset"]]
+        sh = p["shape"]
+        for key in ("half", "radii"):
+            if key in sh:
+                sh[key] = [round(v * k, 4) for v in sh[key]]
+        for key in ("radius", "half_height"):
+            if key in sh:
+                sh[key] = round(sh[key] * k, 4)
+    if "walk" in a:
+        w = a["walk"]
+        w["stride"] = round(w["stride"] * k, 4)
+        w["bob"] = round(w["bob"] * k, 4)
+        for j in w["joints"]:
+            j["pivot"] = [round(v * k, 4) for v in j["pivot"]]
+    return a
 
 
 if __name__ == "__main__":
@@ -452,4 +524,7 @@ if __name__ == "__main__":
     write("buildings.json", library(assets=[house(), terrace(), fence()]))
     write("nature.json", library(assets=[broadleaf_tree(), conifer(), grass_clump(), bush()]))
     write("props.json", library(assets=[lamp_post(), crate_stack()]))
-    write("characters.json", library(assets=[wanderer()]))
+    write("characters.json", library(assets=[
+        walker_rig("wanderer"),
+        walker_rig("lamplighter", coat="coat-blue", hat="hat-brown", sleeve="sleeve-blue"),
+    ]))

@@ -8,13 +8,26 @@ the JSON files are the committed source the engine loads. Regenerate with
 | File | Contents |
 |---|---|
 | `materials.json` | Procedural surfaces: stone, timber, slate, trim, warm window glow, grass, path, bark, foliage, iron, lamp glass, deck/rail wood, character cloth/skin/felt |
-| `buildings.json` | `steep-house` (steep slab roof, gable wall, arched carved windows with warm glow and grille, arched door, round gable window, chimney), `terrace` (raised deck, posts, balusters, rails, steps), `fence` |
+| `buildings.json` | `steep-house` 5.6 × 4.4 × 2.9 (steep shingled slab roof, gable wall, arched carved windows with warm glow and grille, planters with flowers, tall arched door, round gable window, chimney), `terrace` (raised deck, posts, balusters, rails, steps), `fence` |
 | `nature.json` | `broadleaf-tree` (clustered crown with carved notches), `conifer`, `grass-clump`, `bush` (with flowers) |
 | `props.json` | `lamp-post` (lantern at z 2.52; scenes add the PointLight), `crate-stack` (light blocker) |
-| `characters.json` | `wanderer`: boots, legs, long coat with fold rows and tails, belt, bedroll pack, scarf, head, wide-brim hat with band, arms, staff held by the right arm joint; walk cycle (legs, arms, staff, coat tails) |
+| `characters.json` | `wanderer` and `lamplighter` (same rig, different coat/hat/sleeve surfaces), scale 1.1, ~2.65 tall: boots, legs below a knee-length coat with fold rows and tails, belt, bedroll pack, scarf, head, wide-brim hat with band, darker sleeves, hands, staff in the right hand with a lantern on an outer hook; walk cycle (legs 36°, arms 34°, staff arm 14°, coat tails) |
 
 Conventions: asset origin = bottom centre of the entity's collision box,
 Z up, 1 unit = 1 tile. Buildings face -Y; the character faces +X and the
 simulation turns it to its move direction. Windows are carves: a solid
 behind a carve is hidden by the wall, so each pane is the back face of a
 thin carve whose cavity wall uses the glass surface.
+
+Glyph families: each surface's brightest glyph is its own, so materials
+separate by mark as well as colour. No surface uses `@`.
+
+| Family | Ramp top | Surfaces |
+|---|---|---|
+| Window glow | `H` `M` | window-glow (emissive) |
+| Lamp glass | `O` `0` | lamp-glass (emissive), also on the character's lantern |
+| Roof shingles | `^` `v` `A` | roof-slate (staggered bricks pattern, cold blue-grey) |
+| Timber / stone / trim | `#` / `=` / `I` | timber-wall, stone-plinth, trim-wood |
+| Foliage | `&` / `8` | foliage / foliage-dark; flowers `*` |
+| Ground / path | `;` / `+` | grass-ground, path-stone |
+| Character | `X` coat, `)` sleeve, `\|` `l` legs, `U` boots, `e` skin, `=` hat, `~` band, `O` pack | coat, sleeve, trousers, boots, skin, hat-felt, hat-band, canvas |
