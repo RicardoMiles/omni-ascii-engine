@@ -222,7 +222,7 @@
      "offset": [
       1.4,
       0.9,
-      6.26
+      6.4
      ]
     },
     {
@@ -232,14 +232,14 @@
       "half": [
        0.475,
        0.060000000000000005,
-       0.525
+       0.4
       ]
      },
      "surface": "trim-wood",
      "offset": [
       -1.6,
       -2.16,
-      1.425
+      1.3
      ],
      "role": "carve"
     },
@@ -254,7 +254,7 @@
      "offset": [
       -1.6,
       -2.16,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -270,14 +270,14 @@
       "half": [
        0.45499999999999996,
        0.030000000000000006,
-       0.525
+       0.4
       ]
      },
      "surface": "window-glow",
      "offset": [
       -1.6,
       -2.09,
-      1.425
+      1.3
      ],
      "role": "carve"
     },
@@ -292,7 +292,7 @@
      "offset": [
       -1.6,
       -2.09,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -308,14 +308,14 @@
       "half": [
        0.035,
        0.012,
-       0.7625
+       0.6375
       ]
      },
      "surface": "trim-wood",
      "offset": [
       -1.6,
       -2.235,
-      1.6625
+      1.5375
      ]
     },
     {
@@ -332,7 +332,7 @@
      "offset": [
       -1.6,
       -2.235,
-      1.95
+      1.7
      ]
     },
     {
@@ -342,28 +342,28 @@
       "half": [
        0.575,
        0.02,
-       0.5750000000000001
+       0.45
       ]
      },
      "surface": "arch-stone",
      "offset": [
       -1.6,
       -2.28,
-      1.375
+      1.25
      ]
     },
     {
      "name": "win0_surround_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.575,
+      "radius": 0.615,
       "half_height": 0.02
      },
-     "surface": "arch-stone",
+     "surface": "arch-ring",
      "offset": [
       -1.6,
       -2.28,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -378,14 +378,14 @@
       "half": [
        0.475,
        0.04,
-       0.535
+       0.41000000000000003
       ]
      },
      "surface": "arch-stone",
      "offset": [
       -1.6,
       -2.29,
-      1.425
+      1.3
      ],
      "role": "carve"
     },
@@ -400,7 +400,7 @@
      "offset": [
       -1.6,
       -2.29,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -484,14 +484,14 @@
       "half": [
        0.475,
        0.060000000000000005,
-       0.525
+       0.4
       ]
      },
      "surface": "trim-wood",
      "offset": [
       1.6,
       -2.16,
-      1.425
+      1.3
      ],
      "role": "carve"
     },
@@ -506,7 +506,7 @@
      "offset": [
       1.6,
       -2.16,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -522,14 +522,14 @@
       "half": [
        0.45499999999999996,
        0.030000000000000006,
-       0.525
+       0.4
       ]
      },
      "surface": "window-glow",
      "offset": [
       1.6,
       -2.09,
-      1.425
+      1.3
      ],
      "role": "carve"
     },
@@ -544,7 +544,7 @@
      "offset": [
       1.6,
       -2.09,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -560,14 +560,14 @@
       "half": [
        0.035,
        0.012,
-       0.7625
+       0.6375
       ]
      },
      "surface": "trim-wood",
      "offset": [
       1.6,
       -2.235,
-      1.6625
+      1.5375
      ]
     },
     {
@@ -584,7 +584,7 @@
      "offset": [
       1.6,
       -2.235,
-      1.95
+      1.7
      ]
     },
     {
@@ -594,28 +594,28 @@
       "half": [
        0.575,
        0.02,
-       0.5750000000000001
+       0.45
       ]
      },
      "surface": "arch-stone",
      "offset": [
       1.6,
       -2.28,
-      1.375
+      1.25
      ]
     },
     {
      "name": "win1_surround_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.575,
+      "radius": 0.615,
       "half_height": 0.02
      },
-     "surface": "arch-stone",
+     "surface": "arch-ring",
      "offset": [
       1.6,
       -2.28,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -630,14 +630,14 @@
       "half": [
        0.475,
        0.04,
-       0.535
+       0.41000000000000003
       ]
      },
      "surface": "arch-stone",
      "offset": [
       1.6,
       -2.29,
-      1.425
+      1.3
      ],
      "role": "carve"
     },
@@ -652,7 +652,7 @@
      "offset": [
       1.6,
       -2.29,
-      1.95
+      1.7
      ],
      "rotation_deg": [
       90,
@@ -736,14 +736,14 @@
       "half": [
        0.5,
        0.060000000000000005,
-       0.75
+       0.625
       ]
      },
      "surface": "trim-wood",
      "offset": [
       0.0,
       -2.16,
-      1.25
+      1.125
      ],
      "role": "carve"
     },
@@ -758,7 +758,7 @@
      "offset": [
       0.0,
       -2.16,
-      2.0
+      1.75
      ],
      "rotation_deg": [
       90,
@@ -774,14 +774,14 @@
       "half": [
        0.48,
        0.030000000000000006,
-       0.75
+       0.625
       ]
      },
      "surface": "door-wood",
      "offset": [
       0.0,
       -2.09,
-      1.25
+      1.125
      ],
      "role": "carve"
     },
@@ -796,7 +796,7 @@
      "offset": [
       0.0,
       -2.09,
-      2.0
+      1.75
      ],
      "rotation_deg": [
       90,
@@ -812,28 +812,28 @@
       "half": [
        0.6,
        0.02,
-       0.8
+       0.675
       ]
      },
      "surface": "arch-stone",
      "offset": [
       0.0,
       -2.28,
-      1.2
+      1.075
      ]
     },
     {
      "name": "door_surround_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.6,
+      "radius": 0.64,
       "half_height": 0.02
      },
-     "surface": "arch-stone",
+     "surface": "arch-ring",
      "offset": [
       0.0,
       -2.28,
-      2.0
+      1.75
      ],
      "rotation_deg": [
       90,
@@ -848,14 +848,14 @@
       "half": [
        0.5,
        0.04,
-       0.76
+       0.635
       ]
      },
      "surface": "arch-stone",
      "offset": [
       0.0,
       -2.29,
-      1.25
+      1.125
      ],
      "role": "carve"
     },
@@ -870,7 +870,7 @@
      "offset": [
       0.0,
       -2.29,
-      2.0
+      1.75
      ],
      "rotation_deg": [
       90,
@@ -903,14 +903,14 @@
       "half": [
        0.060000000000000005,
        0.475,
-       0.55
+       0.4
       ]
      },
      "surface": "trim-wood",
      "offset": [
       -2.76,
       0.0,
-      1.45
+      1.3
      ],
      "role": "carve"
     },
@@ -925,7 +925,7 @@
      "offset": [
       -2.76,
       0.0,
-      2.0
+      1.7
      ],
      "rotation_deg": [
       0,
@@ -941,14 +941,14 @@
       "half": [
        0.030000000000000006,
        0.45499999999999996,
-       0.55
+       0.4
       ]
      },
      "surface": "window-glow",
      "offset": [
       -2.69,
       0.0,
-      1.45
+      1.3
      ],
      "role": "carve"
     },
@@ -963,7 +963,7 @@
      "offset": [
       -2.69,
       0.0,
-      2.0
+      1.7
      ],
      "rotation_deg": [
       0,
@@ -979,14 +979,14 @@
       "half": [
        0.012,
        0.035,
-       0.7875000000000001
+       0.6375
       ]
      },
      "surface": "trim-wood",
      "offset": [
       -2.835,
       0.0,
-      1.6875
+      1.5375
      ]
     },
     {
@@ -1003,7 +1003,7 @@
      "offset": [
       -2.835,
       0.0,
-      2.0
+      1.7
      ]
     },
     {
@@ -1013,28 +1013,28 @@
       "half": [
        0.02,
        0.575,
-       0.6000000000000001
+       0.45
       ]
      },
      "surface": "arch-stone",
      "offset": [
       -2.88,
       0.0,
-      1.4
+      1.25
      ]
     },
     {
      "name": "side_surround_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.575,
+      "radius": 0.615,
       "half_height": 0.02
      },
-     "surface": "arch-stone",
+     "surface": "arch-ring",
      "offset": [
       -2.88,
       0.0,
-      2.0
+      1.7
      ],
      "rotation_deg": [
       0,
@@ -1049,14 +1049,14 @@
       "half": [
        0.04,
        0.475,
-       0.56
+       0.41000000000000003
       ]
      },
      "surface": "arch-stone",
      "offset": [
       -2.89,
       0.0,
-      1.45
+      1.3
      ],
      "role": "carve"
     },
@@ -1071,7 +1071,7 @@
      "offset": [
       -2.89,
       0.0,
-      2.0
+      1.7
      ],
      "rotation_deg": [
       0,
@@ -1193,7 +1193,7 @@
      },
      "surface": "trim-wood",
      "offset": [
-      -1.7,
+      -0.3,
       -1.3465,
       4.1272
      ],
@@ -1215,7 +1215,7 @@
      },
      "surface": "trim-wood",
      "offset": [
-      -0.9,
+      0.3,
       -1.3465,
       4.1272
      ],
@@ -1227,50 +1227,6 @@
     },
     {
      "name": "batten3",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.04,
-       1.9350825805346714,
-       0.03
-      ]
-     },
-     "surface": "trim-wood",
-     "offset": [
-      0.9,
-      -1.3465,
-      4.1272
-     ],
-     "rotation_deg": [
-      48.652,
-      0,
-      0
-     ]
-    },
-    {
-     "name": "batten4",
-     "shape": {
-      "type": "box",
-      "half": [
-       0.04,
-       1.9350825805346714,
-       0.03
-      ]
-     },
-     "surface": "trim-wood",
-     "offset": [
-      1.7,
-      -1.3465,
-      4.1272
-     ],
-     "rotation_deg": [
-      48.652,
-      0,
-      0
-     ]
-    },
-    {
-     "name": "batten5",
      "shape": {
       "type": "box",
       "half": [
@@ -1336,7 +1292,7 @@
      ]
     },
     {
-     "name": "dormer_body",
+     "name": "dormer0_body",
      "shape": {
       "type": "box",
       "half": [
@@ -1347,13 +1303,13 @@
      },
      "surface": "timber-wall",
      "offset": [
-      0.0,
+      -1.45,
       -0.75,
       4.2
      ]
     },
     {
-     "name": "dormer_cap",
+     "name": "dormer0_cap",
      "shape": {
       "type": "wedge",
       "half": [
@@ -1364,7 +1320,7 @@
      },
      "surface": "roof-slate",
      "offset": [
-      0.0,
+      -1.45,
       -0.73,
       5.15
      ],
@@ -1375,7 +1331,7 @@
      ]
     },
     {
-     "name": "dormer_ridge",
+     "name": "dormer0_ridge",
      "shape": {
       "type": "box",
       "half": [
@@ -1386,13 +1342,13 @@
      },
      "surface": "trim-wood",
      "offset": [
-      0.0,
+      -1.45,
       -0.73,
       5.47
      ]
     },
     {
-     "name": "dormer_win_cut",
+     "name": "dormer0_win_cut",
      "shape": {
       "type": "box",
       "half": [
@@ -1403,14 +1359,14 @@
      },
      "surface": "trim-wood",
      "offset": [
-      0.0,
+      -1.45,
       -1.33,
       4.35
      ],
      "role": "carve"
     },
     {
-     "name": "dormer_win_arch_cut",
+     "name": "dormer0_win_arch_cut",
      "shape": {
       "type": "cylinder",
       "radius": 0.3,
@@ -1418,7 +1374,7 @@
      },
      "surface": "trim-wood",
      "offset": [
-      0.0,
+      -1.45,
       -1.33,
       4.53
      ],
@@ -1430,7 +1386,7 @@
      "role": "carve"
     },
     {
-     "name": "dormer_win_pane",
+     "name": "dormer0_win_pane",
      "shape": {
       "type": "box",
       "half": [
@@ -1441,14 +1397,14 @@
      },
      "surface": "window-glow",
      "offset": [
-      0.0,
+      -1.45,
       -1.28,
       4.35
      ],
      "role": "carve"
     },
     {
-     "name": "dormer_win_pane_top",
+     "name": "dormer0_win_pane_top",
      "shape": {
       "type": "cylinder",
       "radius": 0.27999999999999997,
@@ -1456,7 +1412,7 @@
      },
      "surface": "window-glow",
      "offset": [
-      0.0,
+      -1.45,
       -1.28,
       4.53
      ],
@@ -1468,7 +1424,7 @@
      "role": "carve"
     },
     {
-     "name": "dormer_win_mullion",
+     "name": "dormer0_win_mullion",
      "shape": {
       "type": "box",
       "half": [
@@ -1479,13 +1435,13 @@
      },
      "surface": "trim-wood",
      "offset": [
-      0.0,
+      -1.45,
       -1.385,
       4.5
      ]
     },
     {
-     "name": "dormer_win_transom",
+     "name": "dormer0_win_transom",
      "shape": {
       "type": "box",
       "half": [
@@ -1496,13 +1452,13 @@
      },
      "surface": "trim-wood",
      "offset": [
-      0.0,
+      -1.45,
       -1.385,
       4.53
      ]
     },
     {
-     "name": "dormer_win_surround",
+     "name": "dormer0_win_surround",
      "shape": {
       "type": "box",
       "half": [
@@ -1513,21 +1469,21 @@
      },
      "surface": "arch-stone",
      "offset": [
-      0.0,
+      -1.45,
       -1.43,
       4.3
      ]
     },
     {
-     "name": "dormer_win_surround_top",
+     "name": "dormer0_win_surround_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.4,
+      "radius": 0.43999999999999995,
       "half_height": 0.02
      },
-     "surface": "arch-stone",
+     "surface": "arch-ring",
      "offset": [
-      0.0,
+      -1.45,
       -1.43,
       4.53
      ],
@@ -1538,7 +1494,7 @@
      ]
     },
     {
-     "name": "dormer_win_surround_cut",
+     "name": "dormer0_win_surround_cut",
      "shape": {
       "type": "box",
       "half": [
@@ -1549,14 +1505,14 @@
      },
      "surface": "arch-stone",
      "offset": [
-      0.0,
+      -1.45,
       -1.44,
       4.35
      ],
      "role": "carve"
     },
     {
-     "name": "dormer_win_surround_top_cut",
+     "name": "dormer0_win_surround_top_cut",
      "shape": {
       "type": "cylinder",
       "radius": 0.3,
@@ -1564,7 +1520,7 @@
      },
      "surface": "arch-stone",
      "offset": [
-      0.0,
+      -1.45,
       -1.44,
       4.53
      ],
@@ -1576,7 +1532,7 @@
      "role": "carve"
     },
     {
-     "name": "dormer_win_sill",
+     "name": "dormer0_win_sill",
      "shape": {
       "type": "box",
       "half": [
@@ -1587,9 +1543,351 @@
      },
      "surface": "trim-wood",
      "offset": [
-      0.0,
+      -1.45,
       -1.41,
       4.12
+     ]
+    },
+    {
+     "name": "dormer1_body",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.55,
+       0.6,
+       0.65
+      ]
+     },
+     "surface": "timber-wall",
+     "offset": [
+      1.45,
+      -0.75,
+      4.2
+     ]
+    },
+    {
+     "name": "dormer1_cap",
+     "shape": {
+      "type": "wedge",
+      "half": [
+       0.72,
+       0.7,
+       0.3
+      ]
+     },
+     "surface": "roof-slate",
+     "offset": [
+      1.45,
+      -0.73,
+      5.15
+     ],
+     "rotation_deg": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "name": "dormer1_ridge",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.05,
+       0.74,
+       0.04
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.45,
+      -0.73,
+      5.47
+     ]
+    },
+    {
+     "name": "dormer1_win_cut",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.3,
+       0.04,
+       0.18
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.45,
+      -1.33,
+      4.35
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "dormer1_win_arch_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.3,
+      "half_height": 0.04
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.45,
+      -1.33,
+      4.53
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "dormer1_win_pane",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.27999999999999997,
+       0.03,
+       0.18
+      ]
+     },
+     "surface": "window-glow",
+     "offset": [
+      1.45,
+      -1.28,
+      4.35
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "dormer1_win_pane_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.27999999999999997,
+      "half_height": 0.03
+     },
+     "surface": "window-glow",
+     "offset": [
+      1.45,
+      -1.28,
+      4.53
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "dormer1_win_mullion",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.035,
+       0.012,
+       0.32999999999999996
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.45,
+      -1.385,
+      4.5
+     ]
+    },
+    {
+     "name": "dormer1_win_transom",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.3,
+       0.012,
+       0.03
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.45,
+      -1.385,
+      4.53
+     ]
+    },
+    {
+     "name": "dormer1_win_surround",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.4,
+       0.02,
+       0.22999999999999998
+      ]
+     },
+     "surface": "arch-stone",
+     "offset": [
+      1.45,
+      -1.43,
+      4.3
+     ]
+    },
+    {
+     "name": "dormer1_win_surround_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.43999999999999995,
+      "half_height": 0.02
+     },
+     "surface": "arch-ring",
+     "offset": [
+      1.45,
+      -1.43,
+      4.53
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "dormer1_win_surround_cut",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.3,
+       0.04,
+       0.19
+      ]
+     },
+     "surface": "arch-stone",
+     "offset": [
+      1.45,
+      -1.44,
+      4.35
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "dormer1_win_surround_top_cut",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.3,
+      "half_height": 0.04
+     },
+     "surface": "arch-stone",
+     "offset": [
+      1.45,
+      -1.44,
+      4.53
+     ],
+     "rotation_deg": [
+      90,
+      0,
+      0
+     ],
+     "role": "carve"
+    },
+    {
+     "name": "dormer1_win_sill",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.4,
+       0.1,
+       0.05
+      ]
+     },
+     "surface": "trim-wood",
+     "offset": [
+      1.45,
+      -1.41,
+      4.12
+     ]
+    },
+    {
+     "name": "chimney_glow",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.26,
+       0.26,
+       0.07
+      ]
+     },
+     "surface": "lamp-glass",
+     "offset": [
+      1.4,
+      0.9,
+      6.27
+     ]
+    },
+    {
+     "name": "key0",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.05,
+       0.1
+      ]
+     },
+     "surface": "arch-ring",
+     "offset": [
+      -1.6,
+      -2.29,
+      2.295
+     ]
+    },
+    {
+     "name": "key1",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.08,
+       0.05,
+       0.1
+      ]
+     },
+     "surface": "arch-ring",
+     "offset": [
+      1.6,
+      -2.29,
+      2.295
+     ]
+    },
+    {
+     "name": "key_door",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.09,
+       0.05,
+       0.11
+      ]
+     },
+     "surface": "arch-ring",
+     "offset": [
+      0,
+      -2.29,
+      2.38
+     ]
+    },
+    {
+     "name": "key_side",
+     "shape": {
+      "type": "box",
+      "half": [
+       0.05,
+       0.08,
+       0.1
+      ]
+     },
+     "surface": "arch-ring",
+     "offset": [
+      -2.89,
+      0,
+      2.295
      ]
     }
    ]

@@ -85,12 +85,21 @@ def place(scene, id, asset, centre, size, z0=0.0, yaw=0, kind="solid", motion=No
     scene["entities"].append(e)
 
 
-def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True):
+def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True, pool=0.0):
+    """Lamp post plus its lantern light. `pool` > 0 adds a low, short,
+    unshadowed warm light (`<id>-pool`) just above the ground at the post,
+    so the lit patch on the path and grass reads at night; the lantern
+    light alone spreads thin over its whole radius."""
     place(scene, id, "lamp-post", centre, LAMP)
     scene["lights"].append({"id": id, "pos": [centre[0] + LANTERN_OFFSET[0], centre[1] + LANTERN_OFFSET[1],
                                     LANTERN_OFFSET[2]],
                             "color": "#ffb060", "intensity": intensity, "radius": radius,
                             "enabled": enabled})
+    if pool:
+        scene["lights"].append({"id": f"{id}-pool",
+                                "pos": [centre[0] + 0.3, centre[1] - 0.3, 1.2],
+                                "color": "#ffa448", "intensity": pool, "radius": 3.6,
+                                "shadows": False, "enabled": enabled})
 
 
 # World bounds and the cold ambient shared by both v2 layouts.
@@ -189,10 +198,15 @@ def lantern_lane():
     edged_path(s, "path-lane", (6.5, 3.4), (7.5, 0.7))
     patches(s, "patch-", [(2.0, 2.0, 0.9, 0.5), (12.6, 3.0, 0.7, 0.4), (0.4, 8.6, 0.6, 0.8),
                           (13.8, 6.4, 0.5, 0.6), (8.6, 1.0, 0.8, 0.35)])
+    # Worn earth round the door and west lamps: warm light reads on the
+    # paler dirt where it barely tints the dark grass.
+    patches(s, "worn-", [(7.7, 6.3, 0.9, 0.75), (2.5, 4.9, 1.1, 0.8)])
     patches(s, "flag-", [(4.2, 4.6, 0.22, 0.18), (8.2, 5.0, 0.2, 0.2), (3.0, 8.2, 0.2, 0.16),
                          (12.2, 5.2, 0.18, 0.2)], surface="stone-plinth")
     # Layer 2: house (front -Y face at y = 7.8) and the terrace beside it.
-    house(s, "house", (6.0, 10.0))
+    # The side window keeps its glow but not its spill light: the scene
+    # is at the 8-light cap and the two lamp ground pools need the slots.
+    house(s, "house", (6.0, 10.0), windows=("win-left", "win-right"))
     place(s, "terrace", "terrace", (10.5, 8.9), (3.2, 2.2, 1.65))
     place(s, "crates", "crate-stack", (12.6, 7.2), (0.9, 0.9, 1.7))
     # Layer 1 (behind): trees and a pine.
@@ -200,9 +214,9 @@ def lantern_lane():
     place(s, "tree-east", "broadleaf-tree", (11.0, 12.6), (0.4, 0.4, 2.2))
     place(s, "pine-0", "conifer", (13.4, 10.4), (0.3, 0.3, 1.0))
     # Layer 3: lamps, bushes, grass around the paths.
-    lamp(s, "lamp-door", (7.5, 6.5))
+    lamp(s, "lamp-door", (7.5, 6.5), pool=1.6)
     lamp(s, "lamp-lane", (10.9, 4.4), intensity=1.6, radius=5.5)
-    lamp(s, "lamp-west", (2.4, 4.4), intensity=1.4, radius=5.0)
+    lamp(s, "lamp-west", (2.4, 4.4), intensity=1.4, radius=5.0, pool=2.0)
     place(s, "bush-0", "bush", (2.8, 7.3), (1.0, 0.8, 0.7), kind="decor")
     place(s, "bush-1", "bush", (8.8, 6.8), (1.0, 0.8, 0.7), kind="decor")
     place(s, "bush-2", "bush", (11.9, 5.4), (1.0, 0.8, 0.7), kind="decor")
@@ -225,7 +239,7 @@ def lamp_variants(base):
     off = copy.deepcopy(base)
     off["name"] = base["name"] + "-lamp-off"
     for l in off["lights"]:
-        if l["id"] == "lamp-door":
+        if l["id"] in ("lamp-door", "lamp-door-pool"):
             l["enabled"] = False
     blocked = copy.deepcopy(base)
     blocked["name"] = base["name"] + "-lamp-blocked"
@@ -243,7 +257,7 @@ def hill_corner():
     `set_input` / the desktop IJKL keys)."""
     s = scene_base(
         "hill-corner", 4401, WORLD_MIN, WORLD_MAX,
-        {"target": [7.5, 7.5, 2.1], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.5,
+        {"target": [8.5, 7.3, 2.6], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 13.0,
          "char_aspect": 2},
         AMBIENT, frame=(240, 96))
     moon(s)
@@ -253,8 +267,11 @@ def hill_corner():
                           (14.0, 8.0, 0.5, 0.7)])
     patches(s, "flag-", [(4.6, 3.6, 0.2, 0.18), (7.2, 3.9, 0.22, 0.2), (2.8, 7.0, 0.2, 0.16)],
             surface="stone-plinth")
-    house(s, "house-a", (6.0, 11.0))
-    house(s, "house-b", (11.1, 5.9), yaw=-90, windows=("win-left", "win-right"))
+    # The houses stand ~2.5 tiles apart with the tree in the gap, so on the
+    # 45° camera each roof reads as its own shape (they used to meet at the
+    # corner and merge into one shingle field).
+    house(s, "house-a", (5.4, 12.0))
+    house(s, "house-b", (13.4, 4.4), yaw=-90, windows=("win-left", "win-right"))
     place(s, "terrace", "terrace", (1.6, 8.2), (3.2, 2.2, 1.65))
     lamp(s, "lamp-square", (6.2, 7.2), intensity=2.0)
     lamp(s, "lamp-gate", (6.0, 3.2), intensity=1.5, radius=5.0)
@@ -267,7 +284,7 @@ def hill_corner():
     for i, x in enumerate((2.4, 4.4)):
         place(s, f"fence-{i}", "fence", (x, 3.3), (2.0, 0.12, 0.9))
     grass(s, "grass-", [(3.0, 6.6), (10.0, 2.0), (6.4, 3.4), (0.4, 6.0), (9.6, 10.4),
-                         (13.8, 3.0), (5.2, 9.2), (12.6, 10.2)])
+                         (10.2, 3.6), (5.2, 9.2), (12.6, 10.2)])
     walker(s, [(3.6, 4.4), (8.2, 4.4), (8.2, 7.8), (4.2, 7.8)], speed=1.1)
     place(s, "lamplighter", "lamplighter", (4.9, 6.1), WALKER,
           motion={"type": "controlled", "speed": 1.4})

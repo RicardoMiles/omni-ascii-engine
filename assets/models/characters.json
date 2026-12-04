@@ -175,12 +175,29 @@
       "radii": [
        0.176,
        0.165,
-       0.198
+       0.231
       ]
      },
      "surface": "skin",
      "offset": [
-      0.055,
+      0.044,
+      0.0,
+      2.2
+     ]
+    },
+    {
+     "name": "face",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.088,
+       0.132,
+       0.143
+      ]
+     },
+     "surface": "face",
+     "offset": [
+      0.143,
       0.0,
       2.167
      ]
@@ -195,29 +212,46 @@
        0.044
       ]
      },
+     "surface": "face",
+     "offset": [
+      0.242,
+      0.0,
+      2.178
+     ]
+    },
+    {
+     "name": "chin",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.077,
+       0.099,
+       0.055
+      ]
+     },
      "surface": "skin",
      "offset": [
-      0.231,
+      0.132,
       0.0,
-      2.145
+      2.035
      ]
     },
     {
      "name": "hat_brim",
      "shape": {
       "type": "cylinder",
-      "radius": 0.517,
-      "half_height": 0.0275
+      "radius": 0.308,
+      "half_height": 0.0242
      },
      "surface": "hat-rim",
      "offset": [
-      0.022,
       0.0,
-      2.354
+      0.0,
+      2.475
      ],
      "rotation_deg": [
       0,
-      -20,
+      -8,
       0
      ]
     },
@@ -225,18 +259,18 @@
      "name": "hat_brim_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.396,
-      "half_height": 0.0275
+      "radius": 0.231,
+      "half_height": 0.0242
      },
      "surface": "hat-felt",
      "offset": [
-      0.022,
       0.0,
-      2.376
+      0.0,
+      2.497
      ],
      "rotation_deg": [
       0,
-      -20,
+      -8,
       0
      ]
     },
@@ -244,14 +278,14 @@
      "name": "hat_band",
      "shape": {
       "type": "cylinder",
-      "radius": 0.231,
-      "half_height": 0.044
+      "radius": 0.176,
+      "half_height": 0.0385
      },
      "surface": "hat-band",
      "offset": [
       0.0,
       0.0,
-      2.398
+      2.53
      ]
     },
     {
@@ -259,16 +293,16 @@
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.22,
-       0.209,
-       0.22
+       0.165,
+       0.154,
+       0.176
       ]
      },
      "surface": "hat-felt",
      "offset": [
       0.0,
       0.0,
-      2.486
+      2.618
      ]
     },
     {
@@ -719,12 +753,29 @@
       "radii": [
        0.176,
        0.165,
-       0.198
+       0.231
       ]
      },
      "surface": "skin",
      "offset": [
-      0.055,
+      0.044,
+      0.0,
+      2.2
+     ]
+    },
+    {
+     "name": "face",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.088,
+       0.132,
+       0.143
+      ]
+     },
+     "surface": "face",
+     "offset": [
+      0.143,
       0.0,
       2.167
      ]
@@ -739,29 +790,46 @@
        0.044
       ]
      },
+     "surface": "face",
+     "offset": [
+      0.242,
+      0.0,
+      2.178
+     ]
+    },
+    {
+     "name": "chin",
+     "shape": {
+      "type": "ellipsoid",
+      "radii": [
+       0.077,
+       0.099,
+       0.055
+      ]
+     },
      "surface": "skin",
      "offset": [
-      0.231,
+      0.132,
       0.0,
-      2.145
+      2.035
      ]
     },
     {
      "name": "hat_brim",
      "shape": {
       "type": "cylinder",
-      "radius": 0.517,
-      "half_height": 0.0275
+      "radius": 0.308,
+      "half_height": 0.0242
      },
      "surface": "hat-rim",
      "offset": [
-      0.022,
       0.0,
-      2.354
+      0.0,
+      2.475
      ],
      "rotation_deg": [
       0,
-      -20,
+      -8,
       0
      ]
     },
@@ -769,18 +837,18 @@
      "name": "hat_brim_top",
      "shape": {
       "type": "cylinder",
-      "radius": 0.396,
-      "half_height": 0.0275
+      "radius": 0.231,
+      "half_height": 0.0242
      },
      "surface": "hat-brown",
      "offset": [
-      0.022,
       0.0,
-      2.376
+      0.0,
+      2.497
      ],
      "rotation_deg": [
       0,
-      -20,
+      -8,
       0
      ]
     },
@@ -788,14 +856,14 @@
      "name": "hat_band",
      "shape": {
       "type": "cylinder",
-      "radius": 0.231,
-      "half_height": 0.044
+      "radius": 0.176,
+      "half_height": 0.0385
      },
      "surface": "hat-band",
      "offset": [
       0.0,
       0.0,
-      2.398
+      2.53
      ]
     },
     {
@@ -803,16 +871,16 @@
      "shape": {
       "type": "ellipsoid",
       "radii": [
-       0.22,
-       0.209,
-       0.22
+       0.165,
+       0.154,
+       0.176
       ]
      },
      "surface": "hat-brown",
      "offset": [
       0.0,
       0.0,
-      2.486
+      2.618
      ]
     },
     {

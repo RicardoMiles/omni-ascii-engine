@@ -88,6 +88,20 @@
    "seed": 18
   },
   {
+   "id": "arch-ring",
+   "ramp": ".:nN",
+   "dark": "#4a4038",
+   "lit": "#f4e8cc",
+   "bg": "#24221e",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.2,
+   "variation": 0.15,
+   "seed": 19,
+   "emissive": 0.18
+  },
+  {
    "id": "window-glow",
    "ramp": "-=+HM",
    "dark": "#6a3a14",
@@ -324,7 +338,7 @@
   {
    "id": "skin",
    "ramp": ".:oe",
-   "dark": "#3a2014",
+   "dark": "#5a3020",
    "lit": "#f4c49c",
    "bg": "#241d17",
    "pattern": {
@@ -332,7 +346,22 @@
    },
    "feature": 0.12,
    "variation": 0.15,
-   "seed": 44
+   "seed": 44,
+   "emissive": 0.2
+  },
+  {
+   "id": "face",
+   "ramp": ".:oe",
+   "dark": "#6a3a24",
+   "lit": "#ffd8b0",
+   "bg": "#26201a",
+   "pattern": {
+    "type": "noise"
+   },
+   "feature": 0.1,
+   "variation": 0.1,
+   "seed": 56,
+   "emissive": 0.32
   },
   {
    "id": "hat-felt",

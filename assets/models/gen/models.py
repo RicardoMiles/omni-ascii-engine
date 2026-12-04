@@ -130,6 +130,10 @@ SURFACES = [
             feature=0.22, variation=0.5, seed=15),
     surface("arch-stone", ".:nN", "#14141c", "#c8bca4", NOISE,
             feature=0.3, variation=0.25, seed=18),
+    # Arch head ring and keystone: pale, with a small warm floor so the
+    # curve shows on the dark wall even outside the window spill.
+    surface("arch-ring", ".:nN", "#4a4038", "#f4e8cc", NOISE,
+            feature=0.2, variation=0.15, seed=19, emissive=0.18),
     surface("window-glow", "-=+HM", "#6a3a14", "#ffc778", NOISE,
             feature=0.3, variation=0.35, seed=16, emissive=1.0, bg="#2a1606"),
     surface("chimney-brick", ".:=+#", "#120c0c", "#8a4e40", bricks(0.3, 0.15),
@@ -169,8 +173,13 @@ SURFACES = [
             feature=0.2, variation=0.2, seed=42),
     surface("boots", ".:uU", "#140c08", "#906a44", NOISE,
             feature=0.12, variation=0.2, seed=43),
-    surface("skin", ".:oe", "#3a2014", "#f4c49c", NOISE,
-            feature=0.12, variation=0.15, seed=44),
+    # Skin keeps a small warm floor (emissive) so heads and hands read on
+    # the dark ground away from lamps; the face is a step brighter, as if
+    # lit by the held lantern.
+    surface("skin", ".:oe", "#5a3020", "#f4c49c", NOISE,
+            feature=0.12, variation=0.15, seed=44, emissive=0.2),
+    surface("face", ".:oe", "#6a3a24", "#ffd8b0", NOISE,
+            feature=0.1, variation=0.1, seed=56, emissive=0.32),
     surface("hat-felt", "-=#", "#1a2414", "#a8c47e", NOISE,
             feature=0.2, variation=0.2, seed=45),
     # Pale felt edge of the brim: a ring that stays visible on dark ground
@@ -249,7 +258,9 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
     k = 0.1
     parts.append(box(f"{prefix}_surround", "arch-stone", half_box(r + k, 0.02, h / 2 + k / 2),
                      place(0, -0.08, zc - k / 2)))
-    parts.append(cyl(f"{prefix}_surround_top", "arch-stone", r + k, 0.02,
+    # The half-ring over the head is wider and lighter than the posts, so
+    # the curve is the brightest edge of the opening.
+    parts.append(cyl(f"{prefix}_surround_top", "arch-ring", r + 1.4 * k, 0.02,
                      place(0, -0.08, top), rot_disc))
     parts.append(box(f"{prefix}_surround_cut", "arch-stone", half_box(r, 0.04, h / 2 + 0.01),
                      place(0, -0.09, zc), role="carve"))
@@ -267,6 +278,11 @@ HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 2.9
 HOUSE_WIN_X = 1.6
 # Ridge height above the walls: ~49 degree pitch.
 HOUSE_GABLE = 2.5
+# Arched openings: sill, width and straight height below the half-round
+# head. The straight part is short so the round head is a large share of
+# the opening and reads as an arch, not a lit rectangle.
+WIN_SILL, WIN_W, WIN_H = 0.9, 0.95, 0.8
+DOOR_W, DOOR_H = 1.0, 1.25
 
 
 def roof_slabs(hx, hy, wall_h, gable, eave=0.5, end=0.45, t=0.14):
@@ -314,24 +330,26 @@ def house():
         box("ridge", "trim-wood", (hx + 0.5, 0.1, 0.07), (0, 0, wall_h + gable + 0.12)),
         # Chimney through the back slope.
         box("chimney", "chimney-brick", (0.28, 0.28, 1.1), (1.4, 0.9, wall_h + gable - 0.3)),
-        box("chimney_cap", "iron", (0.36, 0.36, 0.06), (1.4, 0.9, wall_h + gable + 0.86)),
+        # Cap raised on a glowing gap (chimney_glow in house_roof_trim).
+        box("chimney_cap", "iron", (0.36, 0.36, 0.06), (1.4, 0.9, wall_h + gable + 1.0)),
     ]
     # Front (-Y): two arched windows either side of an arched door.
     for i, x in enumerate((-HOUSE_WIN_X, HOUSE_WIN_X)):
-        parts += arched_opening(f"win{i}", x, -hy, 0.9, 0.95, 1.05, 0.14, "window-glow")
+        parts += arched_opening(f"win{i}", x, -hy, WIN_SILL, WIN_W, WIN_H, 0.14, "window-glow")
         # Planter under each window: a trim box with a foliage mound and
         # flowers (plants layered against the wall).
         parts.append(box(f"planter{i}", "trim-wood", (0.55, 0.14, 0.09), (x, -hy - 0.16, 0.72)))
         parts.append(ell(f"plants{i}", "foliage", (0.5, 0.13, 0.12), (x, -hy - 0.17, 0.84)))
         # One flower row per planter (parts are capped at 64 per asset).
         parts.append(ell(f"bloom{i}", "flower", (0.36, 0.05, 0.05), (x, -hy - 0.25, 0.93)))
-    door = arched_opening("door", 0.0, -hy, 0.5, 1.0, 1.5, 0.14, "door-wood")
+    door = arched_opening("door", 0.0, -hy, 0.5, DOOR_W, DOOR_H, 0.14, "door-wood")
     # The door has no sill; keep cuts, leaf and frame.
     parts += [p for p in door if not p["name"].endswith(("_sill", "_mullion", "_transom"))]
     parts.append(box("step", "stone-plinth", (0.7, 0.3, 0.12), (0, -hy - 0.3, 0.38)))
     # Door lantern glow (small warm transom over the door).
     # Side (-X): one tall arched window.
-    parts += arched_opening("side", 0.0, -hx, 0.9, 0.95, 1.1, 0.14, "window-glow", facing="-x")
+    parts += arched_opening("side", 0.0, -hx, WIN_SILL, WIN_W, WIN_H, 0.14, "window-glow",
+                            facing="-x")
     # Round gable window in the -X gable end, under the overhang.
     parts.append(cyl("gable_cut", "trim-wood", 0.34, 0.1, (-hx + 0.08, 0, wall_h + 0.8),
                      (0, 90, 0), role="carve"))
@@ -360,7 +378,7 @@ def house_roof_trim():
     rot = (math.degrees(theta), 0, 0)
     parts = []
     lift = t + 0.03
-    for i, x in enumerate((-2.6, -1.7, -0.9, 0.9, 1.7, 2.6)):
+    for i, x in enumerate((-2.6, -0.3, 0.3, 2.6)):
         parts.append(box(f"batten{i}", "trim-wood", (0.04, length / 2 - 0.05, 0.03),
                          (x, ey + dy * length / 2 + ny * lift, ez + dz * length / 2 + nz * lift),
                          rot))
@@ -368,18 +386,36 @@ def house_roof_trim():
         parts.append(box(f"course{i}", "trim-wood", (hx + end, 0.04, 0.025),
                          (0, ey + dy * f * length + ny * lift, ez + dz * f * length + nz * lift),
                          rot))
-    # Dormer: front face at local y = -1.35, base sunk into the slope.
-    dx0, dy0, dz0 = 0.0, -0.75, 3.55
-    dormer = [
-        box("dormer_body", "timber-wall", (0.55, 0.6, 0.65), (0, 0, 0.65)),
-        wedge("dormer_cap", "roof-slate", (0.72, 0.7, 0.3), (0, 0.02, 1.6), (0, 0, 90)),
-        box("dormer_ridge", "trim-wood", (0.05, 0.74, 0.04), (0, 0.02, 1.92)),
-    ]
-    dormer += arched_opening("dormer_win", 0.0, -0.6, 0.62, 0.6, 0.36, 0.1, "window-glow")
-    for p in dormer:
-        o = p["offset"]
-        p["offset"] = [round(o[0] + dx0, 4), round(o[1] + dy0, 4), round(o[2] + dz0, 4)]
-    return {"id": "steep-house-roof", "parts": parts + dormer}
+    # Two dormers either side of the middle battens, so the front slope is
+    # split into three shingle fields. Front face at local y = -1.35, base
+    # sunk into the slope.
+    for k, dx0 in enumerate((-1.45, 1.45)):
+        dy0, dz0 = -0.75, 3.55
+        dormer = [
+            box(f"dormer{k}_body", "timber-wall", (0.55, 0.6, 0.65), (0, 0, 0.65)),
+            wedge(f"dormer{k}_cap", "roof-slate", (0.72, 0.7, 0.3), (0, 0.02, 1.6), (0, 0, 90)),
+            box(f"dormer{k}_ridge", "trim-wood", (0.05, 0.74, 0.04), (0, 0.02, 1.92)),
+        ]
+        dormer += arched_opening(f"dormer{k}_win", 0.0, -0.6, 0.62, 0.6, 0.36, 0.1,
+                                 "window-glow")
+        for p in dormer:
+            o = p["offset"]
+            p["offset"] = [round(o[0] + dx0, 4), round(o[1] + dy0, 4), round(o[2] + dz0, 4)]
+        parts += dormer
+    # Warm glow at the chimney mouth, just under the cap (chimney in
+    # house(): centre (1.4, 0.9), top at wall_h + gable + 0.8).
+    ctop = wall_h + gable + 0.8
+    parts.append(box("chimney_glow", "lamp-glass", (0.26, 0.26, 0.07), (1.4, 0.9, ctop + 0.07)))
+    # Keystones over the front arches and the side window (the house asset
+    # is at the part cap; this twin shares its origin).
+    for i, x in enumerate((-HOUSE_WIN_X, HOUSE_WIN_X)):
+        parts.append(box(f"key{i}", "arch-ring", (0.08, 0.05, 0.1),
+                         (x, -hy - 0.09, WIN_SILL + WIN_H + WIN_W / 2 + 0.12)))
+    parts.append(box("key_door", "arch-ring", (0.09, 0.05, 0.11),
+                     (0, -hy - 0.09, 0.5 + DOOR_H + DOOR_W / 2 + 0.13)))
+    parts.append(box("key_side", "arch-ring", (0.05, 0.08, 0.1),
+                     (-hx - 0.09, 0, WIN_SILL + WIN_H + WIN_W / 2 + 0.12)))
+    return {"id": "steep-house-roof", "parts": parts}
 
 
 # ---------------------------------------------------------------- terrace
@@ -529,13 +565,19 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         # Scarf and head.
         cyl("scarf", "scarf", 0.17, 0.06, (0.0, 0, 1.79)),
         box("scarf_tail", "scarf", (0.03, 0.07, 0.16), (0.16, 0.08, 1.62), (0, -10, 0)),
-        ell("head", "skin", (0.16, 0.15, 0.18), (0.05, 0, 1.97)),
-        ell("nose", "skin", (0.045, 0.035, 0.04), (0.21, 0, 1.95)),
-        # Wide-brim hat: thin wide brim, bright band, dented crown.
-        cyl("hat_brim", "hat-rim", 0.47, 0.025, (0.02, 0, 2.14), (0, -20, 0)),
-        cyl("hat_brim_top", hat, 0.36, 0.025, (0.02, 0, 2.16), (0, -20, 0)),
-        cyl("hat_band", "hat-band", 0.21, 0.04, (0, 0, 2.18)),
-        ell("hat_crown", hat, (0.2, 0.19, 0.2), (0, 0, 2.26)),
+        # Head below the brim: a skull, a face plate pushed forward under the
+        # brim's front edge, nose and chin, all on lit skin, so a head shape
+        # shows between hat and scarf from the high camera.
+        ell("head", "skin", (0.16, 0.15, 0.21), (0.04, 0, 2.0)),
+        ell("face", "face", (0.08, 0.12, 0.13), (0.13, 0, 1.97)),
+        ell("nose", "face", (0.045, 0.035, 0.04), (0.22, 0, 1.98)),
+        ell("chin", "skin", (0.07, 0.09, 0.05), (0.12, 0, 1.85)),
+        # Brimmed hat: a brim only a little wider than the head (pale rim
+        # ring, felt top inside it), band and crown.
+        cyl("hat_brim", "hat-rim", 0.28, 0.022, (0.0, 0, 2.25), (0, -8, 0)),
+        cyl("hat_brim_top", hat, 0.21, 0.022, (0.0, 0, 2.27), (0, -8, 0)),
+        cyl("hat_band", "hat-band", 0.16, 0.035, (0, 0, 2.3)),
+        ell("hat_crown", hat, (0.15, 0.14, 0.16), (0, 0, 2.38)),
         # Sleeves and hands (left swings free; right holds the staff).
         cyl("arm_l", sleeve, 0.1, 0.31, (0, 0.34, sh - 0.31), (-8, 0, 0)),
         ell("hand_l", "skin", (0.08, 0.07, 0.09), (0, 0.38, sh - 0.68)),

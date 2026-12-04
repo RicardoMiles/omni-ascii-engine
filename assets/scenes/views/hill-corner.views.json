@@ -11,12 +11,12 @@
   {
    "name": "houses",
    "target": [
-    8.06,
-    7.96,
-    3.13
+    8.71,
+    7.51,
+    3.33
    ],
-   "zoom": 14.6,
-   "note": "both houses round the square"
+   "zoom": 11.7,
+   "note": "both houses, each roof on its own, round the square"
   },
   {
    "name": "square",

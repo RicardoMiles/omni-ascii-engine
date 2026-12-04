@@ -320,6 +320,48 @@
    ]
   },
   {
+   "id": "worn-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.9,
+       0.75,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "worn-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       1.1,
+       0.8,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
    "id": "flag-0",
    "parts": [
     {
@@ -443,17 +485,6 @@
    "radius": 3.0
   },
   {
-   "id": "house-win-side",
-   "pos": [
-    2.7,
-    10.0,
-    1.45
-   ],
-   "color": "#ffa850",
-   "intensity": 1.0,
-   "radius": 3.0
-  },
-  {
    "id": "lamp-door",
    "pos": [
     7.64,
@@ -463,6 +494,19 @@
    "color": "#ffb060",
    "intensity": 1.8,
    "radius": 6.5,
+   "enabled": false
+  },
+  {
+   "id": "lamp-door-pool",
+   "pos": [
+    7.8,
+    6.2,
+    1.2
+   ],
+   "color": "#ffa448",
+   "intensity": 1.6,
+   "radius": 3.6,
+   "shadows": false,
    "enabled": false
   },
   {
@@ -487,6 +531,19 @@
    "color": "#ffb060",
    "intensity": 1.4,
    "radius": 5.0,
+   "enabled": true
+  },
+  {
+   "id": "lamp-west-pool",
+   "pos": [
+    2.6999999999999997,
+    4.1000000000000005,
+    1.2
+   ],
+   "color": "#ffa448",
+   "intensity": 2.0,
+   "radius": 3.6,
+   "shadows": false,
    "enabled": true
   }
  ],
@@ -705,6 +762,42 @@
    "kind": "decor",
    "visual": {
     "asset": "patch-4"
+   }
+  },
+  {
+   "id": "worn-0",
+   "material": "none",
+   "min": [
+    6.8,
+    5.55,
+    -0.045
+   ],
+   "max": [
+    8.6,
+    7.05,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "worn-0"
+   }
+  },
+  {
+   "id": "worn-1",
+   "material": "none",
+   "min": [
+    1.4,
+    4.1000000000000005,
+    -0.045
+   ],
+   "max": [
+    3.6,
+    5.7,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "worn-1"
    }
   },
   {
