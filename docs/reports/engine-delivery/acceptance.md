@@ -30,7 +30,7 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
 |---|---|
 | F1 Rust native-character engine | PASS |
 | F2 Visual quality comparable to reference | **FAIL** for demo-vq-6 (supervisor, R12-1) and demo-vq-7 (R13 review, R13-2); demo-vq-8 not compared with the reference, stays FAIL |
-| F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input on the integrated build unverified; candidate-bundle observations only) |
+| F3 Reusable assets, two layouts, pan/zoom/reset | UNVERIFIED (engineering PASS; real input observed on hill-corner 77dbb2c only; UNVERIFIED on the demo-vq-8 ee41f6f apps) |
 | F4 C++ binding | PASS |
 | F5 Python package | PASS |
 | F6 Rust/C++/Python consistency | PASS |
@@ -148,8 +148,12 @@ next. The criteria are in `.kiro/specs/engine-delivery/requirements.md`.
   hill-corner 77dbb2c build only. Lantern-lane, case-b, later builds (incl.
   45a4d71 and successors), other movement directions and collision paths stay
   UNVERIFIED.
-- Integrated build ready for the supervisor's attach test: see "R12" below
-  for the `.app` path, executable sha256, bundle id and commit.
+- **Latest integrated apps (demo-vq-8, ee41f6f):** `Omni hill-corner ee41f6f.app`
+  and `Omni case-b-drive ee41f6f.app`; path, executable sha256 and bundle id in
+  "R14" below. Real input on both: **UNVERIFIED for this build** (no OS key,
+  mouse, resize or Esc check has been run on ee41f6f). In the case-b-drive app the
+  cars stand at their start poses; the desktop has no pose-target driver.
+- The 77dbb2c app record stays in "R12" below; its result above counts for 77dbb2c only.
 
 **Old courtyard results (do not count for the new layouts):** quoted only from the supervisor's observation on the native
 .app (courtyard scene, display build 8a9f497):
@@ -318,7 +322,7 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 | Release build | PASS | same |
 | Visual: continuous playback (morning check, c00234c) | UNVERIFIED (mp4 playable, motion visible; **not** a no-flicker pass) | The supervisor played `r11-evidence/out/dense-lantern-lane.mp4` in QuickTime from 0 to its 12 s end and replayed from 4 s: character pose/position and camera translation visibly change (`morning-2026-12-04/README.md`). Sampled screenshots only; the close-character movie and every transition were not reviewed; flicker, judder and gait are not judged. |
 | Real input, integrated hill-corner 77dbb2c (supervisor, midday) | observed for this build only: `-` zoom out, wheel zoom in, `R` reset, Left pan, `L` held moves the lamplighter with a walk gait, corner-drag resize keeps the full view, Esc quits (F3). Not a PASS for other layouts, later builds or all movement/collision paths | `supervisor-2026-12-04-midday.md` |
-| Real input, integrated build | UNVERIFIED (outside the scoped hill-corner 77dbb2c result above) | candidate-bundle observations only (F3); integrated `.app` ready for the supervisor's attach test ("R12" below) |
+| Real input, integrated build | UNVERIFIED (outside the scoped hill-corner 77dbb2c result above); UNVERIFIED for the demo-vq-8 ee41f6f apps (hill-corner, case-b-drive) | candidate-bundle observations only (F3); ee41f6f app records in "R14" below |
 | Visual: full view, assets, character close-ups (R11, build judged) | UNVERIFIED (captured; integrator viewed) | `r11-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`). Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The staff stands beside the walker's coat; the hill-corner figures are larger and no eave touches the frame edge. Quality judgement stays under F2. |
 | Visual: ≥10 s continuous sequence (R11, build judged) | UNVERIFIED (decoded frames viewed; mp4 playback left to the supervisor) | `r11-evidence/out/dense-lantern-lane.mp4`, 720 frames, one camera step per frame 241–541 (`frame-diffs.tsv`). Opened all six consecutive tiles. Residue after undoing the shift: pan x median 31 (R9 35), pan y median 25.5 (R9 36), max 288/244. The walker still moves in whole cells (9 jumps of 168–216 cells in ticks 101–130; 21–42 cells between jumps). Numbers on c00234c (R10 review scripts `r10_coat.py`, `r10_thin.py` rerun at 07:54 UTC; content5 renumbered the walker `wanderer` to entity 60, the door lamp stays entity 25): red-coat glyph change 4.4 % per frame raw, 4.3 % after the whole-cell shift (16fd8c9: 6.2 % / 5.8 %); 0 far cells change; door lamp post 3–4 cells wide above the base at every zoom step k=0..12, widest cage row 14 → 15 → 16 one cell at a time. |
 | Visual (R9, superseded): full view, assets, character close-ups | UNVERIFIED (captured; integrator viewed) | `r9-evidence/README.md` lists every file and whether it was opened. Opened by the integrator: both full stills, all nine named views (lantern-lane `full`, `house`, `lamp-door`, `terrace`, `character`; hill-corner `full`, `houses`, `square`, `lamplighter`) and R7's `full-hill-corner` for comparison. Not opened: `lamp-off`, `lamp-blocked` (`lamp-on` is byte-identical to the full still). The hill-corner houses now stand apart with a gap and a tree; in R7 they formed one roof mass. Quality judgement stays under F2. |
@@ -422,10 +426,10 @@ closed in ee41f6f. Evidence: `r14-evidence/README.md`.
 | Case B status | B2/B3 by eye on stills and crops only; B4 numeric (unchanged); B6 continuity from content10's pre-core7 mp4, not rerendered. Camera input on the drive scene scripted only |
 | Stop rule | read as: hold at trail ≤ 6.25 only while the leader is still, or below 4.6 at any time; go at > 6.75 (design.md amendment) |
 | F2 | **FAIL** (no reference comparison of demo-vq-8). Against demo-vq-7 the named views are brighter (median luma hill-corner full 11.6 → 17.9, lantern-lane full 14.1 → 18.4) and the hill-corner figures read better; the lantern-lane roof is still a large field |
-| F3 / F7 real input | UNVERIFIED on this build. The supervisor's real-UI result counts for the 77dbb2c app only |
+| F3 / F7 real input | **UNVERIFIED for this build**: no OS input check on `Omni hill-corner ee41f6f.app` or `Omni case-b-drive ee41f6f.app`. The supervisor's real-UI result counts for the 77dbb2c app only |
 | Performance | NOT MEASURED |
 
-**Apps (built 14:38–14:42 UTC at ee41f6f, `scripts/bundle-macos.sh`, `codesign --verify --deep` OK):**
+**Apps for the supervisor's attach test (built 14:38–14:42 UTC at ee41f6f, `scripts/bundle-macos.sh`, `codesign --verify --deep` OK; real input UNVERIFIED for this build):**
 - `/Users/puhonghan/Desktop/omni-ascii-engine/target/macos/Omni hill-corner ee41f6f.app`:
   `Contents/MacOS/omni-desktop` sha256 `dc084bf4458875b99bc397d0e011129ec130b94bdfbb1cb15b704c3a0e0df39d`,
   bundle id `dev.omni-ascii-engine.hill-corner.gee41f6f`.
@@ -598,8 +602,9 @@ pan sparkle, R6-4 dark hats (F2).
 ## Limits and follow-up
 - **F2:** needs the supervisor's new-build comparison. The visible gaps are
   listed in `visual-gap.md`.
-- **Real input:** the new layouts, wheel, resize and Esc are not verified.
-  The supervisor will check them through the UI.
+- **Real input:** observed only on the hill-corner 77dbb2c app (supervisor,
+  midday). Lantern-lane, Case B and the demo-vq-8 ee41f6f apps (hill-corner,
+  case-b-drive) are UNVERIFIED. The supervisor checks them through the UI.
 - **Platforms:** only macOS arm64 was run. Windows, Linux and low-spec
   machines are not verified.
 - **Not done:** free rotation, an editor, mesh import and a full game are out
