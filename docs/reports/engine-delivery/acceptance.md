@@ -458,7 +458,9 @@ Two records, kept apart (`.kiro/steering/release-validation.md`):
 ## Tonight's stable build: demo-vq-9 (source cd74c7f tree), 2026-12-04 21:07 UTC
 Full per-item record, app paths, bundle ids, SHA256 and filming notes: `release-demo-vq-9.md`. Summary:
 - PASS: fmt, clippy, 285 tests, release, Python 41 (once); three-language per-cell match on moving Case B with car lamps (69 files) and on hill-corner (21 files).
-- NOT FINISHED at the 21:10 stop: lantern-lane parity, the lamps-off replay, the Case A walk video. Case B mp4: 630 frames, 21.0 s (`r15-evidence/video/caseb-drive.mp4`), seen as stills only.
+- Real window, lantern-lane app cd74c7f (supervisor): SEEN Left pans, minus zooms out, R restores the zoomed-in default view, the figure moves between screenshots, Escape quits; UNVERIFIED wheel, resize, continuous flicker-free; not a full PASS. Hill-corner app: UNVERIFIED.
+- Case B mp4 comes from a script replay; supervisor ffprobe: 630 frames, 30 fps, 1440×1536, 21 s; it does not prove real-time 30 fps. No Kiro UI screen recording exists. Final code and assets equal cd74c7f (`git diff --stat cd74c7f..main -- crates assets bindings scripts` is empty).
+- NOT DONE at the 21:10 stop: lantern-lane parity, the lamps-off replay, the Case A walk video. Case B mp4: 630 frames, 21.0 s (`r15-evidence/video/caseb-drive.mp4`), seen as stills only.
 - Real window, Case B app cd74c7f (supervisor, about 20:58–20:59 UTC): live motion SEEN (cars change position and heading, beams move); Esc quit SEEN; flicker-free and the full replay loop NOT shown, not PASS; resize UNVERIFIED (a large black area was seen after a window-resize attempt; cause and whether the resize worked are not confirmed); R reset UNVERIFIED (R did not bring back the full scene). Both Case A apps: real input UNVERIFIED on cd74c7f.
 - Loop timing of the drive in a real window is unmeasured.
 - Long-term F1–F8 unchanged; F2 FAIL.

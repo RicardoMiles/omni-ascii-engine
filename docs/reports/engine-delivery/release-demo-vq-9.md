@@ -20,13 +20,17 @@ F1–F8 pass. Character fine detail is DEFERRED by the user; long-term F2 stays 
 |---|---|---|
 | fmt, clippy `-D warnings`, workspace tests, release build | **PASS** (285 passed, 0 failed, 1 ignored; Python 41 OK) once, on the cd74c7f tree | `r15-evidence/freeze/checks-final.txt` (run 20:42–20:52 UTC) |
 | Three-language per-cell match, moving Case B with car lamps | **PASS**: case-b-drive, 1200 steps, 69 files identical in Rust, C++, Python (size, glyph, fg, bg, object, depth every 60 steps, lamp move, error cases, close) | `r15-evidence/freeze/replay-case-b-drive/replay3-result.txt` |
-| Three-language per-cell match, Case A | **PASS** hill-corner (21 files identical). lantern-lane and the lamps-off replay were still running at the stop: **NOT FINISHED** | `r15-evidence/freeze/parity-hill-corner/parity3-result.txt` |
+| Three-language per-cell match, Case A | **PASS** hill-corner (21 files identical). lantern-lane and the lamps-off replay were stopped at 21:10: **NOT DONE** | `r15-evidence/freeze/parity-hill-corner/parity3-result.txt` |
 | Desktop pose replay vs the Rust replay | PASS on the headless path (0 glyph differences at ticks 1, 61, 121, 181, 241; restart frame equal to frame 1); the apps use the same code | `r15-evidence/README.md` |
 | Continuous video Case B (turn, follow, moving lamps, restart seam) | **SEEN as 6 stills of the mp4, not played end to end**: `r15-evidence/video/caseb-drive.mp4`, 630 frames, ticks 1–1259 every 2nd, 30 fps, 21.0 s = about real time at 60 steps/s, 1440×1536. Both cars stay in frame, beam pools move, restart seam shows the start pose. Flicker not judged; no "no flicker" claim | `r15-evidence/video/caseb-sheet.png` |
-| Continuous video Case A walk (lantern-lane, 600 frames) | **NOT DONE** at the stop (about half the frames were written; no mp4) | `.local/integ/r15/video/lane` |
+| Continuous video Case A walk (lantern-lane, 600 frames) | **NOT DONE** (stopped; about half the frames were written; no mp4) | `.local/integ/r15/video/lane` |
 | Same-view comparison with demo-vq-8 | Case B: done on stills and the sheet. Case A: only content11 views rendered (not content12); content12 close-up **UNVERIFIED** against demo-vq-8 | below |
 | Real window (supervisor, CUA, about 20:58–20:59 UTC, Case B app cd74c7f) | live motion **SEEN** (both cars change position and heading, beams move over time); Esc quit **SEEN**; flicker-free and the full replay loop **NOT shown, not PASS**; resize **UNVERIFIED**; R reset **UNVERIFIED** (R did not bring back the full scene). A large black area was seen after a window-resize attempt; cause and whether the resize worked are not confirmed | supervisor report |
-| Real input, both Case A apps on cd74c7f | **UNVERIFIED** | — |
+| Real window, lantern-lane app cd74c7f (supervisor, this round) | **SEEN:** Left pans the view; minus zooms out; R brings back the zoomed-in default view; the figure moves between screenshots; Escape quits (the app left the inventory). **UNVERIFIED:** wheel, resize, continuous flicker-free. Not a full PASS | supervisor report |
+| Real input, hill-corner app cd74c7f | **UNVERIFIED** | — |
+| Case B mp4 provenance | exported from a script replay (`--pose-script` frames, ffmpeg). Supervisor ffprobe: 630 frames, 30 fps, 1440×1536, 21 s. It does not prove real-time 30 fps | `r15-evidence/video/caseb-drive.mp4` |
+| Real Kiro UI screen recording | **none** (none made) | — |
+| Final code and assets = cd74c7f? | **Yes.** `git diff --stat cd74c7f..main -- crates assets bindings scripts` is empty; only docs changed after it | — |
 
 ## Same-view comparison with demo-vq-8 (outline / material / composition / light / motion)
 | | Better | Worse or unchanged |
