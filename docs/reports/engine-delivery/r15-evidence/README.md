@@ -36,3 +36,17 @@ scene reloads and the script restarts; the camera is kept. A bundle built with
   45/48/72 → 15/17/17 cells, close-ups 146/232 → 51/66; Case B byte-identical.
 - **Known regression (content11):** wanderer frame-to-frame glyph churn 19 % → 27 %.
   Content12 targets it.
+
+## caseb2 merged as bcee2b0 (988dd7f, assets only)
+Scene data only: car parts thickened, camera 480×256 zoom 17.5, lamp posts and a larger beam pool.
+Worker numbers (not rechecked here): left-turn A-B-A flicker mean 20.3 → 1.8 (max 34 → 7), restart
+12.7 → 0, car margin 3 → 7 cells. `case_b_follow` on the new scene reproduces the committed
+`case-b-drive.targets.txt` byte for byte (the controller does not read the camera).
+Targeted checks: omni-scene and omni-ffi tests pass; the desktop pose test passes. Full checks and
+parity wait for the freeze.
+- Desktop pose replay rendered on the merged scene (`--pose-script`, `--dump-sequence`, 1201 frames
+  simulated, every 60th written; command and 21 frames in `.local/integ/r15/desk-new`, not committed):
+  `out/desktop-pose-case-b-drive-f421.png` and `-f961.png`. Opened f421: both cars read as cars in
+  the turn with mixed glyph groups on hood, roof and side, a beam pool on the road ahead, two lamp
+  posts; the frame is still mostly dark ground. Not checked: a window on screen, OS input.
+- Still open from caseb2: the models/scenes README glyph text; the dense mp4 comes with the freeze render.
