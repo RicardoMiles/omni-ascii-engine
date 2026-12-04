@@ -74,3 +74,37 @@ e1c13b9ff82e8f9aff0b80e10af5ff9c1ea9c024	refs/tags/demo-vq-3^{}
 Meaning: `demo-vq-3` (→ e1c13b9) and `delivery/demo-vq-3` at 50567ed (main with the R5
 evidence and acceptance) are on origin. No force; demo-vq-1 and demo-vq-2 unchanged; origin
 `main` still 52da712. Checkout: `git fetch origin tag demo-vq-3 && git checkout demo-vq-3`.
+
+## R7 push — 2026-12-04 (integrator chat-17)
+Command, from `/Users/puhonghan/Desktop/omni-ascii-engine`, started 2026-12-04T03:12:44Z:
+
+```
+git push origin main:refs/heads/delivery/demo-vq-4 demo-vq-4
+To https://github.com/RicardoMiles/omni-ascii-engine.git
+ * [new branch]      main -> delivery/demo-vq-4
+ * [new tag]         demo-vq-4 -> demo-vq-4
+exit 0
+```
+
+`git ls-remote origin` at 2026-12-04T03:12:59Z:
+
+```
+52da71200a8dc8c248261e37a6267f54fdf821aa	HEAD
+b4c9b79b42d1bbd1346d59972ff457c563e736c3	refs/heads/delivery/demo-vq-2
+50567edf38b81c0db7bcabbf16ce904c0c14c526	refs/heads/delivery/demo-vq-3
+9a20160c720cffce555897391db22567573b3115	refs/heads/delivery/demo-vq-4
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/integration
+52da71200a8dc8c248261e37a6267f54fdf821aa	refs/heads/main
+c7f87b7d6f65247d6dda679c8cc7a886cf5f7e7e	refs/tags/demo-vq-1
+3c983847cc32c1eaa139057490f38836befee8f9	refs/tags/demo-vq-1^{}
+be40a61520936f81d80101ad2996421330e3dde0	refs/tags/demo-vq-2
+65a8108ab99a2ff6728482c1c427307f024d4dbb	refs/tags/demo-vq-2^{}
+41c28d289b12eccb978b1f335904bde86d595031	refs/tags/demo-vq-3
+e1c13b9ff82e8f9aff0b80e10af5ff9c1ea9c024	refs/tags/demo-vq-3^{}
+525f57d9980df78a448bb080dda3c56ec9bbf8f9	refs/tags/demo-vq-4
+19ad5f62c48ff6b4cdd313467f805d759b7a5983	refs/tags/demo-vq-4^{}
+```
+
+Meaning: `demo-vq-4` (→ 19ad5f6) and `delivery/demo-vq-4` at 9a20160 (main with the R7
+evidence and acceptance) are on origin. No force; demo-vq-1..3 unchanged; origin `main` still
+52da712. Checkout: `git fetch origin tag demo-vq-4 && git checkout demo-vq-4`.

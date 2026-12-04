@@ -177,6 +177,11 @@ renderer is reimplemented. The supervisor's bar is `binding-review-plan.md`.
 - Origin `main`, `integration` and HEAD are still at `52da712`.
 - The repo stays private and nothing was submitted.
 
+**R7 (2026-12-04T03:12Z):** main pushed as non-main branch `delivery/demo-vq-4`
+with tag `demo-vq-4`, exit 0, no force. `git ls-remote origin` at 03:12:59Z shows
+`refs/tags/demo-vq-4` (→ 19ad5f6) and `refs/heads/delivery/demo-vq-4` at 9a20160;
+demo-vq-1..3 and origin `main` (52da712) unchanged. Details in `remote-status.md`.
+
 **R5 (2026-12-04T01:12Z):** main pushed as non-main branch `delivery/demo-vq-3`
 with tag `demo-vq-3`, exit 0, no force. `git ls-remote origin` at 01:12:24Z shows
 `refs/tags/demo-vq-3` (→ e1c13b9) and `refs/heads/delivery/demo-vq-3` at 50567ed;
