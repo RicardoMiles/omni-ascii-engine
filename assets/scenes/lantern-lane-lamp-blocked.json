@@ -5,13 +5,13 @@
  "seed": 1203,
  "world": {
   "min": [
-   -4,
-   -4,
+   -14,
+   -14,
    -1
   ],
   "max": [
-   20,
-   20,
+   30,
+   30,
    10
   ]
  },
@@ -74,8 +74,8 @@
      "shape": {
       "type": "box",
       "half": [
-       9,
-       8,
+       20,
+       20,
        0.15
       ]
      },
@@ -110,6 +110,48 @@
    ]
   },
   {
+   "id": "path-door-curb-a",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.07,
+       1.9,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "path-door-curb-b",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.07,
+       1.9,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
    "id": "path-lane",
    "parts": [
     {
@@ -129,11 +171,242 @@
      ]
     }
    ]
+  },
+  {
+   "id": "path-lane-curb-a",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       7.5,
+       0.07,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "path-lane-curb-b",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       7.5,
+       0.07,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.9,
+       0.5,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.7,
+       0.4,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-2",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.6,
+       0.8,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-3",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.6,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-4",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.8,
+       0.35,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.22,
+       0.18,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.2,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-2",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.16,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-3",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.18,
+       0.2,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
   }
  ],
  "ambient": {
   "color": "#4e66b4",
-  "intensity": 0.2
+  "intensity": 0.24
  },
  "lights": [
   {
@@ -144,7 +417,7 @@
     26.0
    ],
    "color": "#8aa4ff",
-   "intensity": 0.9,
+   "intensity": 0.95,
    "radius": 70.0
   },
   {
@@ -222,13 +495,13 @@
    "id": "ground",
    "material": "none",
    "min": [
-    -2,
-    0,
+    -13,
+    -12,
     -0.3
    ],
    "max": [
-    16,
-    16,
+    27,
+    28,
     0.0
    ],
    "kind": "decor",
@@ -255,6 +528,42 @@
    }
   },
   {
+   "id": "path-door-curb-a",
+   "material": "none",
+   "min": [
+    5.16,
+    4.0,
+    -0.07
+   ],
+   "max": [
+    5.300000000000001,
+    7.800000000000001,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "path-door-curb-a"
+   }
+  },
+  {
+   "id": "path-door-curb-b",
+   "material": "none",
+   "min": [
+    6.699999999999999,
+    4.0,
+    -0.07
+   ],
+   "max": [
+    6.84,
+    7.800000000000001,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "path-door-curb-b"
+   }
+  },
+  {
    "id": "path-lane",
    "material": "none",
    "min": [
@@ -273,6 +582,204 @@
    }
   },
   {
+   "id": "path-lane-curb-a",
+   "material": "none",
+   "min": [
+    -1.0,
+    2.56,
+    -0.07
+   ],
+   "max": [
+    14.0,
+    2.6999999999999997,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "path-lane-curb-a"
+   }
+  },
+  {
+   "id": "path-lane-curb-b",
+   "material": "none",
+   "min": [
+    -1.0,
+    4.1,
+    -0.07
+   ],
+   "max": [
+    14.0,
+    4.24,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "path-lane-curb-b"
+   }
+  },
+  {
+   "id": "patch-0",
+   "material": "none",
+   "min": [
+    1.1,
+    1.5,
+    -0.045
+   ],
+   "max": [
+    2.9,
+    2.5,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-0"
+   }
+  },
+  {
+   "id": "patch-1",
+   "material": "none",
+   "min": [
+    11.9,
+    2.6,
+    -0.045
+   ],
+   "max": [
+    13.299999999999999,
+    3.4,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-1"
+   }
+  },
+  {
+   "id": "patch-2",
+   "material": "none",
+   "min": [
+    -0.19999999999999996,
+    7.8,
+    -0.045
+   ],
+   "max": [
+    1.0,
+    9.4,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-2"
+   }
+  },
+  {
+   "id": "patch-3",
+   "material": "none",
+   "min": [
+    13.3,
+    5.800000000000001,
+    -0.045
+   ],
+   "max": [
+    14.3,
+    7.0,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-3"
+   }
+  },
+  {
+   "id": "patch-4",
+   "material": "none",
+   "min": [
+    7.8,
+    0.65,
+    -0.045
+   ],
+   "max": [
+    9.4,
+    1.35,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-4"
+   }
+  },
+  {
+   "id": "flag-0",
+   "material": "none",
+   "min": [
+    3.98,
+    4.42,
+    -0.045
+   ],
+   "max": [
+    4.42,
+    4.779999999999999,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-0"
+   }
+  },
+  {
+   "id": "flag-1",
+   "material": "none",
+   "min": [
+    7.999999999999999,
+    4.8,
+    -0.045
+   ],
+   "max": [
+    8.399999999999999,
+    5.2,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-1"
+   }
+  },
+  {
+   "id": "flag-2",
+   "material": "none",
+   "min": [
+    2.8,
+    8.04,
+    -0.045
+   ],
+   "max": [
+    3.2,
+    8.36,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-2"
+   }
+  },
+  {
+   "id": "flag-3",
+   "material": "none",
+   "min": [
+    12.02,
+    5.0,
+    -0.045
+   ],
+   "max": [
+    12.379999999999999,
+    5.4,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-3"
+   }
+  },
+  {
    "id": "house",
    "material": "none",
    "min": [
@@ -288,6 +795,24 @@
    "kind": "solid",
    "visual": {
     "asset": "steep-house"
+   }
+  },
+  {
+   "id": "house-roof",
+   "material": "none",
+   "min": [
+    3.2,
+    7.8,
+    0.0
+   ],
+   "max": [
+    8.8,
+    12.2,
+    2.9
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "steep-house-roof"
    }
   },
   {

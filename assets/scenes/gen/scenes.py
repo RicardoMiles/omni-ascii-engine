@@ -93,7 +93,12 @@ def lamp(scene, id, centre, intensity=1.8, radius=6.5, enabled=True):
                             "enabled": enabled})
 
 
-def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=0.9, radius=70.0):
+# World bounds and the cold ambient shared by both v2 layouts.
+WORLD_MIN, WORLD_MAX = (-14, -14, -1), (30, 30, 10)
+AMBIENT = {"color": "#4e66b4", "intensity": 0.24}
+
+
+def moon(scene, pos=(-14.0, -6.0, 26.0), intensity=0.95, radius=70.0):
     """Cold, far, shadowing light from the camera's left: separates roof
     slopes and walls from the ground by facing (N·L) and casts long cold
     shadows. Falloff over 70 units keeps it near-uniform across a scene."""
@@ -142,6 +147,28 @@ def house(scene, id, centre, yaw=0, spill=1.0, windows=("win-left", "win-right",
         window_light(scene, f"{id}-{name}",
                      (round(centre[0] + c * lx - s_ * ly, 3),
                       round(centre[1] + s_ * lx + c * ly, 3), lz), intensity=spill)
+    # Roof battens, course lines and dormer: a decor twin of the house box
+    # (same origin), since the house asset is at the 64-part cap.
+    place(scene, f"{id}-roof", "steep-house-roof", centre, size, yaw=yaw, kind="decor")
+
+
+def edged_path(scene, id, centre, half, along="x"):
+    """Paved strip with low stone curbs on its two long edges, so a long
+    path run has an outline instead of fading into the grass."""
+    slab(scene, id, "path-stone", centre, half, top=0.02, depth=0.1)
+    k = 0.07
+    for side, sgn in (("a", -1), ("b", 1)):
+        if along == "x":
+            c2, h2 = (centre[0], centre[1] + sgn * (half[1] + k)), (half[0], k)
+        else:
+            c2, h2 = (centre[0] + sgn * (half[0] + k), centre[1]), (k, half[1])
+        slab(scene, f"{id}-curb-{side}", "stone-plinth", c2, h2, top=0.09, depth=0.16)
+
+
+def patches(scene, prefix, spots, surface="dirt"):
+    """Flat low patches (worn earth, flagstones) breaking up the ground."""
+    for i, (x, y, hx, hy) in enumerate(spots):
+        slab(scene, f"{prefix}{i}", surface, (x, y), (hx, hy), top=0.015, depth=0.06)
 
 
 def lantern_lane():
@@ -150,14 +177,20 @@ def lantern_lane():
     lane in front, trees behind and plants in front (four depth layers),
     two lamp posts; the wanderer walks a loop past the door lamp."""
     s = scene_base(
-        "lantern-lane", 1203, (-4, -4, -1), (20, 20, 10),
+        "lantern-lane", 1203, WORLD_MIN, WORLD_MAX,
         {"target": [6.8, 7.5, 2.45], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 17.5,
          "char_aspect": 2},
-        {"color": "#4e66b4", "intensity": 0.2}, frame=(240, 96))
+        AMBIENT, frame=(240, 96))
     moon(s)
-    slab(s, "ground", "grass-ground", (7, 8), (9, 8))
-    slab(s, "path-door", "path-stone", (6, 5.9), (0.7, 1.9), top=0.02, depth=0.1)
-    slab(s, "path-lane", "path-stone", (6.5, 3.4), (7.5, 0.7), top=0.02, depth=0.1)
+    # Ground wide enough to fill the whole default frame (no black margin
+    # round a ground diamond).
+    slab(s, "ground", "grass-ground", (7, 8), (20, 20))
+    edged_path(s, "path-door", (6, 5.9), (0.7, 1.9), along="y")
+    edged_path(s, "path-lane", (6.5, 3.4), (7.5, 0.7))
+    patches(s, "patch-", [(2.0, 2.0, 0.9, 0.5), (12.6, 3.0, 0.7, 0.4), (0.4, 8.6, 0.6, 0.8),
+                          (13.8, 6.4, 0.5, 0.6), (8.6, 1.0, 0.8, 0.35)])
+    patches(s, "flag-", [(4.2, 4.6, 0.22, 0.18), (8.2, 5.0, 0.2, 0.2), (3.0, 8.2, 0.2, 0.16),
+                         (12.2, 5.2, 0.18, 0.2)], surface="stone-plinth")
     # Layer 2: house (front -Y face at y = 7.8) and the terrace beside it.
     house(s, "house", (6.0, 10.0))
     place(s, "terrace", "terrace", (10.5, 8.9), (3.2, 2.2, 1.65))
@@ -209,13 +242,17 @@ def hill_corner():
     second character, the lamplighter, is `controlled` (moved by
     `set_input` / the desktop IJKL keys)."""
     s = scene_base(
-        "hill-corner", 4401, (-4, -4, -1), (20, 20, 10),
+        "hill-corner", 4401, WORLD_MIN, WORLD_MAX,
         {"target": [7.5, 7.5, 2.1], "yaw_deg": 45, "pitch_deg": 35.264, "zoom": 15.5,
          "char_aspect": 2},
-        {"color": "#4e66b4", "intensity": 0.2}, frame=(240, 96))
+        AMBIENT, frame=(240, 96))
     moon(s)
-    slab(s, "ground", "grass-ground", (7.5, 8), (9.5, 8.5))
-    slab(s, "square", "path-stone", (6.6, 6.2), (3.0, 2.2), top=0.02, depth=0.1)
+    slab(s, "ground", "grass-ground", (7.5, 8), (20, 20))
+    edged_path(s, "square", (6.6, 6.2), (3.0, 2.2))
+    patches(s, "patch-", [(1.6, 4.0, 0.8, 0.5), (12.0, 2.0, 0.7, 0.4), (3.2, 10.6, 0.5, 0.6),
+                          (14.0, 8.0, 0.5, 0.7)])
+    patches(s, "flag-", [(4.6, 3.6, 0.2, 0.18), (7.2, 3.9, 0.22, 0.2), (2.8, 7.0, 0.2, 0.16)],
+            surface="stone-plinth")
     house(s, "house-a", (6.0, 11.0))
     house(s, "house-b", (11.1, 5.9), yaw=-90, windows=("win-left", "win-right"))
     place(s, "terrace", "terrace", (1.6, 8.2), (3.2, 2.2, 1.65))

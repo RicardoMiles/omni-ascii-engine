@@ -55,8 +55,22 @@ def part(name, surface, shape, offset, rot, role="solid"):
     return p
 
 
+# Cell background as a share of `lit` when a surface gives none. The core
+# scales bg by the light reaching the surface, so shadowed cells stay dark
+# while lit ones fill in: without it every glyph sits on black and dark
+# parts (hats, roofs) read as holes against the lamp spill on the ground.
+BG_SHARE = 0.15
+
+
+def shade_hex(c, k):
+    v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{min(255, int(x * k)):02x}" for x in v)
+
+
 def surface(id, ramp, dark, lit, pattern=None, feature=None, variation=None,
-            seed=None, anchor=None, emissive=None, bg=None):
+            seed=None, anchor=None, emissive=None, bg=None, bg_share=BG_SHARE):
+    if bg is None:
+        bg = shade_hex(lit, bg_share)
     s = {"id": id, "ramp": ramp, "dark": dark, "lit": lit}
     for k, v in [("bg", bg), ("pattern", pattern), ("feature", feature),
                  ("variation", variation), ("seed", seed), ("anchor", anchor),
@@ -108,18 +122,20 @@ SURFACES = [
     # separates from the dark green ground. Pattern sizes are chosen for
     # the scene zooms (~17-20 columns per unit): the core band-limits
     # texture below ~2.5 cells, so smaller courses and seams would fade.
-    surface("roof-slate", " .,-~^vA", "#0a0e1c", "#9aa4c4", bricks(0.9, 0.6),
-            feature=0.5, variation=0.7, seed=13),
+    surface("roof-slate", " .,-~^vA", "#0a0e1c", "#9aa4c4", rows(0.42),
+            feature=0.9, variation=0.7, seed=13),
     surface("trim-wood", ".:;!|I", "#120c08", "#86603e", rows(0.15),
             feature=0.25, variation=0.4, seed=14),
     surface("door-wood", ".:;|]", "#100a06", "#8a5e38", rows(0.12),
             feature=0.22, variation=0.5, seed=15),
+    surface("arch-stone", ".:nN", "#14141c", "#c8bca4", NOISE,
+            feature=0.3, variation=0.25, seed=18),
     surface("window-glow", "-=+HM", "#6a3a14", "#ffc778", NOISE,
             feature=0.3, variation=0.35, seed=16, emissive=1.0, bg="#2a1606"),
     surface("chimney-brick", ".:=+#", "#120c0c", "#8a4e40", bricks(0.3, 0.15),
             feature=0.2, variation=0.5, seed=17),
     # Ground and nature
-    surface("grass-ground", " .,:;", "#040908", "#36563a", STRANDS,
+    surface("grass-ground", " .,:;", "#040908", "#36563a", STRANDS, bg_share=0.12,
             feature=0.35, variation=0.45, seed=21, anchor="world"),
     surface("path-stone", " .,:;-=+", "#0c0c10", "#a89c88", bricks(0.8, 0.55),
             feature=0.4, variation=0.55, seed=22, anchor="world"),
@@ -155,8 +171,12 @@ SURFACES = [
             feature=0.12, variation=0.2, seed=43),
     surface("skin", ".:oe", "#3a2014", "#f4c49c", NOISE,
             feature=0.12, variation=0.15, seed=44),
-    surface("hat-felt", ".-=", "#0e140c", "#9ab872", NOISE,
+    surface("hat-felt", "-=#", "#1a2414", "#a8c47e", NOISE,
             feature=0.2, variation=0.2, seed=45),
+    # Pale felt edge of the brim: a ring that stays visible on dark ground
+    # and against the warm pool (the brim top sits inside it).
+    surface("hat-rim", "-=~", "#3a3628", "#e8e0c0", NOISE,
+            feature=0.2, variation=0.1, seed=55),
     surface("hat-band", ".-~", "#2a1a08", "#f0b850", NOISE,
             feature=0.1, variation=0.2, seed=46),
     surface("scarf", ".:~s", "#2a2008", "#f0d060", rows(0.06),
@@ -173,7 +193,7 @@ SURFACES = [
             feature=0.2, variation=0.2, seed=54),
     surface("coat-blue", ".:;=+xX", "#0c1020", "#5c7cd0", rows(0.14),
             feature=0.25, variation=0.25, seed=51),
-    surface("hat-brown", ".-=", "#140c08", "#b08458", NOISE,
+    surface("hat-brown", "-=#", "#24160c", "#c09466", NOISE,
             feature=0.2, variation=0.2, seed=52),
 ]
 
@@ -216,11 +236,25 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
                      role="carve"))
     parts.append(cyl(f"{prefix}_pane_top", glass_surface, r - 0.02, (g1 - g0) / 2,
                      place(0, (g1 + g0) / 2, top), rot_disc, role="carve"))
-    # Grille: mullion and transom just in front of the wall face.
-    parts.append(box(f"{prefix}_mullion", "trim-wood", half_box(0.035, 0.025, (h + r) / 2),
-                     place(0, -0.05, sill_z + (h + r) / 2)))
-    parts.append(box(f"{prefix}_transom", "trim-wood", half_box(r, 0.025, 0.03),
-                     place(0, -0.05, top)))
+    # Grille: mullion and transom just in front of the wall face, between
+    # the wall carve (from n = -0.02) and the surround's carve (to -0.05).
+    parts.append(box(f"{prefix}_mullion", "trim-wood", half_box(0.035, 0.012, (h + r) / 2),
+                     place(0, -0.035, sill_z + (h + r) / 2)))
+    parts.append(box(f"{prefix}_transom", "trim-wood", half_box(r, 0.012, 0.03),
+                     place(0, -0.035, top)))
+    # Pale stone surround standing proud of the wall: an arch-shaped band
+    # (posts plus half-ring) 0.1 wide, so the opening reads as an arch and
+    # not as a lit rectangle. The ring is a solid disc and box with the
+    # opening carved out of them.
+    k = 0.1
+    parts.append(box(f"{prefix}_surround", "arch-stone", half_box(r + k, 0.02, h / 2 + k / 2),
+                     place(0, -0.08, zc - k / 2)))
+    parts.append(cyl(f"{prefix}_surround_top", "arch-stone", r + k, 0.02,
+                     place(0, -0.08, top), rot_disc))
+    parts.append(box(f"{prefix}_surround_cut", "arch-stone", half_box(r, 0.04, h / 2 + 0.01),
+                     place(0, -0.09, zc), role="carve"))
+    parts.append(cyl(f"{prefix}_surround_top_cut", "arch-stone", r, 0.04,
+                     place(0, -0.09, top), rot_disc, role="carve"))
     # Sill sticking out of the wall.
     parts.append(box(f"{prefix}_sill", "trim-wood", half_box(r + 0.1, 0.1, 0.05),
                      place(0, -0.06, sill_z - 0.05)))
@@ -231,6 +265,8 @@ def arched_opening(prefix, x, y_face, sill_z, w, h, depth, glass_surface, facing
 HOUSE_HX, HOUSE_HY, HOUSE_WALL = 2.8, 2.2, 2.9
 # Front windows sit at x = ±HOUSE_WIN_X from the door.
 HOUSE_WIN_X = 1.6
+# Ridge height above the walls: ~49 degree pitch.
+HOUSE_GABLE = 2.5
 
 
 def roof_slabs(hx, hy, wall_h, gable, eave=0.5, end=0.45, t=0.14):
@@ -251,6 +287,11 @@ def roof_slabs(hx, hy, wall_h, gable, eave=0.5, end=0.45, t=0.14):
         rot_x = math.degrees(theta) * (1 if sign < 0 else -1)
         parts.append(box(name, "roof-slate", (hx + end, length / 2, t / 2), (0, cy, cz),
                          (rot_x, 0, 0)))
+        if sign < 0:
+            # Fascia board along the front eave: a light line under the
+            # shingle field.
+            parts.append(box("eave_front", "trim-wood", (hx + end, 0.05, 0.11),
+                             (0, ey + ny * 0.02, ez - 0.06), (rot_x, 0, 0)))
     return parts
 
 
@@ -258,7 +299,7 @@ def house():
     # Keep in step with HOUSE in assets/scenes/gen/scenes.py (collision box
     # 2*hx x 2*hy x wall_h, window light positions).
     hx, hy, wall_h = HOUSE_HX, HOUSE_HY, HOUSE_WALL
-    gable = 2.5  # ridge height above the walls: ~49 degree pitch
+    gable = HOUSE_GABLE
     parts = [
         box("plinth", "stone-plinth", (hx + 0.12, hy + 0.12, 0.25), (0, 0, 0.25)),
         box("walls", "timber-wall", (hx, hy, wall_h / 2), (0, 0, wall_h / 2)),
@@ -267,7 +308,6 @@ def house():
         box("post_fr", "trim-wood", (0.1, 0.1, wall_h / 2), (hx, -hy, wall_h / 2)),
         box("post_bl", "trim-wood", (0.1, 0.1, wall_h / 2), (-hx, hy, wall_h / 2)),
         box("beam_front", "trim-wood", (hx, 0.08, 0.1), (0, -hy - 0.02, wall_h - 0.1)),
-        box("beam_side", "trim-wood", (0.08, hy, 0.1), (-hx - 0.02, 0, wall_h - 0.1)),
         # Steep gable roof: two slate slabs on the gable slopes, overhanging
         # the eaves and both gable ends.
         *roof_slabs(hx, hy, wall_h, gable),
@@ -283,9 +323,8 @@ def house():
         # flowers (plants layered against the wall).
         parts.append(box(f"planter{i}", "trim-wood", (0.55, 0.14, 0.09), (x, -hy - 0.16, 0.72)))
         parts.append(ell(f"plants{i}", "foliage", (0.5, 0.13, 0.12), (x, -hy - 0.17, 0.84)))
-        for k, dx in enumerate((-0.3, 0.05, 0.32)):
-            parts.append(ell(f"bloom{i}{k}", "flower", (0.06, 0.05, 0.05),
-                             (x + dx, -hy - 0.25, 0.93)))
+        # One flower row per planter (parts are capped at 64 per asset).
+        parts.append(ell(f"bloom{i}", "flower", (0.36, 0.05, 0.05), (x, -hy - 0.25, 0.93)))
     door = arched_opening("door", 0.0, -hy, 0.5, 1.0, 1.5, 0.14, "door-wood")
     # The door has no sill; keep cuts, leaf and frame.
     parts += [p for p in door if not p["name"].endswith(("_sill", "_mullion", "_transom"))]
@@ -303,6 +342,44 @@ def house():
     parts.append(wedge("gable_wall", "timber-wall", (hx, hy, gable / 2),
                        (0, 0, wall_h + gable / 2)))
     return {"id": "steep-house", "parts": parts}
+
+
+def house_roof_trim():
+    """Roof detail for `steep-house`, a second asset with the SAME origin
+    (scenes place it on the house's collision box): battens running down
+    the front slope, two course lines across it, and a gabled dormer with
+    an arched glowing window. Split out because the house is at the 64-part
+    cap; together they break up the single shingle field."""
+    hx, hy, wall_h, gable = HOUSE_HX, HOUSE_HY, HOUSE_WALL, HOUSE_GABLE
+    eave, end, t = 0.5, 0.45, 0.14
+    theta = math.atan2(gable, hy)
+    length = math.hypot(hy, gable) + eave + t
+    dy, dz = math.cos(theta), math.sin(theta)      # eave -> ridge, front slope
+    ny, nz = -math.sin(theta), math.cos(theta)     # outward normal
+    ey, ez = -hy - eave * dy, wall_h - eave * dz   # eave edge of the underside
+    rot = (math.degrees(theta), 0, 0)
+    parts = []
+    lift = t + 0.03
+    for i, x in enumerate((-2.6, -1.7, -0.9, 0.9, 1.7, 2.6)):
+        parts.append(box(f"batten{i}", "trim-wood", (0.04, length / 2 - 0.05, 0.03),
+                         (x, ey + dy * length / 2 + ny * lift, ez + dz * length / 2 + nz * lift),
+                         rot))
+    for i, f in enumerate((0.3, 0.62)):
+        parts.append(box(f"course{i}", "trim-wood", (hx + end, 0.04, 0.025),
+                         (0, ey + dy * f * length + ny * lift, ez + dz * f * length + nz * lift),
+                         rot))
+    # Dormer: front face at local y = -1.35, base sunk into the slope.
+    dx0, dy0, dz0 = 0.0, -0.75, 3.55
+    dormer = [
+        box("dormer_body", "timber-wall", (0.55, 0.6, 0.65), (0, 0, 0.65)),
+        wedge("dormer_cap", "roof-slate", (0.72, 0.7, 0.3), (0, 0.02, 1.6), (0, 0, 90)),
+        box("dormer_ridge", "trim-wood", (0.05, 0.74, 0.04), (0, 0.02, 1.92)),
+    ]
+    dormer += arched_opening("dormer_win", 0.0, -0.6, 0.62, 0.6, 0.36, 0.1, "window-glow")
+    for p in dormer:
+        o = p["offset"]
+        p["offset"] = [round(o[0] + dx0, 4), round(o[1] + dy0, 4), round(o[2] + dz0, 4)]
+    return {"id": "steep-house-roof", "parts": parts + dormer}
 
 
 # ---------------------------------------------------------------- terrace
@@ -455,7 +532,8 @@ def walker_rig(id, coat="coat", hat="hat-felt", sleeve="sleeve"):
         ell("head", "skin", (0.16, 0.15, 0.18), (0.05, 0, 1.97)),
         ell("nose", "skin", (0.045, 0.035, 0.04), (0.21, 0, 1.95)),
         # Wide-brim hat: thin wide brim, bright band, dented crown.
-        cyl("hat_brim", hat, 0.45, 0.03, (0.02, 0, 2.14), (0, -20, 0)),
+        cyl("hat_brim", "hat-rim", 0.47, 0.025, (0.02, 0, 2.14), (0, -20, 0)),
+        cyl("hat_brim_top", hat, 0.36, 0.025, (0.02, 0, 2.16), (0, -20, 0)),
         cyl("hat_band", "hat-band", 0.21, 0.04, (0, 0, 2.18)),
         ell("hat_crown", hat, (0.2, 0.19, 0.2), (0, 0, 2.26)),
         # Sleeves and hands (left swings free; right holds the staff).
@@ -521,7 +599,7 @@ def scaled(asset, k):
 
 if __name__ == "__main__":
     write("materials.json", library(surfaces=SURFACES))
-    write("buildings.json", library(assets=[house(), terrace(), fence()]))
+    write("buildings.json", library(assets=[house(), house_roof_trim(), terrace(), fence()]))
     write("nature.json", library(assets=[broadleaf_tree(), conifer(), grass_clump(), bush()]))
     write("props.json", library(assets=[lamp_post(), crate_stack()]))
     write("characters.json", library(assets=[

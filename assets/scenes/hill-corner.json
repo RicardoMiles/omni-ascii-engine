@@ -5,13 +5,13 @@
  "seed": 4401,
  "world": {
   "min": [
-   -4,
-   -4,
+   -14,
+   -14,
    -1
   ],
   "max": [
-   20,
-   20,
+   30,
+   30,
    10
   ]
  },
@@ -74,8 +74,8 @@
      "shape": {
       "type": "box",
       "half": [
-       9.5,
-       8.5,
+       20,
+       20,
        0.15
       ]
      },
@@ -108,11 +108,200 @@
      ]
     }
    ]
+  },
+  {
+   "id": "square-curb-a",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       0.07,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "square-curb-b",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       3.0,
+       0.07,
+       0.08
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.8,
+       0.5,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.7,
+       0.4,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-2",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.6,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "patch-3",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.5,
+       0.7,
+       0.03
+      ]
+     },
+     "surface": "dirt",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-0",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.18,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-1",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.22,
+       0.2,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-2",
+   "parts": [
+    {
+     "shape": {
+      "type": "box",
+      "half": [
+       0.2,
+       0.16,
+       0.03
+      ]
+     },
+     "surface": "stone-plinth",
+     "offset": [
+      0,
+      0,
+      0.03
+     ]
+    }
+   ]
   }
  ],
  "ambient": {
   "color": "#4e66b4",
-  "intensity": 0.2
+  "intensity": 0.24
  },
  "lights": [
   {
@@ -123,7 +312,7 @@
     26.0
    ],
    "color": "#8aa4ff",
-   "intensity": 0.9,
+   "intensity": 0.95,
    "radius": 70.0
   },
   {
@@ -211,13 +400,13 @@
    "id": "ground",
    "material": "none",
    "min": [
-    -2.0,
-    -0.5,
+    -12.5,
+    -12,
     -0.3
    ],
    "max": [
-    17.0,
-    16.5,
+    27.5,
+    28,
     0.0
    ],
    "kind": "decor",
@@ -244,6 +433,168 @@
    }
   },
   {
+   "id": "square-curb-a",
+   "material": "none",
+   "min": [
+    3.5999999999999996,
+    3.8600000000000003,
+    -0.07
+   ],
+   "max": [
+    9.6,
+    4.0,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "square-curb-a"
+   }
+  },
+  {
+   "id": "square-curb-b",
+   "material": "none",
+   "min": [
+    3.5999999999999996,
+    8.4,
+    -0.07
+   ],
+   "max": [
+    9.6,
+    8.540000000000001,
+    0.09
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "square-curb-b"
+   }
+  },
+  {
+   "id": "patch-0",
+   "material": "none",
+   "min": [
+    0.8,
+    3.5,
+    -0.045
+   ],
+   "max": [
+    2.4000000000000004,
+    4.5,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-0"
+   }
+  },
+  {
+   "id": "patch-1",
+   "material": "none",
+   "min": [
+    11.3,
+    1.6,
+    -0.045
+   ],
+   "max": [
+    12.7,
+    2.4,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-1"
+   }
+  },
+  {
+   "id": "patch-2",
+   "material": "none",
+   "min": [
+    2.7,
+    10.0,
+    -0.045
+   ],
+   "max": [
+    3.7,
+    11.2,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-2"
+   }
+  },
+  {
+   "id": "patch-3",
+   "material": "none",
+   "min": [
+    13.5,
+    7.3,
+    -0.045
+   ],
+   "max": [
+    14.5,
+    8.7,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "patch-3"
+   }
+  },
+  {
+   "id": "flag-0",
+   "material": "none",
+   "min": [
+    4.3999999999999995,
+    3.42,
+    -0.045
+   ],
+   "max": [
+    4.8,
+    3.7800000000000002,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-0"
+   }
+  },
+  {
+   "id": "flag-1",
+   "material": "none",
+   "min": [
+    6.98,
+    3.6999999999999997,
+    -0.045
+   ],
+   "max": [
+    7.42,
+    4.1,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-1"
+   }
+  },
+  {
+   "id": "flag-2",
+   "material": "none",
+   "min": [
+    2.5999999999999996,
+    6.84,
+    -0.045
+   ],
+   "max": [
+    3.0,
+    7.16,
+    0.015
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "flag-2"
+   }
+  },
+  {
    "id": "house-a",
    "material": "none",
    "min": [
@@ -262,6 +613,24 @@
    }
   },
   {
+   "id": "house-a-roof",
+   "material": "none",
+   "min": [
+    3.2,
+    8.8,
+    0.0
+   ],
+   "max": [
+    8.8,
+    13.2,
+    2.9
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "steep-house-roof"
+   }
+  },
+  {
    "id": "house-b",
    "material": "none",
    "min": [
@@ -277,6 +646,25 @@
    "kind": "solid",
    "visual": {
     "asset": "steep-house",
+    "yaw_deg": -90
+   }
+  },
+  {
+   "id": "house-b-roof",
+   "material": "none",
+   "min": [
+    8.9,
+    3.1,
+    0.0
+   ],
+   "max": [
+    13.3,
+    8.7,
+    2.9
+   ],
+   "kind": "decor",
+   "visual": {
+    "asset": "steep-house-roof",
     "yaw_deg": -90
    }
   },

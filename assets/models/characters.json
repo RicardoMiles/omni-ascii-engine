@@ -206,14 +206,33 @@
      "name": "hat_brim",
      "shape": {
       "type": "cylinder",
-      "radius": 0.495,
-      "half_height": 0.033
+      "radius": 0.517,
+      "half_height": 0.0275
+     },
+     "surface": "hat-rim",
+     "offset": [
+      0.022,
+      0.0,
+      2.354
+     ],
+     "rotation_deg": [
+      0,
+      -20,
+      0
+     ]
+    },
+    {
+     "name": "hat_brim_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.396,
+      "half_height": 0.0275
      },
      "surface": "hat-felt",
      "offset": [
       0.022,
       0.0,
-      2.354
+      2.376
      ],
      "rotation_deg": [
       0,
@@ -731,14 +750,33 @@
      "name": "hat_brim",
      "shape": {
       "type": "cylinder",
-      "radius": 0.495,
-      "half_height": 0.033
+      "radius": 0.517,
+      "half_height": 0.0275
+     },
+     "surface": "hat-rim",
+     "offset": [
+      0.022,
+      0.0,
+      2.354
+     ],
+     "rotation_deg": [
+      0,
+      -20,
+      0
+     ]
+    },
+    {
+     "name": "hat_brim_top",
+     "shape": {
+      "type": "cylinder",
+      "radius": 0.396,
+      "half_height": 0.0275
      },
      "surface": "hat-brown",
      "offset": [
       0.022,
       0.0,
-      2.354
+      2.376
      ],
      "rotation_deg": [
       0,
